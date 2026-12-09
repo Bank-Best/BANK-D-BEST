@@ -2933,7 +2933,7 @@ let deskAdminReplyTargetName = "";
 
 function loadDeskAdminSession_() {
   try {
-    const raw = sessionStorage.getItem(DESK_ADMIN_SESSION_KEY);
+    const raw = (localStorage.getItem(DESK_ADMIN_SESSION_KEY)||sessionStorage.getItem(DESK_ADMIN_SESSION_KEY));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username) {
@@ -3016,7 +3016,7 @@ async function handleDeskAdminLogin() {
 
   deskAdminLoggedIn = true;
   try {
-    sessionStorage.setItem(DESK_ADMIN_SESSION_KEY, JSON.stringify({
+    localStorage.setItem(DESK_ADMIN_SESSION_KEY, JSON.stringify({
       loggedIn: true,
       username: DESK_ADMIN_CREDENTIALS.username,
       loginAt: Date.now()
@@ -3034,7 +3034,7 @@ function handleDeskAdminLogout() {
   deskAdminReplyTargetKey = "";
   deskAdminReplyTargetName = "";
   try {
-    sessionStorage.removeItem(DESK_ADMIN_SESSION_KEY);
+    localStorage.removeItem(DESK_ADMIN_SESSION_KEY);sessionStorage.removeItem(DESK_ADMIN_SESSION_KEY);
   } catch (err) {}
   updateDeskAdminPortalUI_();
   showDeskAdminFeedback_("Sesi Admin D-BEST DESK telah ditutup.");
