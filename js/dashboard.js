@@ -1393,7 +1393,7 @@ async function confirmDonationNote() {
         nama: senderVal,
         nominal: amountVal,
         kanal: "ShopeePay 082388494114 / BSI 1149630924",
-        catatan: "Menunggu pengecekan mutasi oleh admin"
+        catatan: document.getElementById("donationCommentInput")?.value||"Menunggu pengecekan mutasi oleh admin"
       })
     });
     const json = await res.json();
