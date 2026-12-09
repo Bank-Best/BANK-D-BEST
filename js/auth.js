@@ -293,6 +293,7 @@ async function handleRegisterSubmit() {
     showAuthFeedback(nameErr, true);
     return;
   }
+  if (["admin","administrator"].includes(rawUsername.toLowerCase())) { showAuthFeedback("Peringatan: username Admin/Administrator tidak boleh dipakai. Gunakan username lain.", true); return; }
   if (!rawUsername || rawUsername.length < 3) {
     showAuthFeedback("Username minimal 3 karakter.", true);
     return;
