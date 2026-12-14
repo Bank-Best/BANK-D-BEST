@@ -2942,8 +2942,7 @@ function applyConsultPromptTemplate() {
 
 const DESK_ADMIN_CREDENTIALS = {
   username: "admin_dbest",
-  passwordDisplay: "Db3st@Desk2026!",
-  passwordSha256: "20b88130a4585847e952c1a9f70f02f587966e22e564a01ba52d14e369bf9d42",
+  passwordSha256: "269f3ead34b6856025b14a51aed94ab40f19572cb78849df9d65b12fcc642343",
   adminKey: "admin_dbest",
   adminLabel: "Admin D-BEST DESK • Dek M"
 };
@@ -3028,7 +3027,7 @@ async function handleDeskAdminLogin() {
 
   const hashHex = await computeSha256Hex_(pVal);
   const isUserMatch = uVal === DESK_ADMIN_CREDENTIALS.username;
-  const isPassMatch = (hashHex && hashHex === DESK_ADMIN_CREDENTIALS.passwordSha256) || pVal === DESK_ADMIN_CREDENTIALS.passwordDisplay;
+  const isPassMatch = Boolean(hashHex && hashHex === DESK_ADMIN_CREDENTIALS.passwordSha256);
 
   if (!isUserMatch || !isPassMatch) {
     showDeskAdminFeedback_("Username atau password Admin D-BEST DESK tidak sesuai.", true);
