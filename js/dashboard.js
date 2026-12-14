@@ -1862,7 +1862,28 @@ function renderFilteredChatMessages() {
       rightBox.appendChild(replyBtn);
     }
 
-    meta.append(direction, rightBox);
+    const adminKeyForAvatar = typeof DESK_ADMIN_CREDENTIALS !== "undefined"
+      ? normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey)
+      : "admin_dbest";
+    const isAdminMessage =
+      normalizeChatUserKey(msg.pengirim_key || "") === adminKeyForAvatar ||
+      normalizeChatUserKey(msg.penerima_key || "") === adminKeyForAvatar;
+    if (isAdminMessage) {
+      const identity = document.createElement("span");
+      identity.className = "inline-flex items-center gap-2 min-w-0";
+      const avatar = document.createElement("img");
+      avatar.src = "assets/dek-m-admin.svg";
+      avatar.alt = "Dek M, Admin D-BEST DESK";
+      avatar.width = 32;
+      avatar.height = 32;
+      avatar.className = "w-8 h-8 rounded-full object-cover border border-teal-600 bg-white shrink-0 cursor-pointer";
+      avatar.title = "Klik untuk masuk Admin D-BEST DESK";
+      avatar.onclick = () => openDeskAdminFromAvatar();
+      identity.append(avatar, direction);
+      meta.append(identity, rightBox);
+    } else {
+      meta.append(direction, rightBox);
+    }
     item.appendChild(meta);
 
     const safeImg = String(msg.gambar_data || "").trim();
@@ -2924,7 +2945,7 @@ const DESK_ADMIN_CREDENTIALS = {
   passwordDisplay: "Db3st@Desk2026!",
   passwordSha256: "20b88130a4585847e952c1a9f70f02f587966e22e564a01ba52d14e369bf9d42",
   adminKey: "admin_dbest",
-  adminLabel: "Admin D-BEST DESK"
+  adminLabel: "Admin D-BEST DESK • Dek M"
 };
 const DESK_ADMIN_SESSION_KEY = "dbest_desk_admin_session_v1";
 let deskAdminLoggedIn = false;
@@ -3104,7 +3125,7 @@ function renderDeskAdminConsultationQueue_() {
     const who = document.createElement("span");
     who.className = "font-extrabold text-slate-900";
     who.textContent = isFromAdmin
-      ? `Admin → ${m.nama_penerima || m.penerima_key || "Peserta"}`
+      ? `${DESK_ADMIN_CREDENTIALS.adminLabel} → ${m.nama_penerima || m.penerima_key || "Peserta"}`
       : `${senderName} → Admin`;
 
     const right = document.createElement("div");
@@ -3129,7 +3150,22 @@ function renderDeskAdminConsultationQueue_() {
       right.appendChild(replyBtn);
     }
 
-    topRow.append(who, right);
+    if (isFromAdmin) {
+      const identity = document.createElement("span");
+      identity.className = "inline-flex items-center gap-2 min-w-0";
+      const avatar = document.createElement("img");
+      avatar.src = "assets/dek-m-admin.svg";
+      avatar.alt = "Dek M, Admin D-BEST DESK";
+      avatar.width = 32;
+      avatar.height = 32;
+      avatar.className = "w-8 h-8 rounded-full object-cover border border-teal-600 bg-white shrink-0 cursor-pointer";
+      avatar.title = "Klik untuk masuk Admin D-BEST DESK";
+      avatar.onclick = () => openDeskAdminFromAvatar();
+      identity.append(avatar, who);
+      topRow.append(identity, right);
+    } else {
+      topRow.append(who, right);
+    }
     card.appendChild(topRow);
 
     const safeImg = String(m.gambar_data || "").trim();
@@ -3150,6 +3186,28 @@ function renderDeskAdminConsultationQueue_() {
 
     queueEl.appendChild(card);
   });
+}
+
+function openDeskAdminFromAvatar() {
+  switchDeskMode("CONSULT");
+  const adminPortalBox = document.getElementById("deskAdminPortalBox");
+  if (adminPortalBox) {
+    adminPortalBox.dataset.userToggled = "1";
+    adminPortalBox.classList.remove("hidden");
+  }
+  loadDeskAdminSession_();
+  updateDeskAdminPortalUI_();
+  if (deskAdminLoggedIn) {
+    showDeskAdminFeedback_("Login Admin aktif. Selamat datang kembali, Bang Best.");
+    loadChatMessages(true, false);
+    const queueWrap = document.getElementById("deskAdminQueueWrapper");
+    if (queueWrap) queueWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    showDeskAdminFeedback_("Silakan login Admin sekali di perangkat ini. Sesudah itu, klik avatar Dek M langsung masuk antrean Admin.");
+    const userInput = document.getElementById("deskAdminUserInput");
+    if (userInput) userInput.focus();
+    if (adminPortalBox) adminPortalBox.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 function toggleDeskAdminPortalBox() {

@@ -1452,13 +1452,19 @@
         <!-- BLOK KONSULTASI PEMBERKASAN ADMINISTRASI & DAFTAR ULANG -->
         <div id="deskConsultationBox" class="hidden border border-teal-200 bg-teal-50/50 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-teal-950">
-                Layanan Konsultasi Pemberkasan Administrasi &amp; Daftar Ulang — D-BEST DESK
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="assets/dek-m-admin.svg" alt="Dek M, Admin D-BEST DESK" width="56" height="56" title="Klik untuk masuk Admin D-BEST DESK"
+                onclick="openDeskAdminFromAvatar()"
+                class="w-14 h-14 rounded-full object-cover border-2 border-teal-600 bg-white shadow-sm shrink-0 cursor-pointer" />
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-teal-950">
+                  Layanan Konsultasi Pemberkasan Administrasi &amp; Daftar Ulang — D-BEST DESK
+                </div>
+                <div class="text-[11px] font-extrabold text-teal-800 mt-0.5 cursor-pointer" title="Klik untuk masuk Admin D-BEST DESK" onclick="openDeskAdminFromAvatar()">Admin D-BEST DESK • Dek M</div>
+                <p class="text-[11px] text-slate-600 mt-0.5">
+                  Langsung pilih topik kendala, pakai panduan/template, lalu kirim pesan atau lampiran gambar ke Admin.
+                </p>
               </div>
-              <p class="text-[11px] text-slate-600 mt-0.5">
-                Langsung pilih topik kendala, pakai panduan/template, lalu kirim pesan atau lampiran gambar ke Admin.
-              </p>
             </div>
             <button type="button" id="toggleDeskAdminPortalBtn" onclick="toggleDeskAdminPortalBox()"
               class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold shrink-0 transition">
@@ -1538,11 +1544,16 @@
         <!-- PANEL LOGIN & INBOX ADMIN D-BEST DESK (UNTUK MELIHAT & MEMBALAS KONSULTASI) -->
         <div id="deskAdminPortalBox" data-user-toggled="0" class="hidden border border-slate-200 bg-slate-50 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-extrabold text-slate-800">Portal Login Admin D-BEST DESK</div>
-              <p class="text-[11px] text-slate-500">
-                Masuk sebagai Admin untuk membuka antrean konsultasi pemberkasan &amp; daftar ulang serta membalas peserta.
-              </p>
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="assets/dek-m-admin.svg" alt="Dek M, Admin D-BEST DESK" width="56" height="56" title="Klik untuk masuk Admin D-BEST DESK"
+                onclick="openDeskAdminFromAvatar()"
+                class="w-14 h-14 rounded-full object-cover border-2 border-teal-600 bg-white shadow-sm shrink-0 cursor-pointer" />
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-slate-800 cursor-pointer" title="Klik untuk masuk Admin D-BEST DESK" onclick="openDeskAdminFromAvatar()">Portal Login Admin D-BEST DESK • Dek M</div>
+                <p class="text-[11px] text-slate-500">
+                  Masuk sebagai Admin untuk membuka antrean konsultasi pemberkasan &amp; daftar ulang serta membalas peserta.
+                </p>
+              </div>
             </div>
             <span id="deskAdminSessionBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
               Belum Login Admin
