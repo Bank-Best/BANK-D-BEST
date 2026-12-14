@@ -74,6 +74,54 @@ function clearExamSessionState() {
   } catch (err) {}
 }
 
+// Kategori resmi SKD 2026 (KepmenPANRB 674/2026). Soal lama berlabel
+// "Latihan Tambahan" tetap ada di bank/review, tetapi tidak masuk tryout.
+const SKD_2026_OFFICIAL_CATEGORIES = {
+  TWK: new Set([
+    "Nasionalisme",
+    "Integritas",
+    "Bela Negara",
+    "Empat Konsensus Kebangsaan",
+    "Bahasa Indonesia"
+  ]),
+  TIU: new Set([
+    "Verbal - Silogisme",
+    "Verbal - Penalaran Induktif",
+    "Verbal - Analitis",
+    "Numerik - Berhitung",
+    "Numerik - Deret Angka",
+    "Numerik - Perbandingan Kuantitatif",
+    "Numerik - Soal Cerita",
+    "Figural - Serial",
+    "Figural - Analogi",
+    "Figural - Penalaran Matriks"
+  ]),
+  TKP: new Set([
+    "Pelayanan Publik",
+    "Jejaring Kerja",
+    "Sosial Budaya",
+    "Adaptasi TIK",
+    "Profesionalisme",
+    "Anti Radikalisme"
+  ])
+};
+
+function canonicalSkd2026Category_(subName, category) {
+  const cat = String(category || "").trim();
+  const aliases = {
+    "Pilar Negara": "Empat Konsensus Kebangsaan",
+    "Bahasa Negara": "Bahasa Indonesia",
+    "Teknologi Informasi & Komunikasi": "Adaptasi TIK"
+  };
+  if (aliases[cat]) return aliases[cat];
+  if (subName === "TIU" && cat.startsWith("Figural -") &&
+      !SKD_2026_OFFICIAL_CATEGORIES.TIU.has(cat) &&
+      !cat.includes("Ketidaksamaan")) {
+    return cat.includes("Analogi") ? "Figural - Analogi" : "Figural - Serial";
+  }
+  return cat;
+}
+
 function buildExamQuestionSet(focusMode, orderMode) {
   const source = ensureQuestionBankReady_();
   const focusUpper = String(focusMode || "ALL").toUpperCase();
@@ -86,8 +134,10 @@ function buildExamQuestionSet(focusMode, orderMode) {
   };
 
   const pickFromSubtest = (subName, maxCount) => {
+    const official = SKD_2026_OFFICIAL_CATEGORIES[subName];
     const pool = source
       .filter(q => String(q.subtest || "").trim().toUpperCase() === subName)
+      .filter(q => !official || official.has(canonicalSkd2026Category_(subName, q.category)))
       .map(q => ({ ...q, options: Array.isArray(q.options) ? [...q.options] : [] }));
 
     // Selalu acak dari bank soal (misalnya 739 soal) agar variasi soal berganti tiap sesi
