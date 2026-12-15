@@ -372,7 +372,7 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
 .top-links .suara-menu-btn{margin-top:0}
 </style>
 <script>
-/* Suara Menu Ramah Buta: klik / fokus menu dibacakan nama + keterangannya */
+/* Suara Menu Ramah Buta: arahkan (hover) / klik / fokus menu dibacakan nama + keterangannya */
 (function(){
   var didukung=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
   var hidup=true;
@@ -380,7 +380,7 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
   var wadah=document.querySelector('.voice-box')||document.getElementById('navHeaderControls')||document.querySelector('.top-links');
   var tombol=document.createElement('button');
   tombol.type='button'; tombol.id='suaraMenuBtn'; tombol.className='suara-menu-btn';
-  tombol.setAttribute('data-tip','Hidupkan atau matikan suara yang membacakan nama dan keterangan menu saat menu diklik atau difokuskan.');
+  tombol.setAttribute('data-tip','Hidupkan atau matikan suara yang membacakan nama dan keterangan menu saat menu diarahkan, diklik, atau difokuskan.');
   var status=document.createElement('span');
   status.id='suaraMenuStatus'; status.className='suara-menu-status';
   status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
@@ -396,10 +396,10 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
     tombol.setAttribute('aria-pressed',hidup?'true':'false');
     tombol.setAttribute('aria-label',(hidup?'Suara Menu Hidup':'Suara Menu Mati')+'. Tekan untuk '+(hidup?'mematikan':'menghidupkan')+' suara yang membacakan nama dan keterangan menu.');
     status.textContent=hidup
-      ? 'Suara menu hidup: klik atau fokuskan menu, nama dan keterangannya dibacakan.'
+      ? 'Suara menu hidup: arahkan, klik, atau fokuskan menu, nama dan keterangannya dibacakan.'
       : 'Suara menu mati: keterangan menu tetap tampil sebagai teks. Tekan tombol Suara Menu untuk menghidupkan.';
   }
-  var selesaiTerakhir=null, elemenTerakhir=null, waktuTerakhir=0;
+  var selesaiTerakhir=null, elemenTerakhir=null, waktuTerakhir=0, hoverTimer=null;
   function bicara(teks,selesai){
     var sudah=false;
     function tamat(){ if(sudah) return; sudah=true; if(selesai) selesai(); }
@@ -435,10 +435,21 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
     try{ localStorage.setItem('bank_best_suara_menu',hidup?'hidup':'mati'); }catch(e){}
     if(!hidup){ try{ window.speechSynthesis.cancel(); }catch(e){} }
     perbarui();
-    if(hidup) bicara('Suara menu hidup. Klik atau fokuskan menu, nama dan keterangannya akan dibacakan.');
+    if(hidup) bicara('Suara menu hidup. Arahkan, klik, atau fokuskan menu, nama dan keterangannya akan dibacakan.');
   });
   document.querySelectorAll('[data-tip]').forEach(function(el){
     if(el===tombol) return;
+    el.addEventListener('mouseenter',function(){
+      if(!hidup||!didukung) return;
+      if(hoverTimer) clearTimeout(hoverTimer);
+      hoverTimer=setTimeout(function(){
+        elemenTerakhir=el; waktuTerakhir=Date.now();
+        bacakan(el);
+      },350);
+    });
+    el.addEventListener('mouseleave',function(){
+      if(hoverTimer){ clearTimeout(hoverTimer); hoverTimer=null; }
+    });
     el.addEventListener('focus',function(){
       if(!hidup||!didukung) return;
       elemenTerakhir=el; waktuTerakhir=Date.now();
@@ -465,6 +476,17 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
       }
     });
   });
+  var sudahSentuh=false;
+  function bukaSuara(){
+    if(sudahSentuh||!didukung) return; sudahSentuh=true;
+    try{
+      var p=new SpeechSynthesisUtterance(' ');
+      p.volume=0; p.lang='id-ID';
+      window.speechSynthesis.speak(p);
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown',bukaSuara,{once:true});
+  document.addEventListener('keydown',bukaSuara,{once:true});
   if(didukung&&window.speechSynthesis.onvoiceschanged!==undefined){
     window.speechSynthesis.onvoiceschanged=function(){};
   }
