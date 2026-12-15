@@ -29,7 +29,7 @@ a.btn b,button.btn b{font-size:22px;display:block}a.btn span,button.btn span{fon
 <a class="btn" href="./#desk"><b>💬 Desk Bank-Dbest</b><span>Dukungan Efektif dan Solusi Komprehensif</span></a>
 <a class="btn" href="./#donasi"><b>☕ Donasi</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
 </div>
-<a class="dek-m-photo" href="./#desk" aria-label="Dek M — langsung ke Desk Bank-Dbest" title="Klik foto Dek M, langsung ke Desk"><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
+<a class="dek-m-photo" href="./?v=59#desk" aria-label="Dek M — langsung ke Desk Bank-Dbest" title="Klik foto Dek M, langsung ke Desk"><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
 <script>
 (function(){
   var admin=false;
@@ -45,11 +45,11 @@ a.btn b,button.btn b{font-size:22px;display:block}a.btn span,button.btn span{fon
     btn.setAttribute('aria-label','Test SKB Pratinjau Admin');
   }
   btn.addEventListener('click',function(){
-    if(admin){ window.location.href='./?v=58#skb'; return; }
+    if(admin){ window.location.href='./?v=59#skb'; return; }
     try{ sessionStorage.setItem('bankbest_pending_admin_target','skb'); }catch(e){}
     var box=document.getElementById('comingSoon');
     box.classList.add('show');
-    window.location.href='./?v=58#skb-admin';
+    window.location.href='./?v=59#skb-admin';
   });
 })();
 </script>
