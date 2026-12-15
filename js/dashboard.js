@@ -2039,15 +2039,7 @@ async function loadChatMessages(refreshRecipients = false, markRead = false) {
 }
 
 const DESK_REALTIME_REPLIED_KEY = "dbest_desk_realtime_replied_v1";
-const DESK_DISCLAIMER = "Dek M hanya istri Bang Best, tidak luput dari kesalahan. Jadikan ini hanya rekomendasi, bukan acuan mutlak. Sumber Dek M Insya Allah resmi, tapi kebenaran hanya milik Allah.";
 const deskRealtimeInFlight_ = new Set();
-
-function withDeskDisclaimer_(text) {
-  const clean = String(text || "").trim();
-  if (!clean) return DESK_DISCLAIMER;
-  if (clean.includes(DESK_DISCLAIMER)) return clean;
-  return `${clean}\n\n${DESK_DISCLAIMER}`;
-}
 
 function buildDeskRealtimeReply_(rawText) {
   const text = String(rawText || "").replace(/^\[[^\]]*\]\s*/, "").trim();
@@ -2095,7 +2087,7 @@ async function sendDeskRealtimeReply_(participantKey, participantName, rawText) 
         pengirim_key: DESK_ADMIN_CREDENTIALS.adminKey,
         nama_penerima: participantName || pKey,
         penerima_key: pKey,
-        pesan: reply.final ? withDeskDisclaimer_(reply.text) : reply.text,
+        pesan: reply.text,
         gambar_data: ""
       })
     });
@@ -2197,12 +2189,6 @@ async function sendChatMessage(event) {
       ? `[D-BEST DESK - ${document.getElementById("consultTopicSelect")?.value || "Konsultasi"}] ${rawText}`
       : (rawText || (imagePayload ? "[Mengirim gambar]" : ""))
   );
-  const isAdminClosingReply = isConsultMode && deskAdminLoggedIn && rawText &&
-    document.getElementById("deskAdminClosingReply")?.checked;
-  if (isAdminClosingReply) {
-    outgoingText = withDeskDisclaimer_(outgoingText);
-  }
-
   if (sendBtn) {
     sendBtn.disabled = true;
     sendBtn.textContent = "Mengirim...";
@@ -2247,8 +2233,6 @@ async function sendChatMessage(event) {
         });
       }
       if (inputEl) inputEl.value = "";
-      const closingEl = document.getElementById("deskAdminClosingReply");
-      if (closingEl) closingEl.checked = false;
       clearChatImageSelection();
       if (fbEl) {
         fbEl.textContent = (json && json.pesan) || "Pesan terkirim ke antrean penerima.";
