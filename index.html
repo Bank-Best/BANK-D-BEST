@@ -1193,7 +1193,7 @@
         <div>
           <h2 class="text-2xl font-extrabold">Test SKB</h2>
           <p class="text-xs text-amber-100 mt-1">
-            Pratinjau khusus Admin Dek M — untuk peserta masih Coming Soon. Model CAT seperti SKD, lengkap Bank Soal SKB per bidang.
+            Pratinjau khusus Admin — untuk peserta masih Coming Soon. SKB CAT sesuai KepmenPANRB 674/2026: dominan perhitungan 80 soal, tidak dominan perhitungan 100 soal, 90 menit, benar 5, salah/kosong 0.
           </p>
         </div>
         <button type="button" onclick="showScreen('setup')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
@@ -1270,10 +1270,14 @@
             <div>
               <label for="skbModeSelect" class="block text-[11px] font-bold text-slate-700 mb-1">Mode</label>
               <select id="skbModeSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:ring-2 focus:ring-[#6d1220] outline-none">
-                <option value="tryout" selected>Tryout SKB (pembahasan sesudah selesai)</option>
+                <option value="tryout" selected>Tryout SKB sesuai aturan (pembahasan sesudah selesai)</option>
                 <option value="latihan">Latihan SKB (10 soal, pembahasan langsung)</option>
               </select>
             </div>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] font-semibold text-amber-950">
+            Aturan Tryout SKB CAT: Keuangan/Akuntansi (dominan perhitungan) 80 soal acak dari bank 200 soal, nilai maksimal 400. Hukum, Kesehatan, Pendidikan, Administrasi/Pemerintahan, dan Teknologi Informasi (tidak dominan perhitungan) 100 soal acak dari bank 200 soal, nilai maksimal 500. Waktu 90 menit, benar 5, salah/kosong 0. Tidak menjawab semua 200 soal bank.
+            <label class="flex items-start gap-2 mt-2 font-bold cursor-pointer"><input type="checkbox" id="skbSpecialDuration" class="mt-0.5" /> Durasi khusus 120 menit (disabilitas sensorik netra kebutuhan khusus)</label>
           </div>
           <p id="skbSetupInfo" class="text-[11px] font-semibold text-slate-600"></p>
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2031,7 +2035,7 @@
   <script src="js/auth.js?v=43"></script>
   <script src="js/dashboard.js?v=61"></script>
   <script src="js/skb-bank.js?v=2"></script>
-  <script src="js/skb.js?v=53"></script>
+  <script src="js/skb.js?v=54"></script>
   <script src="js/exam.js?v=42"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script></body>
 </html>

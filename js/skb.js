@@ -29,6 +29,23 @@
     });
   }
   function fields() { return Object.keys(BANK).filter(function (k) { return Array.isArray(BANK[k]) && BANK[k].length; }); }
+  // Aturan SKB CAT CPNS 2026 (KepmenPANRB 674/2026):
+  // jabatan dominan perhitungan 80 soal, tidak dominan perhitungan 100 soal,
+  // 90 menit (120 menit disabilitas sensorik netra kebutuhan khusus),
+  // benar 5, salah/kosong 0, nilai maksimal 400/500.
+  const CALCULATION_FIELDS = { KEUANGAN: true };
+  function skbRule(key) {
+    const calc = Boolean(CALCULATION_FIELDS[key]);
+    const questions = calc ? 80 : 100;
+    return { calculation: calc, questions: questions, minutes: 90, specialMinutes: 120, maxScore: questions * 5 };
+  }
+  function sessionPlan(key, mode) {
+    const count = (BANK[key] || []).length;
+    const rule = skbRule(key);
+    if (mode === "latihan") return { used: Math.min(10, count), minutes: 15, maxScore: Math.min(10, count) * 5, rule: rule };
+    const special = Boolean(el("skbSpecialDuration") && el("skbSpecialDuration").checked);
+    return { used: Math.min(rule.questions, count), minutes: special ? rule.specialMinutes : rule.minutes, maxScore: Math.min(rule.questions, count) * 5, rule: rule, special: special };
+  }
   function totalQuestions() { return fields().reduce(function (n, k) { return n + BANK[k].length; }, 0); }
 
   function syncTrackOptions() {
@@ -50,10 +67,11 @@
     const mode = el("skbModeSelect") ? el("skbModeSelect").value : "tryout";
     const key = sel ? sel.value : fields()[0];
     const count = (BANK[key] || []).length;
-    const used = mode === "latihan" ? Math.min(10, count) : Math.min(50, count);
-    const minutes = mode === "latihan" ? 15 : Math.max(15, Math.ceil(used * 1.5));
+    const plan = sessionPlan(key, mode);
     const info = el("skbSetupInfo");
-    if (info) info.textContent = (LABELS[key] || key) + ": bank " + count + " soal • sesi ini " + used + " soal • " + minutes + " menit" + (mode === "latihan" ? " • pembahasan langsung" : " • pembahasan sesudah selesai");
+    if (info) info.textContent = mode === "latihan"
+      ? (LABELS[key] || key) + ": bank " + count + " soal • Latihan singkat " + plan.used + " soal acak • " + plan.minutes + " menit • benar 5, salah/kosong 0 • nilai maksimal " + plan.maxScore + " • pembahasan langsung"
+      : (LABELS[key] || key) + " (" + (plan.rule.calculation ? "jabatan dominan perhitungan" : "jabatan tidak dominan perhitungan") + "): bank " + count + " soal • Tryout " + plan.used + " soal acak dari bank • " + plan.minutes + " menit" + (plan.special ? " (durasi khusus)" : "") + " • benar 5, salah/kosong 0 • nilai maksimal " + plan.maxScore + " • pembahasan sesudah selesai";
     const label = el("skbActiveTrackLabel");
     if (label) label.textContent = LABELS[key] || key;
     const countEl = el("skbQuestionCountIndicator");
@@ -93,11 +111,11 @@
     const key = el("skbTrackSelect").value;
     const mode = el("skbModeSelect").value;
     const pool = shuffle(BANK[key] || []);
-    const used = mode === "latihan" ? Math.min(10, pool.length) : Math.min(50, pool.length);
+    const plan = sessionPlan(key, mode);
     session = {
-      field: key, mode: mode, questions: pool.slice(0, used),
+      field: key, mode: mode, questions: pool.slice(0, plan.used),
       answers: {}, doubtful: {}, index: 0, finished: false,
-      remainingSec: (mode === "latihan" ? 15 : Math.max(15, Math.ceil(used * 1.5))) * 60,
+      remainingSec: plan.minutes * 60, maxScore: plan.maxScore,
       startedAt: Date.now()
     };
     el("skbSetupBox").classList.add("hidden");
@@ -184,10 +202,10 @@
     const list = loadHistory();
     if (!list.length) { box.innerHTML = '<div class="text-slate-500">Belum ada riwayat Test SKB.</div>'; return; }
     box.innerHTML = list.slice(0, 10).map(function (h) {
-      return '<div class="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-2"><span>' + esc(h.waktu) + " • " + esc(h.bidang) + " • " + esc(h.mode) + '</span><strong class="text-[#6d1220]">' + esc(h.skor) + " (" + esc(h.benar) + "/" + esc(h.total) + ")</strong></div>";
+      return '<div class="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-2"><span>' + esc(h.waktu) + " • " + esc(h.bidang) + " • " + esc(h.mode) + '</span><strong class="text-[#6d1220]">' + esc(h.skor) + (h.maks ? "/" + esc(h.maks) : "") + " (" + esc(h.benar) + "/" + esc(h.total) + " benar)</strong></div>";
     }).join("");
     const latest = el("skbLatestScoreBadge");
-    if (latest && list[0]) latest.textContent = list[0].skor + " (" + list[0].benar + "/" + list[0].total + ")";
+    if (latest && list[0]) latest.textContent = list[0].skor + (list[0].maks ? "/" + list[0].maks : "") + " (" + list[0].benar + "/" + list[0].total + " benar)";
   }
   function finish(auto) {
     if (!session || session.finished) return;
@@ -200,18 +218,19 @@
       else if (session.answers[q.id] === q.answer) benar++;
       else salah++;
     });
-    const skor = Math.round((benar / session.questions.length) * 100);
+    const skor = benar * 5;
+    const maks = session.questions.length * 5;
     const waktu = new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
     const hist = loadHistory();
-    hist.unshift({ waktu: waktu, bidang: LABELS[session.field] || session.field, mode: session.mode === "latihan" ? "Latihan" : "Tryout", skor: skor, benar: benar, total: session.questions.length });
+    hist.unshift({ waktu: waktu, bidang: LABELS[session.field] || session.field, mode: session.mode === "latihan" ? "Latihan" : "Tryout", skor: skor, maks: maks, benar: benar, salah: salah, kosong: kosong, total: session.questions.length });
     try { localStorage.setItem(historyKey(), JSON.stringify(hist.slice(0, 30))); } catch (e) {}
     el("skbExamBox").classList.add("hidden");
     el("skbSetupBox").classList.remove("hidden");
     const result = el("skbResultBox");
     result.classList.remove("hidden");
     el("skbResultSummary").innerHTML =
-      '<div class="text-3xl font-black text-[#6d1220]">' + skor + '</div>' +
-      '<div class="text-xs font-bold text-slate-700 mt-1">Benar ' + benar + " • Salah " + salah + " • Kosong " + kosong + " • " + session.questions.length + " soal • " + esc(LABELS[session.field] || session.field) + (auto ? " • waktu habis" : "") + "</div>";
+      '<div class="text-3xl font-black text-[#6d1220]">' + skor + '<span class="text-base text-slate-500">/' + maks + '</span></div>' +
+      '<div class="text-xs font-bold text-slate-700 mt-1">Benar ' + benar + " × 5 • Salah " + salah + " × 0 • Kosong " + kosong + " × 0 • " + session.questions.length + " soal • " + esc(LABELS[session.field] || session.field) + (auto ? " • waktu habis" : "") + "</div>";
     el("skbReviewList").innerHTML = session.questions.map(function (q, i) {
       const picked = session.answers[q.id] || "Kosong";
       const ok = picked === q.answer;
@@ -221,9 +240,9 @@
         '<div class="mt-1 text-slate-700">' + esc(q.explanation) + "</div></div>";
     }).join("");
     const calc = el("skbCalcSkbInput");
-    if (calc) { calc.value = String(skor); calculate(); }
+    if (calc) { calc.value = String(session.questions.length ? Math.round((benar / session.questions.length) * 1000) / 10 : 0); calculate(); }
     const scoreText = el("skbPracticeScoreText");
-    if (scoreText) scoreText.textContent = "Skor SKB: " + skor + " (" + benar + "/" + session.questions.length + " benar)";
+    if (scoreText) scoreText.textContent = "Skor SKB: " + skor + "/" + maks + " (" + benar + "/" + session.questions.length + " benar)";
     renderHistory();
     result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -293,5 +312,7 @@
     if (sel) sel.addEventListener("change", updateSetupInfo);
     const mode = el("skbModeSelect");
     if (mode) mode.addEventListener("change", updateSetupInfo);
+    const special = el("skbSpecialDuration");
+    if (special) special.addEventListener("change", updateSetupInfo);
   });
 })();
