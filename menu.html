@@ -233,7 +233,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
     tombol.setAttribute('aria-pressed',hidup?'true':'false');
     tombol.setAttribute('aria-label',(hidup?'Suara Menu Hidup':'Suara Menu Mati')+'. Tekan untuk '+(hidup?'mematikan':'menghidupkan')+' suara yang membacakan nama dan keterangan menu.');
     status.textContent=hidup
-      ? 'Suara menu hidup: arahkan, klik, atau fokuskan menu, nama dan keterangannya dibacakan.'
+      ? 'Suara menu hidup: arahkan, klik, atau fokuskan menu dan tombol di halaman, nama dan keterangannya dibacakan.'
       : 'Suara menu mati: keterangan menu tetap tampil sebagai teks. Tekan tombol Suara Menu untuk menghidupkan.';
   }
   var selesaiTerakhir=null, elemenTerakhir=null, waktuTerakhir=0, hoverTimer=null;
@@ -242,8 +242,10 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
     function tamat(){ if(sudah) return; sudah=true; if(selesai) selesai(); }
     if(!didukung||!hidup){ tamat(); return; }
     try{
-      window.speechSynthesis.cancel();
+      try{ window.speechSynthesis.resume(); }catch(e2){}
+      if(window.speechSynthesis.speaking||window.speechSynthesis.pending) window.speechSynthesis.cancel();
       var u=new SpeechSynthesisUtterance(teks);
+      window.__bankBestUtterance=u;
       u.lang='id-ID'; u.rate=1; u.pitch=1.05;
       var suara=window.speechSynthesis.getVoices()||[];
       for(var i=0;i<suara.length;i++){
@@ -251,7 +253,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
       }
       u.onend=tamat; u.onerror=tamat;
       selesaiTerakhir=tamat;
-      window.speechSynthesis.speak(u);
+      setTimeout(function(){ try{ window.speechSynthesis.resume(); window.speechSynthesis.speak(u); }catch(e3){ tamat(); } },80);
       setTimeout(tamat,9000);
     }catch(e){ tamat(); }
   }
@@ -317,8 +319,10 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
   function bukaSuara(){
     if(sudahSentuh||!didukung) return; sudahSentuh=true;
     try{
-      var p=new SpeechSynthesisUtterance(' ');
-      p.volume=0; p.lang='id-ID';
+      window.speechSynthesis.resume();
+      var p=new SpeechSynthesisUtterance('Siap');
+      p.volume=0.01; p.rate=3; p.lang='id-ID';
+      window.__bankBestUtterance=p;
       window.speechSynthesis.speak(p);
     }catch(e){}
   }
@@ -328,6 +332,99 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
     window.speechSynthesis.onvoiceschanged=function(){};
   }
   perbarui();
+})();
+</script>
+
+<style>
+/* Header menu tetap terlihat saat halaman digulir (v73) */
+header{position:sticky !important;top:0 !important;z-index:60 !important;overflow:visible !important}
+header.header-ringkas>div{padding-top:8px !important;padding-bottom:8px !important}
+header.header-ringkas p{display:none !important}
+header.header-ringkas h1 span:last-child{display:none !important}
+@media(max-width:760px){
+  header.header-ringkas>div>div:first-child{display:none !important}
+  header.header-ringkas #navHeaderControls{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;width:100%;padding-bottom:4px}
+  header.header-ringkas #navHeaderControls>a,header.header-ringkas #navHeaderControls>button{width:auto !important;flex:0 0 auto;min-height:42px}
+  header.header-ringkas .suara-menu-status{display:none !important}
+}
+</style>
+<script>
+/* Suara hover tombol/menu di dalam halaman + header ringkas saat digulir (v73) */
+(function(){
+  var header=document.querySelector('header');
+  if(header){
+    var onScroll=function(){ header.classList.toggle('header-ringkas',window.scrollY>140); };
+    window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  }
+  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)) return;
+  function hidup(){ try{ return localStorage.getItem('bank_best_suara_menu')!=='mati'; }catch(e){ return true; } }
+  var timer=null, terakhir=null, waktu=0;
+  function bersih(s){ return String(s||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}•·⭐💡📖🔊🔇]/gu,' ').replace(/\s+/g,' ').trim(); }
+  function labelEl(el){
+    var lab=el.getAttribute&&el.getAttribute('aria-label');
+    if(lab) return bersih(lab.split('.')[0]);
+    if(el.id){ var l=document.querySelector('label[for="'+el.id+'"]'); if(l) return bersih(l.textContent); }
+    var bungkus=el.closest&&el.closest('label'); if(bungkus) return bersih(bungkus.textContent);
+    if(el.tagName==='SELECT'&&el.selectedOptions&&el.selectedOptions[0]) return bersih(el.selectedOptions[0].textContent);
+    var t=bersih(el.value&&/^(INPUT|TEXTAREA)$/.test(el.tagName)?'':el.textContent);
+    if(t) return t.slice(0,90);
+    return bersih(el.getAttribute&&(el.getAttribute('placeholder')||el.getAttribute('title')||el.getAttribute('name')))||'Tombol';
+  }
+  function keterangan(el,nama){
+    var tip=el.getAttribute&&el.getAttribute('data-tip'); if(tip) return tip;
+    var n=nama.toLowerCase();
+    if(n.indexOf('edit profil')>-1) return 'Ubah data profil peserta.';
+    if(n.indexOf('ganti akun')>-1||n==='keluar') return 'Keluar dari akun ini atau ganti akun peserta.';
+    if(n.indexOf('mulai ujian')>-1) return 'Mulai simulasi CAT sesuai pilihan di atas.';
+    if(el.tagName==='SELECT') return 'Pilih salah satu pilihan yang tersedia.';
+    if(el.tagName==='INPUT'||el.tagName==='TEXTAREA') return 'Isi kolom ini.';
+    if(el.tagName==='A') return 'Tekan untuk membuka tautan ini.';
+    return 'Tekan untuk menjalankan pilihan ini.';
+  }
+  function bicara(el){
+    if(!hidup()) return;
+    var nama=labelEl(el); if(!nama) return;
+    try{
+      window.speechSynthesis.resume();
+      if(window.speechSynthesis.speaking||window.speechSynthesis.pending) window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(nama+'. '+keterangan(el,nama));
+      u.lang='id-ID'; u.rate=1; u.pitch=1.05;
+      var suara=window.speechSynthesis.getVoices()||[];
+      for(var i=0;i<suara.length;i++){ if(String(suara[i].lang||'').toLowerCase().indexOf('id')===0){ u.voice=suara[i]; break; } }
+      window.__bankBestUtterance=u;
+      setTimeout(function(){ try{ window.speechSynthesis.resume(); window.speechSynthesis.speak(u); }catch(e){} },80);
+    }catch(e){}
+  }
+  var SELEKTOR='button,a[href],input,select,textarea,[role="button"]';
+  function target(e){
+    var el=e.target&&e.target.closest?e.target.closest(SELEKTOR):null;
+    if(!el||el.disabled||el.type==='hidden') return null;
+    if(el.hasAttribute&&el.hasAttribute('data-tip')) return null; /* sudah ditangani suara menu utama */
+    if(el.closest&&el.closest('#chatPanel')) return null; /* Tanya Dek M tidak diganggu */
+    return el;
+  }
+  document.addEventListener('mouseover',function(e){
+    var el=target(e); if(!el||el===terakhir&&Date.now()-waktu<2500) return;
+    if(timer) clearTimeout(timer);
+    timer=setTimeout(function(){ terakhir=el; waktu=Date.now(); bicara(el); },350);
+  });
+  document.addEventListener('mouseout',function(e){ if(target(e)&&timer){ clearTimeout(timer); timer=null; } });
+  document.addEventListener('focusin',function(e){
+    var el=target(e); if(!el) return;
+    terakhir=el; waktu=Date.now(); bicara(el);
+  });
+  /* Pembuka suara: klik/tekan pertama membuka izin suara browser */
+  var dibuka=false;
+  function buka(){
+    if(dibuka) return; dibuka=true;
+    try{
+      window.speechSynthesis.resume();
+      var p=new SpeechSynthesisUtterance('Siap'); p.volume=0.01; p.rate=3; p.lang='id-ID';
+      window.__bankBestUtterance=p; window.speechSynthesis.speak(p);
+    }catch(e){}
+  }
+  document.addEventListener('pointerdown',buka);
+  document.addEventListener('keydown',buka);
 })();
 </script>
 </body>
