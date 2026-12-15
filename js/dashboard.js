@@ -2100,10 +2100,10 @@ function buildDeskRealtimeReply_(rawText) {
     return { final: true, text: "[Balasan Dek M] Terima kasih Kak, agar arahannya tepat mohon lengkapi detail perbedaannya ya: data/gelar apa yang berbeda, tertulis bagaimana di ijazah/transkrip, dan tertulis bagaimana di KTP/KK atau berkas lainnya? Sebutkan juga instansi/formasi dan tahapan seleksinya bila ada. Jangan kirim NIK, nomor KK, kata sandi, atau data pribadi sensitif di chat ini." };
   }
   if (/(donasi|traktir|kopi|dukungan dana)/.test(t)) {
-    return { final: true, text: "[Balasan Dek M] Terima kasih dukungannya Kak. Donasi bisa lewat menu Donasi / Traktir Kopi di portal Bank-Dbest. Tulis komentar dukungan yang positif saja ya Kak, komentar berbahaya akan tersaring otomatis." };
+    return { final: true, text: "[Balasan Dek M] Terima kasih dukungannya Kak. Donasi bisa lewat menu Support Bank Best di Portal Bank Best. Tulis komentar dukungan yang positif saja ya Kak, komentar berbahaya akan tersaring otomatis." };
   }
   if (/(skd|tryout|try out|soal|twk|tiu|tkp|simulasi cat)/.test(t)) {
-    return { final: true, text: "[Balasan Dek M] Untuk latihan, silakan buka menu Test SKD di portal Bank-Dbest ya Kak. SKD terdiri dari TWK 30 soal, TIU 35 soal, dan TKP 45 soal. Ambang batas umum: TWK 65, TIU 80, TKP 166. Semangat latihannya Kak." };
+    return { final: true, text: "[Balasan Dek M] Untuk latihan, silakan buka menu Arena SKD di Portal Bank Best ya Kak. SKD terdiri dari TWK 30 soal, TIU 35 soal, dan TKP 45 soal. Ambang batas umum: TWK 65, TIU 80, TKP 166. Semangat latihannya Kak." };
   }
   if (/(pemberkasan|daftar ulang|berkas|dokumen|administrasi|sscasn|skck|legalisir|transkrip|akreditasi)/.test(t)) {
     return { final: true, text: "[Balasan Dek M] Terima kasih Kak. Untuk pemberkasan/daftar ulang, siapkan dokumen asli dan scan berwarna yang jelas, unggah lebih awal sebelum batas waktu, dan ikuti checklist pada pengumuman resmi instansi/SSCASN karena ketentuan bisa berbeda antar instansi. Bila ada kendala khusus, tuliskan detail tahap, instansi/formasi, dan kendalanya di sini ya Kak. Jangan kirim NIK, nomor KK, kata sandi, atau data sensitif." };
@@ -3621,7 +3621,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Test SKD",skb:"SKB",desk:"Desk Bank-Best",donasi:"Donasi",formasi:"Formasi SSCASN","formasi-cocok":"Formasi Cocok untuk Lulusan Saya"}[target] || target;
+    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");

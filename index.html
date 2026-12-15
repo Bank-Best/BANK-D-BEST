@@ -116,7 +116,7 @@
           Portal
         </a>
         <button type="button" onclick="showScreen('setup')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold px-3 py-2 rounded-lg transition">
-          Beranda Ujian
+          Arena SKD
         </button>
         <button type="button" onclick="openProfileScreen()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Profil Peserta
@@ -125,13 +125,13 @@
           Dashboard Skor
         </button>
         <button type="button" id="openChatBtn" onclick="toggleChatPanel()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-          Desk Bank Best
+          Tanya Dek M
         </button>
         <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-          SKB • Coming Soon
+          Arena SKB • Coming Soon
         </button>
         <button type="button" onclick="openDonationModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition">
-          Traktir Kopi
+          Support Bank Best
         </button>
         <button type="button" id="logoutBtn" onclick="logoutParticipant()" class="hidden bg-slate-800 hover:bg-rose-600 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg transition">
           Keluar
@@ -1191,7 +1191,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="bg-gradient-to-r from-[#3b0a12] via-[#6d1220] to-[#8a1c2e] p-6 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-extrabold">Test SKB</h2>
+          <h2 class="text-2xl font-extrabold">Arena SKB</h2>
           <p class="text-xs text-amber-100 mt-1">
             Pratinjau khusus Admin — untuk peserta masih Coming Soon. SKB CAT sesuai KepmenPANRB 674/2026: dominan perhitungan 80 soal, tidak dominan perhitungan 100 soal, 90 menit, benar 5, salah/kosong 0.
           </p>
@@ -1259,7 +1259,7 @@
         <!-- 2. Test SKB model CAT seperti SKD (pratinjau Admin Dek M) -->
         <div id="skbSetupBox" class="bg-white border border-amber-300 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-extrabold text-slate-800 text-sm">🎯 Test SKB — Pilih Bidang</div>
+            <div class="font-extrabold text-slate-800 text-sm">🎯 Arena SKB — Pilih Bidang</div>
             <span id="skbQuestionCountIndicator" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-extrabold">Bank Soal SKB</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1281,7 +1281,7 @@
           </div>
           <p id="skbSetupInfo" class="text-[11px] font-semibold text-slate-600"></p>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="startSkbExam()" class="px-5 py-2.5 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-xs font-extrabold border border-[#d4af37] transition">Mulai Test SKB</button>
+            <button type="button" onclick="startSkbExam()" class="px-5 py-2.5 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-xs font-extrabold border border-[#d4af37] transition">Mulai Arena SKB</button>
             <span id="skbPracticeScoreText" class="text-xs font-extrabold text-[#6d1220]"></span>
           </div>
           <div class="pt-2 border-t border-slate-100">
@@ -1314,7 +1314,7 @@
         </div>
 
         <div id="skbResultBox" class="hidden bg-white border border-emerald-300 rounded-xl p-4 space-y-3">
-          <div class="font-extrabold text-slate-800 text-sm">Hasil Test SKB &amp; Pembahasan</div>
+          <div class="font-extrabold text-slate-800 text-sm">Hasil Arena SKB &amp; Pembahasan</div>
           <div id="skbResultSummary"></div>
           <div id="skbReviewList" class="space-y-2"></div>
         </div>
@@ -1411,7 +1411,7 @@
             Simpan Profil Peserta
           </button>
           <button type="button" onclick="saveParticipantProfile(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-5 py-2.5 rounded-xl shadow transition">
-            Simpan & Lanjut ke Beranda Ujian →
+            Simpan & Lanjut ke Arena SKD →
           </button>
         </div>
       </div>
@@ -1465,7 +1465,7 @@
       <div class="bg-gradient-to-r from-teal-800 via-teal-700 to-slate-900 px-5 py-4 text-white flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h3 class="text-base font-extrabold">Desk Bank Best</h3>
+            <h3 class="text-base font-extrabold">Tanya Dek M</h3>
             <span class="text-[10px] font-bold bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 px-2 py-0.5 rounded-full">
               Dukungan Efektif &amp; Solusi Komprehensif
             </span>
@@ -1516,7 +1516,7 @@
                 class="w-14 h-14 rounded-full object-cover border-2 border-teal-600 bg-white shadow-sm shrink-0 cursor-pointer" />
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-teal-950">
-                  Layanan Konsultasi Pemberkasan Administrasi &amp; Daftar Ulang — Desk Bank Best
+                  Layanan Konsultasi Pemberkasan Administrasi &amp; Daftar Ulang — Tanya Dek M
                 </div>
                 <div class="text-[11px] font-extrabold text-teal-800 mt-0.5 cursor-pointer" title="Klik untuk masuk Dek M" onclick="openDeskAdminFromAvatar()">Dek M</div>
                 <p class="text-[11px] text-slate-600 mt-0.5">
@@ -1618,7 +1618,7 @@
 
           <button type="button" id="skbAdminPreviewBtn" onclick="openSkbAdminPreview()"
             class="hidden w-full px-5 py-4 rounded-2xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white border-2 border-[#d4af37] text-base sm:text-lg font-black shadow-lg transition">
-            🎯 Test SKB (Pratinjau Admin) — Klik untuk Cek SKB
+            🎯 Arena SKB (Pratinjau Admin) — Klik untuk Cek SKB
           </button>
 
           <p id="deskAdminFeedbackText" class="hidden text-xs font-semibold"></p>
@@ -1688,7 +1688,7 @@
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
       <div class="bg-gradient-to-r from-amber-600 via-amber-500 to-orange-500 px-4 py-3 text-white flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-base font-extrabold leading-tight">Traktir Kopi</h3>
+          <h3 class="text-base font-extrabold leading-tight">Support Bank Best</h3>
           <p class="text-[11px] text-amber-50">Dukung pembaruan soal &amp; server Bank D-BEST.</p>
         </div>
         <button type="button" onclick="closeDonationModal()" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
@@ -2033,9 +2033,9 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=61"></script>
+  <script src="js/dashboard.js?v=62"></script>
   <script src="js/skb-bank.js?v=2"></script>
-  <script src="js/skb.js?v=54"></script>
+  <script src="js/skb.js?v=55"></script>
   <script src="js/exam.js?v=42"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script></body>
 </html>

@@ -106,7 +106,7 @@
   }
 
   function start() {
-    if (!isAdmin()) { alert("Test SKB masih Coming Soon untuk peserta. Pratinjau ini hanya untuk Admin Dek M sesudah login admin."); return; }
+    if (!isAdmin()) { alert("Arena SKB masih Coming Soon untuk peserta. Pratinjau ini hanya untuk Admin Dek M sesudah login admin."); return; }
     syncTrackOptions();
     const key = el("skbTrackSelect").value;
     const mode = el("skbModeSelect").value;
@@ -200,7 +200,7 @@
     const box = el("skbHistoryList");
     if (!box) return;
     const list = loadHistory();
-    if (!list.length) { box.innerHTML = '<div class="text-slate-500">Belum ada riwayat Test SKB.</div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="text-slate-500">Belum ada riwayat Arena SKB.</div>'; return; }
     box.innerHTML = list.slice(0, 10).map(function (h) {
       return '<div class="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-2"><span>' + esc(h.waktu) + " • " + esc(h.bidang) + " • " + esc(h.mode) + '</span><strong class="text-[#6d1220]">' + esc(h.skor) + (h.maks ? "/" + esc(h.maks) : "") + " (" + esc(h.benar) + "/" + esc(h.total) + " benar)</strong></div>";
     }).join("");
@@ -209,7 +209,7 @@
   }
   function finish(auto) {
     if (!session || session.finished) return;
-    if (!auto && !confirm("Selesai dan hitung skor Test SKB sekarang?")) return;
+    if (!auto && !confirm("Selesai dan hitung skor Arena SKB sekarang?")) return;
     session.finished = true;
     stopTimer();
     let benar = 0, salah = 0, kosong = 0;
@@ -283,7 +283,7 @@
     if (btn) btn.classList.toggle("hidden", !admin);
     const headerBtn = el("skbHeaderBtn");
     if (headerBtn) {
-      headerBtn.textContent = admin ? "🎯 Test SKB (Pratinjau Admin)" : "SKB • Coming Soon";
+      headerBtn.textContent = admin ? "🎯 Arena SKB (Pratinjau Admin)" : "Arena SKB • Coming Soon";
       headerBtn.classList.toggle("border", admin);
       headerBtn.classList.toggle("border-[#d4af37]", admin);
       headerBtn.classList.toggle("font-extrabold", admin);
