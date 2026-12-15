@@ -1594,6 +1594,8 @@ function openChatPanel() {
   const panel = document.getElementById("chatPanel");
   if (!panel) return;
   panel.classList.remove("hidden");
+  const chatBtn = document.getElementById("openChatBtn");
+  if (chatBtn && chatBtn.dataset.baseLabel) chatBtn.textContent = chatBtn.dataset.baseLabel;
   loadDeskAdminSession_();
   pingOnlinePresence_();
   loadChatMessages(true, true);
@@ -1895,7 +1897,7 @@ function renderFilteredChatMessages() {
 
   if (badgeEl) {
     if (unreadCount > 0) {
-      badgeEl.textContent = `${unreadCount} Baru`;
+      badgeEl.textContent = `🔔 ${unreadCount} BARU`;
       badgeEl.classList.remove("hidden");
     } else {
       badgeEl.classList.add("hidden");
@@ -1942,8 +1944,8 @@ function renderFilteredChatMessages() {
     const isMine = msg.pengirim_key === myKey;
     const item = document.createElement("div");
     item.className = isMine
-      ? "bg-teal-50 border border-teal-200 rounded-lg p-2.5 space-y-1.5 ml-6"
-      : "bg-white border border-slate-200 rounded-lg p-2.5 space-y-1.5 mr-6";
+      ? "bg-teal-50 border-2 border-teal-300 rounded-xl p-3.5 space-y-2 ml-4 sm:ml-8"
+      : "bg-white border-2 border-slate-300 rounded-xl p-3.5 space-y-2 mr-4 sm:mr-8";
 
     const meta = document.createElement("div");
     meta.className = "flex flex-wrap items-center justify-between gap-2 text-[11px]";
@@ -2014,7 +2016,7 @@ function renderFilteredChatMessages() {
 
     if (msg.pesan) {
       const body = document.createElement("p");
-      body.className = "text-xs text-slate-700 break-words whitespace-pre-line";
+      body.className = "text-[15px] leading-relaxed font-medium text-slate-900 break-words whitespace-pre-line";
       appendDeskMessageWithLinks_(body, msg.pesan);
       item.appendChild(body);
     }
@@ -2055,8 +2057,26 @@ async function loadChatMessages(refreshRecipients = false, markRead = false) {
     const json = await res.json();
     if (json && json.status === "sukses" && Array.isArray(json.chat)) {
       const prevLen = cachedChatMessages.length;
+      const prevFingerprints = new Set(cachedChatMessages.map(m => getChatMessageFingerprint_(m)));
       cachedChatMessages = mergeServerAndLocalChatMessages_(json.chat);
       renderFilteredChatMessages();
+      // Ramah Tuli: jawaban baru diberitahukan visual/teks, tidak bergantung suara.
+      const newIncoming = prevLen > 0 ? cachedChatMessages.filter(m =>
+        !prevFingerprints.has(getChatMessageFingerprint_(m)) &&
+        normalizeChatUserKey(m.penerima_key || "") === myKey &&
+        normalizeChatUserKey(m.pengirim_key || "") !== myKey
+      ) : [];
+      if (newIncoming.length > 0) {
+        const banner = document.getElementById("deskNewAnswerBanner");
+        if (banner) {
+          banner.classList.remove("hidden");
+          clearTimeout(window.__deskNewAnswerTimer);
+          window.__deskNewAnswerTimer = setTimeout(() => banner.classList.add("hidden"), 15000);
+        }
+        const chatBtn = document.getElementById("openChatBtn");
+        if (chatBtn && !chatBtn.dataset.baseLabel) chatBtn.dataset.baseLabel = chatBtn.textContent.trim();
+        if (chatBtn) chatBtn.textContent = "🔔 Tanya Dek M • BARU";
+      }
       if (deskAdminLoggedIn) {
         renderDeskAdminConsultationQueue_();
       }
@@ -3597,6 +3617,7 @@ function bankBestDeepLinkTarget_() {
     if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
     if (["formasi-cocok","cocok","lulusan"].includes(hash) || go === "formasi-cocok") return "formasi-cocok";
     if (["formasi","formasi-sscasn","sscasn"].includes(hash) || go === "formasi") return "formasi";
+    if (["tuli","ramah-tuli"].includes(hash) || go === "tuli") return "tuli";
   } catch (err) {}
   return "";
 }
@@ -3621,7 +3642,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi"}[target] || target;
+    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3662,6 +3683,11 @@ function openBankBestDeepLink_(forcedTarget) {
     if (typeof openSkbAdminPreview === "function") openSkbAdminPreview();
     const sec = document.getElementById("skbDashboardScreen");
     if (sec && !sec.classList.contains("hidden")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (target === "tuli") {
+    // Panduan aksesibilitas serba teks: bisa dibaca tanpa login.
+    if (typeof openRamahTuli === "function") openRamahTuli();
     return;
   }
   if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_(target); return; }

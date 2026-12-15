@@ -77,7 +77,7 @@
     /* Indikator Dek M sedang mengetik di Desk */
     .desk-typing-indicator{display:flex;align-items:center;gap:.65rem;width:fit-content;max-width:100%;padding:.55rem .8rem .55rem .55rem;border:1px solid #d4af37;border-radius:9999px;background:linear-gradient(120deg,#fff8f1,#f9e8e4);color:#6d1220;box-shadow:0 6px 18px rgba(109,18,32,.14)}
     .desk-typing-avatar{width:42px;height:42px;border-radius:9999px;object-fit:cover;border:2px solid #d4af37;background:#fff;animation:deskTypingBounce 1.15s ease-in-out infinite}
-    .desk-typing-text{font-size:.78rem;font-weight:800;white-space:nowrap}
+    .desk-typing-text{font-size:1rem;font-weight:800;white-space:nowrap}
     .desk-typing-dots{display:inline-flex;gap:3px;margin-left:2px;vertical-align:middle}
     .desk-typing-dots span{width:6px;height:6px;border-radius:9999px;background:#8a1c2e;animation:deskTypingDot 1.15s ease-in-out infinite}
     .desk-typing-dots span:nth-child(2){animation-delay:.16s;background:#b8860b}
@@ -132,6 +132,12 @@
       #loggedInAccountBanner>div:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%}
       #loggedInAccountBanner button{min-height:44px}
     }
+
+/* Keterangan melayang menu: hover mouse, fokus keyboard, tekan lama di HP */
+.menu-tip{position:fixed;z-index:9999;max-width:min(280px,86vw);background:#351019;color:#fff8e6;border:1px solid #d4af37;border-radius:14px;padding:10px 13px;font-size:13.5px;font-weight:600;line-height:1.45;text-align:center;box-shadow:0 12px 30px rgba(43,7,14,.38);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease}
+.menu-tip.show{opacity:1;transform:translateY(0)}
+[data-tip]:focus-visible{outline:3px solid #d4af37;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.menu-tip{transition:none}}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
@@ -159,26 +165,29 @@
       </div>
 
       <div id="navHeaderControls" class="flex flex-wrap items-center gap-2">
-        <a href="menu.html?v=64" class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
+        <a href="menu.html?v=65" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Portal
         </a>
-        <button type="button" onclick="showScreen('setup')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="showScreen('setup')" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan." class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold px-3 py-2 rounded-lg transition">
           Arena SKD
         </button>
-        <button type="button" onclick="openProfileScreen()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="openProfileScreen()" data-tip="Lihat dan ubah data profil peserta." class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Profil Peserta
         </button>
-        <button type="button" onclick="openDashboard()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="openDashboard()" data-tip="Lihat riwayat nilai, peringkat, dan perkembangan skormu." class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Dashboard Skor
         </button>
-        <button type="button" id="openChatBtn" onclick="toggleChatPanel()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+        <button type="button" id="openChatBtn" onclick="toggleChatPanel()" data-tip="Bertanya lewat teks ke Dek M soal pemberkasan, formasi, dan persiapan tes." class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Tanya Dek M
         </button>
-        <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+        <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" data-tip="Latihan dan tryout SKB sesuai bidang jabatan. Untuk peserta masih Coming Soon." class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Arena SKB • Coming Soon
         </button>
-        <button type="button" onclick="openDonationModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition">
+        <button type="button" onclick="openDonationModal()" data-tip="Traktir kopi dan kirim komentar dukungan untuk Bank Best." class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Support Bank Best
+        </button>
+        <button type="button" onclick="openRamahTuli()" data-tip="Panduan serba teks dan visual tanpa suara, teks besar kontras, dan langkah tertulis." class="bg-white hover:bg-amber-50 text-[#6d1220] border border-[#d4af37] text-xs font-extrabold px-3 py-2 rounded-lg transition">
+          📖 Ramah Tuli
         </button>
         <button type="button" id="logoutBtn" onclick="logoutParticipant()" class="hidden bg-slate-800 hover:bg-rose-600 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg transition">
           Keluar
@@ -1506,6 +1515,57 @@
     </div>
   </section>
 
+
+  <!-- PANEL RAMAH TULI: PANDUAN SERBA TEKS & VISUAL -->
+  <section id="tuliScreen" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
+    <div class="bg-white rounded-3xl shadow-sm border-2 border-[#d4af37] overflow-hidden">
+      <div class="bg-gradient-to-r from-[#6d1220] via-[#8a1c2e] to-[#b97a4b] px-6 py-6 text-white">
+        <h2 class="text-3xl font-extrabold leading-tight">📖 Ramah Tuli</h2>
+        <p class="text-lg font-semibold leading-relaxed mt-2">Semua panduan di Bank Best bisa dibaca sebagai teks dan gambar. Tidak perlu mendengar suara.</p>
+      </div>
+      <div class="p-6 sm:p-8 space-y-6 text-slate-900">
+        <div role="status" class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5">
+          <p class="text-xl font-extrabold leading-relaxed">🔔 Pengumuman penting selalu tampil sebagai teks di layar, bukan hanya suara.</p>
+          <p class="text-lg leading-relaxed mt-2">Pemberitahuan memakai tulisan, warna, dan tanda visual yang jelas, supaya tetap terlihat tanpa bunyi.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border-2 border-slate-300 rounded-2xl p-5">
+            <h3 class="text-xl font-extrabold">✍️ Serba Teks</h3>
+            <p class="text-lg leading-relaxed mt-2">Soal, jawaban, pembahasan, skor, dan pengumuman semuanya tertulis. Bertanya ke Dek M juga lewat teks.</p>
+          </div>
+          <div class="border-2 border-slate-300 rounded-2xl p-5">
+            <h3 class="text-xl font-extrabold">👀 Pemberitahuan Visual</h3>
+            <p class="text-lg leading-relaxed mt-2">Waktu ujian, soal yang sudah dijawab, tanda ragu-ragu, dan hasil tes terlihat dari angka, warna, dan tulisan di layar.</p>
+          </div>
+          <div class="border-2 border-slate-300 rounded-2xl p-5">
+            <h3 class="text-xl font-extrabold">🔠 Teks Besar &amp; Kontras</h3>
+            <p class="text-lg leading-relaxed mt-2">Perbesar tulisan dengan cubit layar HP, atau tekan <b>Ctrl</b> dan <b>+</b> di komputer. Warna tulisan dibuat jelas berbeda dari latarnya.</p>
+          </div>
+          <div class="border-2 border-slate-300 rounded-2xl p-5">
+            <h3 class="text-xl font-extrabold">💬 Tanya Dek M Lewat Teks</h3>
+            <p class="text-lg leading-relaxed mt-2">Tulis pertanyaanmu, Dek M menjawab dengan teks. Boleh juga kirim gambar dokumen yang ingin ditanyakan.</p>
+          </div>
+        </div>
+        <div>
+          <h3 class="text-2xl font-extrabold">Langkah Memakai Bank Best</h3>
+          <ol class="list-decimal pl-7 mt-3 space-y-3 text-lg leading-relaxed">
+            <li><b>Login peserta</b> dengan username dan password akunmu.</li>
+            <li>Pilih menu di <b>Portal Bank Best</b>. Arahkan mouse, fokus, atau tekan lama menu di HP untuk membaca keterangan fungsinya.</li>
+            <li><b>Arena SKD</b> untuk latihan TWK, TIU, TKP. <b>Arena SKB</b> untuk latihan sesuai bidang jabatan.</li>
+            <li><b>Radar SSCASN</b> untuk melihat instansi sepi dan ketat pelamar. <b>Kompas Formasi</b> untuk formasi yang cocok dengan jurusanmu.</li>
+            <li>Saat ujian, perhatikan <b>sisa waktu</b> dan <b>nomor soal</b> di layar. Tandai soal ragu-ragu, lalu tekan <b>Selesai</b> bila sudah yakin.</li>
+            <li>Bila bingung, tekan <b>Tanya Dek M</b> dan tulis pertanyaanmu.</li>
+          </ol>
+        </div>
+        <p class="text-base leading-relaxed bg-slate-50 border border-slate-300 rounded-2xl p-4">Catatan jujur: panduan bahasa isyarat dalam bentuk video <b>belum tersedia</b> di Bank Best. Untuk sekarang semua bantuan diberikan lewat teks dan gambar.</p>
+        <div class="flex flex-wrap gap-3">
+          <a href="./#desk" data-tip="Bertanya lewat teks ke Dek M soal pemberkasan, formasi, dan persiapan tes." class="inline-flex items-center justify-center min-h-[52px] px-6 py-3 rounded-2xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-lg font-extrabold border border-[#d4af37] transition">💬 Tanya Dek M Lewat Teks</a>
+          <a href="menu.html" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="inline-flex items-center justify-center min-h-[52px] px-6 py-3 rounded-2xl bg-white hover:bg-amber-50 text-[#6d1220] text-lg font-extrabold border-2 border-[#d4af37] transition">← Kembali ke Portal Bank-Best</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- PANEL RUANG CHAT & KONSULTASI: D-BEST DESK -->
   <section id="chatPanel" class="hidden max-w-4xl w-full mx-auto px-4 pb-8 no-print">
     <div class="bg-white rounded-2xl shadow-sm border border-teal-200 overflow-hidden">
@@ -1516,7 +1576,7 @@
             <span class="text-[10px] font-bold bg-emerald-400/20 border border-emerald-300/30 text-emerald-100 px-2 py-0.5 rounded-full">
               Dukungan Efektif &amp; Solusi Komprehensif
             </span>
-            <span id="unreadChatBadge" class="hidden text-[10px] font-extrabold bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full">0 Baru</span>
+            <span id="unreadChatBadge" role="status" aria-live="polite" class="hidden text-xs font-extrabold bg-amber-400 text-slate-950 px-3 py-1 rounded-full border-2 border-white">🔔 0 Baru</span>
             <span id="liveChatSyncBadge" class="text-[10px] font-semibold bg-white/15 text-teal-100 px-2 py-0.5 rounded-full">Auto-cek 15 dtk</span>
           </div>
           <p class="text-[11px] text-teal-100 mt-0.5">
@@ -1685,7 +1745,15 @@
           </div>
         </div>
 
-        <div id="chatMessagesList" class="space-y-2 max-h-80 overflow-y-auto custom-scroll bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+        <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl px-4 py-3" role="status">
+          <p class="text-base font-extrabold text-slate-900 leading-relaxed">📖 Ramah Tuli: semua pertanyaan dan jawaban di sini berupa teks yang jelas.</p>
+          <p class="text-sm font-semibold text-slate-800 leading-relaxed mt-1">Saat Dek M menyiapkan jawaban, tanda visual <b>“Dek M sedang mengetik…”</b> tampil di bawah. Jawaban baru ditandai tulisan <b>🔔 BARU</b>. Tidak bergantung pada suara.</p>
+        </div>
+        <div id="deskNewAnswerBanner" class="hidden bg-emerald-100 border-2 border-emerald-600 rounded-2xl px-4 py-3" role="alert" aria-live="assertive">
+          <p class="text-lg font-extrabold text-emerald-950 leading-relaxed">🔔 Jawaban baru dari Dek M sudah masuk. Silakan baca teksnya di bawah ini.</p>
+        </div>
+
+        <div id="chatMessagesList" aria-live="polite" class="space-y-3 max-h-96 overflow-y-auto custom-scroll bg-slate-50 border-2 border-slate-300 rounded-xl p-3 text-sm">
           <div class="text-slate-500 text-center py-3">Silakan login terlebih dahulu untuk melihat dan mengirim pesan.</div>
         </div>
 
@@ -1716,7 +1784,7 @@
             📷 Gambar
           </button>
           <input type="text" id="chatMessageInput" maxlength="400" placeholder="Tulis pesan, pertanyaan pemberkasan/daftar ulang, atau keterangan gambar..."
-            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-teal-600 outline-none" />
+            class="flex-1 px-3.5 py-3 rounded-xl border-2 border-slate-400 text-base focus:ring-2 focus:ring-teal-600 outline-none" />
           <button type="submit" id="sendChatBtn" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shrink-0 transition">
             Kirim Pesan
           </button>
@@ -2075,14 +2143,69 @@
     })();
   </script>
 
-  <script src="js/config.js?v=43"></script>
+  <script src="js/config.js?v=44"></script>
   <script src="js/questions.js?v=42"></script>
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=62"></script>
+  <script src="js/dashboard.js?v=63"></script>
   <script src="js/skb-bank.js?v=2"></script>
   <script src="js/skb.js?v=55"></script>
   <script src="js/exam.js?v=42"></script>
-<script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script></body>
+<script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script>
+<script>
+function openRamahTuli(){
+  if (typeof closeChatPanel === 'function') closeChatPanel();
+  if (typeof showScreen === 'function') showScreen('tuli');
+  var sec=document.getElementById('tuliScreen');
+  if(sec){ sec.classList.remove('hidden'); sec.scrollIntoView({behavior:'smooth',block:'start'}); }
+  if(window.location.hash.toLowerCase()!=='#tuli') history.replaceState(null,'','#tuli');
+}
+</script>
+
+<script>
+/* Keterangan melayang: arahkan mouse / fokus / tekan lama di HP */
+(function(){
+  var tip=document.createElement('div');
+  tip.className='menu-tip'; tip.id='menuTip'; tip.setAttribute('role','tooltip');
+  document.body.appendChild(tip);
+  var hideTimer=null, pressTimer=null, suppressClick=false;
+  function show(el){
+    var text=el.getAttribute('data-tip'); if(!text) return;
+    clearTimeout(hideTimer);
+    tip.textContent=text; tip.classList.add('show');
+    var r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+    var left=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8);
+    var top=r.bottom+10;
+    if(top+h>window.innerHeight-8) top=Math.max(8,r.top-h-10);
+    tip.style.left=left+'px'; tip.style.top=top+'px';
+  }
+  function hide(){ tip.classList.remove('show'); }
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    el.setAttribute('aria-describedby','menuTip');
+    el.addEventListener('mouseenter',function(){show(el);});
+    el.addEventListener('mouseleave',hide);
+    el.addEventListener('focus',function(){show(el);});
+    el.addEventListener('blur',hide);
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse') return;
+      clearTimeout(pressTimer);
+      pressTimer=setTimeout(function(){
+        suppressClick=true; show(el);
+        hideTimer=setTimeout(hide,2400);
+      },450);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      el.addEventListener(ev,function(){clearTimeout(pressTimer);});
+    });
+    el.addEventListener('click',function(e){
+      if(suppressClick){ suppressClick=false; e.preventDefault(); e.stopPropagation(); }
+    },true);
+    el.addEventListener('contextmenu',function(e){ if(suppressClick) e.preventDefault(); });
+  });
+  window.addEventListener('scroll',hide,{passive:true});
+  window.addEventListener('resize',hide);
+})();
+</script>
+</body>
 </html>

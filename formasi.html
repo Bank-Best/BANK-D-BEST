@@ -23,11 +23,18 @@ input{flex:1;min-width:180px}select{background:#fff}
 .dek-m-photo{position:fixed;right:14px;bottom:14px;width:76px;height:76px;border-radius:50%;border:3px solid #d4af37;box-shadow:0 8px 22px rgba(0,0,0,.45);background:#fff7e0;z-index:10;overflow:hidden}
 .dek-m-photo img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:480px){h1{font-size:26px}.dek-m-photo{width:64px;height:64px}}
+/* Keterangan melayang menu: hover mouse, fokus keyboard, tekan lama di HP */
+.menu-tip{position:fixed;z-index:9999;max-width:min(280px,86vw);background:#351019;color:#fff8e6;border:1px solid #d4af37;border-radius:14px;padding:10px 13px;font-size:13.5px;font-weight:600;line-height:1.45;text-align:center;box-shadow:0 12px 30px rgba(43,7,14,.38);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease}
+.menu-tip.show{opacity:1;transform:translateY(0)}
+[data-tip]:focus-visible{outline:3px solid #d4af37;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.menu-tip{transition:none}}
+
+.top-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="menu.html">← Kembali ke Portal Bank-Best</a>
+<div class="top-links"><a class="back" href="menu.html" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain.">← Kembali ke Portal Bank-Best</a><a class="back" href="./#tuli" data-tip="Panduan serba teks dan visual tanpa suara, teks besar kontras, dan langkah tertulis.">📖 Ramah Tuli</a></div>
 <h1>📡 Radar SSCASN</h1>
 <div class="sub">Formasi sepi pelamar &amp; banyak pelamar per instansi<br>Data BKN 14 Desember 2026 pukul 14.30 WIB</div>
 <div class="panel note">
@@ -63,15 +70,15 @@ Ini <b>bukan API realtime publik BKN per jabatan</b> dan bukan data realtime; an
 <input id="target" type="text" placeholder="Target instansi bila ada">
 </div>
 <div class="controls" style="margin-top:12px">
-<button class="tab active" id="rekomendasiBtn" type="button">Lihat Rekomendasi Dek M</button>
-<button class="tab" id="tanyaDekMBtn" type="button">💬 Tanya Dek M</button>
+<button class="tab active" id="rekomendasiBtn" type="button" data-tip="Dek M pilihkan jabatan formasi resmi yang cocok dengan jurusanmu.">Lihat Rekomendasi Dek M</button>
+<button class="tab" id="tanyaDekMBtn" type="button" data-tip="Bertanya lewat teks ke Dek M soal formasi dan pemberkasan.">💬 Tanya Dek M</button>
 </div>
 <div id="hasilCocok" class="note" style="margin-top:12px"></div>
 </div>
 <div class="panel controls">
-<button class="tab active" data-filter="semua">Semua</button>
-<button class="tab" data-filter="sepi">Sepi / Longgar</button>
-<button class="tab" data-filter="banyak">Banyak / Ketat</button>
+<button class="tab active" data-filter="semua" data-tip="Tampilkan semua instansi.">Semua</button>
+<button class="tab" data-filter="sepi" data-tip="Tampilkan instansi yang pelamarnya sepi atau longgar.">Sepi / Longgar</button>
+<button class="tab" data-filter="banyak" data-tip="Tampilkan instansi yang pelamarnya banyak atau ketat.">Banyak / Ketat</button>
 <input id="cari" type="search" placeholder="Cari nama instansi...">
 <select id="urut" aria-label="Urutkan rasio">
 <option value="naik">Rasio terendah dulu</option>
@@ -84,7 +91,7 @@ Ini <b>bukan API realtime publik BKN per jabatan</b> dan bukan data realtime; an
 Label Longgar bila pelamar per kursi di bawah 5, Sedang 5–15, Ketat di atas 15.
 Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi tetap menentukan.</div>
 </div>
-<a class="dek-m-photo" href="./#desk" aria-label="Dek M — langsung ke Tanya Dek M" title="Klik foto Dek M, langsung ke Tanya Dek M"><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
+<a class="dek-m-photo" href="./#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
 <script>
 (function(){
   try{
@@ -299,6 +306,51 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
     setTimeout(function(){document.getElementById("cocok").scrollIntoView({behavior:"smooth",block:"start"});},300);
   }
 
+})();
+</script>
+
+<script>
+/* Keterangan melayang: arahkan mouse / fokus / tekan lama di HP */
+(function(){
+  var tip=document.createElement('div');
+  tip.className='menu-tip'; tip.id='menuTip'; tip.setAttribute('role','tooltip');
+  document.body.appendChild(tip);
+  var hideTimer=null, pressTimer=null, suppressClick=false;
+  function show(el){
+    var text=el.getAttribute('data-tip'); if(!text) return;
+    clearTimeout(hideTimer);
+    tip.textContent=text; tip.classList.add('show');
+    var r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+    var left=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8);
+    var top=r.bottom+10;
+    if(top+h>window.innerHeight-8) top=Math.max(8,r.top-h-10);
+    tip.style.left=left+'px'; tip.style.top=top+'px';
+  }
+  function hide(){ tip.classList.remove('show'); }
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    el.setAttribute('aria-describedby','menuTip');
+    el.addEventListener('mouseenter',function(){show(el);});
+    el.addEventListener('mouseleave',hide);
+    el.addEventListener('focus',function(){show(el);});
+    el.addEventListener('blur',hide);
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse') return;
+      clearTimeout(pressTimer);
+      pressTimer=setTimeout(function(){
+        suppressClick=true; show(el);
+        hideTimer=setTimeout(hide,2400);
+      },450);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      el.addEventListener(ev,function(){clearTimeout(pressTimer);});
+    });
+    el.addEventListener('click',function(e){
+      if(suppressClick){ suppressClick=false; e.preventDefault(); e.stopPropagation(); }
+    },true);
+    el.addEventListener('contextmenu',function(e){ if(suppressClick) e.preventDefault(); });
+  });
+  window.addEventListener('scroll',hide,{passive:true});
+  window.addEventListener('resize',hide);
 })();
 </script>
 </body>

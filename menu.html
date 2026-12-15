@@ -31,6 +31,12 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
   .dek-m-photo{width:68px;height:68px;right:12px;bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){a.btn,button.btn{transition:none}}
+/* Keterangan melayang menu: hover mouse, fokus keyboard, tekan lama di HP */
+.menu-tip{position:fixed;z-index:9999;max-width:min(280px,86vw);background:#351019;color:#fff8e6;border:1px solid #d4af37;border-radius:14px;padding:10px 13px;font-size:13.5px;font-weight:600;line-height:1.45;text-align:center;box-shadow:0 12px 30px rgba(43,7,14,.38);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease}
+.menu-tip.show{opacity:1;transform:translateY(0)}
+[data-tip]:focus-visible{outline:3px solid #d4af37;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.menu-tip{transition:none}}
+
 </style>
 </head>
 <body>
@@ -38,16 +44,17 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 <h1>Portal Bank Best</h1>
 <div class="sub">Bank Digital, Bimbingan, Evaluasi &amp; Simulasi Tes<br>Wajib login peserta</div>
 <div class="menu-grid">
-<a class="btn" href="./#skd"><b>📝 Arena SKD</b><span>Simulasi CAT TWK • TIU • TKP</span></a>
-<button class="btn" type="button" id="skbBtn" aria-label="Arena SKB Coming Soon"><b id="skbBtnTitle">🎯 Arena SKB</b><span id="skbBtnDesc">Coming Soon</span></button>
+<a class="btn" href="./#skd" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan."><b>📝 Arena SKD</b><span>Simulasi CAT TWK • TIU • TKP</span></a>
+<button class="btn" type="button" id="skbBtn" aria-label="Arena SKB Coming Soon" data-tip="Latihan dan tryout SKB sesuai bidang jabatan. Untuk peserta masih Coming Soon."><b id="skbBtnTitle">🎯 Arena SKB</b><span id="skbBtnDesc">Coming Soon</span></button>
 <div id="comingSoon" role="status" aria-live="polite">Coming Soon</div>
-<a class="btn" href="./#formasi"><b>📡 Radar SSCASN</b><span>Formasi sepi pelamar &amp; banyak pelamar per instansi</span></a>
-<a class="btn" href="./#formasi-cocok"><b>🧭 Kompas Formasi</b><span>Dek M bantu pilihkan formasi sesuai jurusanmu</span></a>
-<a class="btn" href="./#desk"><b>💬 Tanya Dek M</b><span>Tempat Bertanya, Dukungan Efektif &amp; Solusi Komprehensif dari Dek M</span></a>
-<a class="btn" href="./#donasi"><b>☕ Support Bank Best</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
+<a class="btn" href="./#formasi" data-tip="Lihat instansi yang sepi/longgar dan banyak/ketat pelamar dari rekap SSCASN BKN."><b>📡 Radar SSCASN</b><span>Formasi sepi pelamar &amp; banyak pelamar per instansi</span></a>
+<a class="btn" href="./#formasi-cocok" data-tip="Isi jenjang dan jurusan, Dek M pilihkan jabatan formasi resmi yang cocok untukmu."><b>🧭 Kompas Formasi</b><span>Dek M bantu pilihkan formasi sesuai jurusanmu</span></a>
+<a class="btn" href="./#desk" data-tip="Bertanya lewat teks ke Dek M soal pemberkasan, formasi, dan persiapan tes."><b>💬 Tanya Dek M</b><span>Tempat Bertanya, Dukungan Efektif &amp; Solusi Komprehensif dari Dek M</span></a>
+<a class="btn" href="./#donasi" data-tip="Traktir kopi dan kirim komentar dukungan untuk Bank Best."><b>☕ Support Bank Best</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
+<a class="btn" href="./#tuli" data-tip="Panduan serba teks dan visual tanpa suara, teks besar kontras, dan langkah tertulis."><b>📖 Ramah Tuli</b><span>Panduan serba teks &amp; visual, tanpa suara</span></a>
 </div>
 </div>
-<a class="dek-m-photo" href="./?v=64#desk" aria-label="Dek M — langsung ke Tanya Dek M" title="Klik foto Dek M, langsung ke Tanya Dek M"><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
+<a class="dek-m-photo" href="./?v=65#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
 <script>
 (function(){
   var admin=false;
@@ -64,10 +71,54 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
     btn.setAttribute('aria-label','Arena SKB Pratinjau Admin');
   }
   btn.addEventListener('click',function(){
-    if(admin){ window.location.href='./?v=64#skb'; return; }
+    if(admin){ window.location.href='./?v=65#skb'; return; }
     var box=document.getElementById('comingSoon');
     box.classList.add('show');
   });
+})();
+</script>
+<script>
+/* Keterangan melayang: arahkan mouse / fokus / tekan lama di HP */
+(function(){
+  var tip=document.createElement('div');
+  tip.className='menu-tip'; tip.id='menuTip'; tip.setAttribute('role','tooltip');
+  document.body.appendChild(tip);
+  var hideTimer=null, pressTimer=null, suppressClick=false;
+  function show(el){
+    var text=el.getAttribute('data-tip'); if(!text) return;
+    clearTimeout(hideTimer);
+    tip.textContent=text; tip.classList.add('show');
+    var r=el.getBoundingClientRect(), w=tip.offsetWidth, h=tip.offsetHeight;
+    var left=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8);
+    var top=r.bottom+10;
+    if(top+h>window.innerHeight-8) top=Math.max(8,r.top-h-10);
+    tip.style.left=left+'px'; tip.style.top=top+'px';
+  }
+  function hide(){ tip.classList.remove('show'); }
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    el.setAttribute('aria-describedby','menuTip');
+    el.addEventListener('mouseenter',function(){show(el);});
+    el.addEventListener('mouseleave',hide);
+    el.addEventListener('focus',function(){show(el);});
+    el.addEventListener('blur',hide);
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse') return;
+      clearTimeout(pressTimer);
+      pressTimer=setTimeout(function(){
+        suppressClick=true; show(el);
+        hideTimer=setTimeout(hide,2400);
+      },450);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      el.addEventListener(ev,function(){clearTimeout(pressTimer);});
+    });
+    el.addEventListener('click',function(e){
+      if(suppressClick){ suppressClick=false; e.preventDefault(); e.stopPropagation(); }
+    },true);
+    el.addEventListener('contextmenu',function(e){ if(suppressClick) e.preventDefault(); });
+  });
+  window.addEventListener('scroll',hide,{passive:true});
+  window.addEventListener('resize',hide);
 })();
 </script>
 </body>

@@ -92,6 +92,9 @@ function showScreen(screenName) {
   const skbSec = document.getElementById("skbDashboardScreen");
   if (skbSec) skbSec.classList.toggle("hidden", screenName !== "skb");
 
+  const tuliSec = document.getElementById("tuliScreen");
+  if (tuliSec) tuliSec.classList.toggle("hidden", screenName !== "tuli");
+
   const profileSec = document.getElementById("profileScreen");
   if (profileSec) {
     profileSec.classList.toggle("hidden", screenName !== "profile");
