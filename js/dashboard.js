@@ -3540,7 +3540,18 @@ function requireParticipantLoginForDeepLink_(target) {
 function openBankBestDeepLink_(forcedTarget) {
   const target = forcedTarget || bankBestDeepLinkTarget_();
   if (!target) return;
-  if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_(target); return; }
+  if (target === "skb" && !deskAdminLoggedIn) {
+    // SKB masih Coming Soon untuk peserta; hanya Admin Dek M yang bisa pratinjau.
+    try {
+      const raw = localStorage.getItem(DESK_ADMIN_SESSION_KEY) || sessionStorage.getItem(DESK_ADMIN_SESSION_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (!(parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username)) {
+        alert("SKB Coming Soon. Test SKB sedang disiapkan Dek M, ditunggu ya.");
+        return;
+      }
+    } catch (err) { alert("SKB Coming Soon. Test SKB sedang disiapkan Dek M, ditunggu ya."); return; }
+  }
+  if (!isParticipantLoggedIn_() && target !== "skb") { requireParticipantLoginForDeepLink_(target); return; }
   if (target === "formasi") { window.location.href = "formasi.html"; return; }
   if (target === "formasi-cocok") { window.location.href = "formasi.html#cocok"; return; }
   if (target === "skd") {

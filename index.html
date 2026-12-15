@@ -113,7 +113,7 @@
           D-BEST DESK
         </button>
         <button type="button" onclick="openSkbFromHeader()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-          Modul SKB
+          SKB • Coming Soon
         </button>
         <button type="button" onclick="openDonationModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Traktir Kopi
@@ -1174,11 +1174,11 @@
   <!-- HALAMAN KHUSUS: DASHBOARD SKB -->
   <section id="skbDashboardScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 p-6 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4">
+      <div class="bg-gradient-to-r from-[#3b0a12] via-[#6d1220] to-[#8a1c2e] p-6 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-extrabold">Dashboard SKB</h2>
-          <p class="text-xs text-indigo-100 mt-1">
-            Latihan soal bidang &amp; kalkulator estimasi nilai akhir (SKD + SKB).
+          <h2 class="text-2xl font-extrabold">Test SKB</h2>
+          <p class="text-xs text-amber-100 mt-1">
+            Pratinjau khusus Admin Dek M — untuk peserta masih Coming Soon. Model CAT seperti SKD, lengkap Bank Soal SKB per bidang.
           </p>
         </div>
         <button type="button" onclick="showScreen('setup')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
@@ -1241,24 +1241,63 @@
           </div>
         </div>
 
-        <!-- 2. Latihan Soal SKB per Bidang -->
-        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <!-- 2. Test SKB model CAT seperti SKD (pratinjau Admin Dek M) -->
+        <div id="skbSetupBox" class="bg-white border border-amber-300 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-extrabold text-slate-800 text-sm">Latihan Soal SKB</div>
-            <select id="skbTrackSelect" onchange="renderSkbPracticeQuestions()"
-              class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:ring-2 focus:ring-indigo-600 outline-none">
-              <option value="PRANATA_KOMPUTER">Pranata Komputer / TI &amp; Data</option>
-              <option value="ADMINISTRASI_KEBIJAKAN">Administrasi Pemerintahan &amp; Kebijakan Publik</option>
-            </select>
+            <div class="font-extrabold text-slate-800 text-sm">🎯 Test SKB — Pilih Bidang</div>
+            <span id="skbQuestionCountIndicator" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 text-[11px] font-extrabold">Bank Soal SKB</span>
           </div>
-          <div id="skbQuestionsContainer" class="space-y-3"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="skbTrackSelect" class="block text-[11px] font-bold text-slate-700 mb-1">Bidang / Jabatan SKB</label>
+              <select id="skbTrackSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:ring-2 focus:ring-[#6d1220] outline-none"></select>
+            </div>
+            <div>
+              <label for="skbModeSelect" class="block text-[11px] font-bold text-slate-700 mb-1">Mode</label>
+              <select id="skbModeSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 focus:ring-2 focus:ring-[#6d1220] outline-none">
+                <option value="tryout" selected>Tryout SKB (pembahasan sesudah selesai)</option>
+                <option value="latihan">Latihan SKB (10 soal, pembahasan langsung)</option>
+              </select>
+            </div>
+          </div>
+          <p id="skbSetupInfo" class="text-[11px] font-semibold text-slate-600"></p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="startSkbExam()" class="px-5 py-2.5 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-xs font-extrabold border border-[#d4af37] transition">Mulai Test SKB</button>
+            <span id="skbPracticeScoreText" class="text-xs font-extrabold text-[#6d1220]"></span>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <div class="font-extrabold text-slate-800 text-xs mb-1">Riwayat Nilai SKB</div>
+            <div id="skbHistoryList" class="text-xs text-slate-700"></div>
+          </div>
+        </div>
+
+        <div id="skbExamBox" class="hidden bg-white border border-amber-300 rounded-xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="skbQuestionMeta" class="text-xs font-extrabold text-[#6d1220]"></div>
+            <div class="flex items-center gap-2">
+              <span id="skbProgressText" class="text-[11px] font-bold text-slate-600"></span>
+              <span class="px-3 py-1.5 rounded-full bg-[#3b0a12] text-amber-200 text-sm font-black">⏱ <span id="skbTimerText">00:00</span></span>
+            </div>
+          </div>
+          <div id="skbQuestionText" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed"></div>
+          <div id="skbOptionsWrap" class="space-y-2"></div>
+          <div id="skbInlineExplanation" class="hidden"></div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <button type="button" onclick="submitSkbPractice()"
-              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-              Hitung Skor Latihan SKB
-            </button>
-            <span id="skbPracticeScoreText" class="text-xs font-extrabold text-indigo-900"></span>
+            <button type="button" id="skbPrevBtn" onclick="skbPrevQuestion()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold disabled:opacity-40">← Sebelumnya</button>
+            <button type="button" id="skbDoubtBtn" onclick="skbToggleDoubt()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold border border-amber-400">☆ Tandai Ragu-ragu</button>
+            <button type="button" id="skbNextBtn" onclick="skbNextQuestion()" class="px-4 py-2 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-xs font-bold">Berikutnya →</button>
           </div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-600 mb-1.5">Navigasi Soal</div>
+            <div id="skbNavGrid" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <button type="button" onclick="finishSkbExam()" class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition">Selesai &amp; Hitung Skor</button>
+        </div>
+
+        <div id="skbResultBox" class="hidden bg-white border border-emerald-300 rounded-xl p-4 space-y-3">
+          <div class="font-extrabold text-slate-800 text-sm">Hasil Test SKB &amp; Pembahasan</div>
+          <div id="skbResultSummary"></div>
+          <div id="skbReviewList" class="space-y-2"></div>
         </div>
       </div>
     </div>
@@ -1579,10 +1618,16 @@
 
           <div id="deskAdminActiveBar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs">
             <span id="deskAdminActiveLabel" class="font-bold text-emerald-900">Login Admin Aktif</span>
-            <button type="button" onclick="handleDeskAdminLogout()"
-              class="px-3 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold transition">
-              Logout Admin
-            </button>
+            <span class="flex flex-wrap gap-2">
+              <button type="button" id="skbAdminPreviewBtn" onclick="openSkbAdminPreview()"
+                class="hidden px-3 py-1 rounded-lg bg-[#6d1220] hover:bg-[#8a1c2e] text-white border border-[#d4af37] text-[11px] font-extrabold transition">
+                🎯 Test SKB (Pratinjau Admin)
+              </button>
+              <button type="button" onclick="handleDeskAdminLogout()"
+                class="px-3 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold transition">
+                Logout Admin
+              </button>
+            </span>
           </div>
 
           <p id="deskAdminFeedbackText" class="hidden text-xs font-semibold"></p>
@@ -1987,8 +2032,9 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=42"></script>
-  <script src="js/dashboard.js?v=49"></script>
-  <script src="js/skb.js?v=42"></script>
+  <script src="js/dashboard.js?v=50"></script>
+  <script src="js/skb-bank.js?v=1"></script>
+  <script src="js/skb.js?v=50"></script>
   <script src="js/exam.js?v=42"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script></body>
 </html>
