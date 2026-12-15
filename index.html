@@ -1453,14 +1453,14 @@
         <div id="deskConsultationBox" class="hidden border border-teal-200 bg-teal-50/50 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="assets/dek-m-admin.svg" alt="Dek M, Admin D-BEST DESK" width="56" height="56" title="Klik untuk masuk Admin D-BEST DESK"
+              <img src="assets/dek-m-admin.svg" alt="Dek M" width="56" height="56" title="Klik untuk masuk Dek M"
                 onclick="openDeskAdminFromAvatar()"
                 class="w-14 h-14 rounded-full object-cover border-2 border-teal-600 bg-white shadow-sm shrink-0 cursor-pointer" />
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-teal-950">
                   Layanan Konsultasi Pemberkasan Administrasi &amp; Daftar Ulang — D-BEST DESK
                 </div>
-                <div class="text-[11px] font-extrabold text-teal-800 mt-0.5 cursor-pointer" title="Klik untuk masuk Admin D-BEST DESK" onclick="openDeskAdminFromAvatar()">Admin D-BEST DESK • Dek M</div>
+                <div class="text-[11px] font-extrabold text-teal-800 mt-0.5 cursor-pointer" title="Klik untuk masuk Dek M" onclick="openDeskAdminFromAvatar()">Dek M</div>
                 <p class="text-[11px] text-slate-600 mt-0.5">
                   Langsung pilih topik kendala, pakai panduan/template, lalu kirim pesan atau lampiran gambar ke Admin.
                 </p>
@@ -1541,18 +1541,18 @@
         <div id="deskAdminPortalBox" data-user-toggled="0" class="hidden border border-slate-200 bg-slate-50 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="assets/dek-m-admin.svg" alt="Dek M, Admin D-BEST DESK" width="56" height="56" title="Klik untuk masuk Admin D-BEST DESK"
+              <img src="assets/dek-m-admin.svg" alt="Dek M" width="56" height="56" title="Klik untuk masuk Dek M"
                 onclick="openDeskAdminFromAvatar()"
                 class="w-14 h-14 rounded-full object-cover border-2 border-teal-600 bg-white shadow-sm shrink-0 cursor-pointer" />
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-slate-800 cursor-pointer" title="Klik untuk masuk Admin D-BEST DESK" onclick="openDeskAdminFromAvatar()">Portal Login Admin D-BEST DESK • Dek M</div>
+                <div class="text-xs font-extrabold text-slate-800 cursor-pointer" title="Klik untuk masuk Dek M" onclick="openDeskAdminFromAvatar()">Portal Login Dek M</div>
                 <p class="text-[11px] text-slate-500">
-                  Khusus Bang Best dan Admin Dek M. Nama dan password Admin hanya dibuat/diatur melalui Dek M.
+                  Khusus Bang Best. Nama dan password hanya dibuat/diatur melalui Dek M.
                 </p>
               </div>
             </div>
             <span id="deskAdminSessionBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
-              Belum Login Admin
+              Belum Login
             </span>
           </div>
 
@@ -1573,7 +1573,7 @@
             </div>
             <button type="button" onclick="handleDeskAdminLogin()"
               class="w-full px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-              Login Admin DESK
+              Login Dek M
             </button>
           </div>
 
@@ -1987,7 +1987,7 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=42"></script>
-  <script src="js/dashboard.js?v=46"></script>
+  <script src="js/dashboard.js?v=47"></script>
   <script src="js/skb.js?v=42"></script>
   <script src="js/exam.js?v=42"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script></body>

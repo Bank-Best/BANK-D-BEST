@@ -1460,6 +1460,20 @@ function normalizeChatUserKey(raw) {
   return String(raw || "").trim().replace(/\s+/g, "").toLowerCase();
 }
 
+function displayDeskName_(rawName, rawKey) {
+  const name = String(rawName || "").trim();
+  if (normalizeChatUserKey(rawKey || "") === "admin_dbest" || name === "Admin D-BEST DESK • Dek M" || name === "Portal Login Admin D-BEST DESK • Dek M") {
+    return "Dek M";
+  }
+  return name;
+}
+
+function displayDeskMessage_(rawMessage) {
+  return String(rawMessage || "")
+    .replace(/\[Balasan Admin D-BEST DESK - Realtime\]/g, "[Balasan Dek M - Realtime]")
+    .replace(/\[Balasan Admin D-BEST DESK\]/g, "[Balasan Dek M]");
+}
+
 function getCurrentChatUserKey() {
   if (typeof deskAdminLoggedIn !== "undefined" && deskAdminLoggedIn && typeof DESK_ADMIN_CREDENTIALS !== "undefined") {
     return normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey);
@@ -1815,7 +1829,7 @@ function renderFilteredChatMessages() {
     const empty = document.createElement("div");
     empty.className = "text-slate-500 text-center py-3";
     empty.textContent = activeDeskMode === "CONSULT"
-      ? "Belum ada pesan konsultasi ke Admin D-BEST DESK."
+      ? "Belum ada pesan konsultasi ke Dek M."
       : "Belum ada pesan. Pilih peserta tujuan dan kirim teks atau gambar kapan saja.";
     listEl.appendChild(empty);
     return;
@@ -1834,8 +1848,8 @@ function renderFilteredChatMessages() {
     const direction = document.createElement("span");
     direction.className = isMine ? "font-extrabold text-teal-900" : "font-extrabold text-slate-800";
     direction.textContent = isMine
-      ? `Anda → ${msg.nama_penerima || "Peserta"}`
-      : `${msg.nama_pengirim || "Peserta"} → Anda`;
+      ? `Anda → ${displayDeskName_(msg.nama_penerima, msg.penerima_key) || "Peserta"}`
+      : `${displayDeskName_(msg.nama_pengirim, msg.pengirim_key) || "Peserta"} → Anda`;
 
     const rightBox = document.createElement("div");
     rightBox.className = "flex items-center gap-2";
@@ -1873,11 +1887,11 @@ function renderFilteredChatMessages() {
       identity.className = "inline-flex items-center gap-2 min-w-0";
       const avatar = document.createElement("img");
       avatar.src = "assets/dek-m-admin.svg";
-      avatar.alt = "Dek M, Admin D-BEST DESK";
+      avatar.alt = "Dek M";
       avatar.width = 32;
       avatar.height = 32;
       avatar.className = "w-8 h-8 rounded-full object-cover border border-teal-600 bg-white shrink-0 cursor-pointer";
-      avatar.title = "Klik untuk masuk Admin D-BEST DESK";
+      avatar.title = "Klik untuk masuk Dek M";
       avatar.onclick = () => openDeskAdminFromAvatar();
       identity.append(avatar, direction);
       meta.append(identity, rightBox);
@@ -1898,7 +1912,7 @@ function renderFilteredChatMessages() {
     if (msg.pesan) {
       const body = document.createElement("p");
       body.className = "text-xs text-slate-700 break-words";
-      body.textContent = msg.pesan;
+      body.textContent = displayDeskMessage_(msg.pesan);
       item.appendChild(body);
     }
 
@@ -1964,21 +1978,21 @@ function buildDeskRealtimeReply_(rawText) {
     return { final: true, text: "I Like You, tapi saya istrinya Bang Best, semoga kita berteman aja" };
   }
   if (/ijazah/.test(t)) {
-    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih Kak. Untuk CPNS 2026, ijazah tidak wajib diunggah sebagai dokumen persyaratan formasi. Yang wajib umumnya transkrip nilai asli digabung bukti akreditasi, serta satu dokumen gabungan Surat Lamaran dan Pernyataan bermeterai. Data dan scan ijazah tetap disiapkan untuk profil SSCASN, syarat khusus instansi, dan pemberkasan setelah lulus. Tetap cek pengumuman resmi instansi/SSCASN ya Kak." };
+    return { final: true, text: "[Balasan Dek M] Terima kasih Kak. Untuk CPNS 2026, ijazah tidak wajib diunggah sebagai dokumen persyaratan formasi. Yang wajib umumnya transkrip nilai asli digabung bukti akreditasi, serta satu dokumen gabungan Surat Lamaran dan Pernyataan bermeterai. Data dan scan ijazah tetap disiapkan untuk profil SSCASN, syarat khusus instansi, dan pemberkasan setelah lulus. Tetap cek pengumuman resmi instansi/SSCASN ya Kak." };
   }
   if (/(perbedaan|beda|tidak sama|tidak sesuai).*(data|gelar|nama|tanggal lahir|dokumen)|(data|gelar|nama).*(berbeda|beda|tidak sama)/.test(t)) {
-    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih Kak, agar arahannya tepat mohon lengkapi detail perbedaannya ya: data/gelar apa yang berbeda, tertulis bagaimana di ijazah/transkrip, dan tertulis bagaimana di KTP/KK atau berkas lainnya? Sebutkan juga instansi/formasi dan tahapan seleksinya bila ada. Jangan kirim NIK, nomor KK, kata sandi, atau data pribadi sensitif di chat ini." };
+    return { final: true, text: "[Balasan Dek M] Terima kasih Kak, agar arahannya tepat mohon lengkapi detail perbedaannya ya: data/gelar apa yang berbeda, tertulis bagaimana di ijazah/transkrip, dan tertulis bagaimana di KTP/KK atau berkas lainnya? Sebutkan juga instansi/formasi dan tahapan seleksinya bila ada. Jangan kirim NIK, nomor KK, kata sandi, atau data pribadi sensitif di chat ini." };
   }
   if (/(donasi|traktir|kopi|dukungan dana)/.test(t)) {
-    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih dukungannya Kak. Donasi bisa lewat menu Donasi / Traktir Kopi di portal Bank-Dbest. Tulis komentar dukungan yang positif saja ya Kak, komentar berbahaya akan tersaring otomatis." };
+    return { final: true, text: "[Balasan Dek M] Terima kasih dukungannya Kak. Donasi bisa lewat menu Donasi / Traktir Kopi di portal Bank-Dbest. Tulis komentar dukungan yang positif saja ya Kak, komentar berbahaya akan tersaring otomatis." };
   }
   if (/(skd|tryout|try out|soal|twk|tiu|tkp|simulasi cat)/.test(t)) {
-    return { final: true, text: "[Balasan Admin D-BEST DESK] Untuk latihan, silakan buka menu Test SKD di portal Bank-Dbest ya Kak. SKD terdiri dari TWK 30 soal, TIU 35 soal, dan TKP 45 soal. Ambang batas umum: TWK 65, TIU 80, TKP 166. Semangat latihannya Kak." };
+    return { final: true, text: "[Balasan Dek M] Untuk latihan, silakan buka menu Test SKD di portal Bank-Dbest ya Kak. SKD terdiri dari TWK 30 soal, TIU 35 soal, dan TKP 45 soal. Ambang batas umum: TWK 65, TIU 80, TKP 166. Semangat latihannya Kak." };
   }
   if (/(pemberkasan|daftar ulang|berkas|dokumen|administrasi|sscasn|skck|legalisir|transkrip|akreditasi)/.test(t)) {
-    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih Kak. Untuk pemberkasan/daftar ulang, siapkan dokumen asli dan scan berwarna yang jelas, unggah lebih awal sebelum batas waktu, dan ikuti checklist pada pengumuman resmi instansi/SSCASN karena ketentuan bisa berbeda antar instansi. Bila ada kendala khusus, tuliskan detail tahap, instansi/formasi, dan kendalanya di sini ya Kak. Jangan kirim NIK, nomor KK, kata sandi, atau data sensitif." };
+    return { final: true, text: "[Balasan Dek M] Terima kasih Kak. Untuk pemberkasan/daftar ulang, siapkan dokumen asli dan scan berwarna yang jelas, unggah lebih awal sebelum batas waktu, dan ikuti checklist pada pengumuman resmi instansi/SSCASN karena ketentuan bisa berbeda antar instansi. Bila ada kendala khusus, tuliskan detail tahap, instansi/formasi, dan kendalanya di sini ya Kak. Jangan kirim NIK, nomor KK, kata sandi, atau data sensitif." };
   }
-  return { final: false, text: "[Balasan Admin D-BEST DESK - Realtime] Terima kasih Kak, pertanyaan Kakak sudah diterima Admin Dek M dan sedang dicek. Mohon menunggu jawaban lanjutan dari Admin ya Kak. Bila ada detail tambahan (tahap seleksi, instansi/formasi, dan inti kendala), silakan tuliskan di sini. Jangan kirim NIK, nomor KK, kata sandi, atau data pribadi sensitif." };
+  return { final: false, text: "[Balasan Dek M - Realtime] Terima kasih Kak, pertanyaan Kakak sudah diterima Dek M dan sedang dicek. Mohon menunggu jawaban lanjutan dari Dek M ya Kak. Bila ada detail tambahan (tahap seleksi, instansi/formasi, dan inti kendala), silakan tuliskan di sini. Jangan kirim NIK, nomor KK, kata sandi, atau data pribadi sensitif." };
 }
 
 async function sendDeskRealtimeReply_(participantKey, participantName, rawText) {
@@ -2881,7 +2895,7 @@ const CONSULTATION_GUIDES = {
     title: "Panduan Topik Lainnya — Kendala di Luar Daftar",
     steps: [
       "Tuliskan inti kendala atau pertanyaan Anda secara jelas pada kolom pesan di bawah meskipun belum tercantum pada pilihan daftar.",
-      "Sertakan detail konteks (seperti tahapan seleksi, formasi/instansi, atau keterangan pendukung) agar Admin D-BEST DESK lebih mudah memahami kasusnya.",
+      "Sertakan detail konteks (seperti tahapan seleksi, formasi/instansi, atau keterangan pendukung) agar Dek M lebih mudah memahami kasusnya.",
       "Lampirkan foto atau tangkapan layar melalui tombol 📷 Gambar bila diperlukan."
     ],
     template: "[Konsultasi Topik Lainnya] Saya ingin berkonsultasi mengenai kendala di luar daftar berikut: "
@@ -2912,7 +2926,7 @@ function switchDeskMode(mode) {
   }
   if (captionEl) {
     captionEl.textContent = activeDeskMode === "CONSULT"
-      ? "Konsultasi peserta ditujukan khusus ke Admin D-BEST DESK"
+      ? "Konsultasi peserta ditujukan khusus ke Dek M"
       : "Mode: Kirim pesan langsung ke peserta lain";
   }
   if (activeDeskMode === "CONSULT") {
@@ -3013,7 +3027,7 @@ const DESK_ADMIN_CREDENTIALS = {
   username: "admin_dbest",
   passwordSha256: "269f3ead34b6856025b14a51aed94ab40f19572cb78849df9d65b12fcc642343",
   adminKey: "admin_dbest",
-  adminLabel: "Admin D-BEST DESK • Dek M"
+  adminLabel: "Dek M"
 };
 const DESK_ADMIN_SESSION_KEY = "dbest_desk_admin_session_v1";
 let deskAdminLoggedIn = false;
@@ -3065,7 +3079,7 @@ function updateDeskAdminPortalUI_() {
     if (activeBar) activeBar.classList.remove("hidden");
     if (activeLabel) activeLabel.textContent = `Login Aktif: ${DESK_ADMIN_CREDENTIALS.adminLabel} (@${DESK_ADMIN_CREDENTIALS.username})`;
     if (badge) {
-      badge.textContent = "Admin Terverifikasi";
+      badge.textContent = "Dek M Terverifikasi";
       badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
     }
     if (queueWrap) queueWrap.classList.remove("hidden");
@@ -3074,7 +3088,7 @@ function updateDeskAdminPortalUI_() {
     if (loginForm) loginForm.classList.remove("hidden");
     if (activeBar) activeBar.classList.add("hidden");
     if (badge) {
-      badge.textContent = "Belum Login Admin";
+      badge.textContent = "Belum Login";
       badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900";
     }
     if (queueWrap) queueWrap.classList.add("hidden");
@@ -3090,7 +3104,7 @@ async function handleDeskAdminLogin() {
   const pVal = String(pInput?.value || "");
 
   if (!uVal || !pVal) {
-    showDeskAdminFeedback_("Masukkan username dan password Admin D-BEST DESK.", true);
+    showDeskAdminFeedback_("Masukkan username dan password Dek M.", true);
     return;
   }
 
@@ -3099,7 +3113,7 @@ async function handleDeskAdminLogin() {
   const isPassMatch = Boolean(hashHex && hashHex === DESK_ADMIN_CREDENTIALS.passwordSha256);
 
   if (!isUserMatch || !isPassMatch) {
-    showDeskAdminFeedback_("Username atau password Admin D-BEST DESK tidak sesuai.", true);
+    showDeskAdminFeedback_("Username atau password Dek M tidak sesuai.", true);
     return;
   }
 
@@ -3114,7 +3128,7 @@ async function handleDeskAdminLogin() {
 
   if (pInput) pInput.value = "";
   updateDeskAdminPortalUI_();
-  showDeskAdminFeedback_("Berhasil login sebagai Admin D-BEST DESK.");
+  showDeskAdminFeedback_("Berhasil login sebagai Dek M.");
   await loadChatMessages(true, false);
 }
 
@@ -3126,7 +3140,7 @@ function handleDeskAdminLogout() {
     localStorage.removeItem(DESK_ADMIN_SESSION_KEY);sessionStorage.removeItem(DESK_ADMIN_SESSION_KEY);
   } catch (err) {}
   updateDeskAdminPortalUI_();
-  showDeskAdminFeedback_("Sesi Admin D-BEST DESK telah ditutup.");
+  showDeskAdminFeedback_("Sesi Dek M telah ditutup.");
   renderFilteredChatMessages();
 }
 
@@ -3136,11 +3150,11 @@ function selectParticipantForAdminReply_(participantKey, participantName) {
   const captionEl = document.getElementById("deskModeCaption");
   const inputEl = document.getElementById("chatMessageInput");
   if (captionEl) {
-    captionEl.textContent = `Admin membalas konsultasi ke: ${deskAdminReplyTargetName}`;
+    captionEl.textContent = `Dek M membalas konsultasi ke: ${deskAdminReplyTargetName}`;
   }
   if (inputEl) {
     if (!inputEl.value.trim()) {
-      inputEl.value = `[Balasan Admin D-BEST DESK] `;
+      inputEl.value = `[Balasan Dek M] `;
     }
     inputEl.focus();
   }
@@ -3169,14 +3183,14 @@ function renderDeskAdminConsultationQueue_() {
   if (consultMsgs.length === 0) {
     const empty = document.createElement("div");
     empty.className = "bg-white border border-slate-200 rounded-lg p-3 text-slate-600 text-center";
-    empty.textContent = "Belum ada pesan konsultasi ke Admin D-BEST DESK. Kirim tes konsultasi atau klik Segarkan Antrean.";
+    empty.textContent = "Belum ada pesan konsultasi ke Dek M. Kirim tes konsultasi atau klik Segarkan Antrean.";
     queueEl.appendChild(empty);
     return;
   }
 
   consultMsgs.forEach(m => {
     const senderKey = normalizeChatUserKey(m.pengirim_key || "");
-    const senderName = String(m.nama_pengirim || senderKey || "Peserta").trim();
+    const senderName = displayDeskName_(m.nama_pengirim, senderKey) || senderKey || "Peserta";
     const isFromAdmin = senderKey === DESK_ADMIN_CREDENTIALS.adminKey;
     const isSelectedTarget = Boolean(deskAdminReplyTargetKey && senderKey === deskAdminReplyTargetKey);
 
@@ -3193,8 +3207,8 @@ function renderDeskAdminConsultationQueue_() {
     const who = document.createElement("span");
     who.className = "font-extrabold text-slate-900";
     who.textContent = isFromAdmin
-      ? `${DESK_ADMIN_CREDENTIALS.adminLabel} → ${m.nama_penerima || m.penerima_key || "Peserta"}`
-      : `${senderName} → Admin`;
+      ? `${DESK_ADMIN_CREDENTIALS.adminLabel} → ${displayDeskName_(m.nama_penerima, m.penerima_key) || m.penerima_key || "Peserta"}`
+      : `${senderName} → Dek M`;
 
     const right = document.createElement("div");
     right.className = "flex items-center gap-2";
@@ -3223,11 +3237,11 @@ function renderDeskAdminConsultationQueue_() {
       identity.className = "inline-flex items-center gap-2 min-w-0";
       const avatar = document.createElement("img");
       avatar.src = "assets/dek-m-admin.svg";
-      avatar.alt = "Dek M, Admin D-BEST DESK";
+      avatar.alt = "Dek M";
       avatar.width = 32;
       avatar.height = 32;
       avatar.className = "w-8 h-8 rounded-full object-cover border border-teal-600 bg-white shrink-0 cursor-pointer";
-      avatar.title = "Klik untuk masuk Admin D-BEST DESK";
+      avatar.title = "Klik untuk masuk Dek M";
       avatar.onclick = () => openDeskAdminFromAvatar();
       identity.append(avatar, who);
       topRow.append(identity, right);
@@ -3248,7 +3262,7 @@ function renderDeskAdminConsultationQueue_() {
     if (m.pesan) {
       const p = document.createElement("p");
       p.className = "text-xs text-slate-800 leading-relaxed break-words whitespace-pre-line";
-      p.textContent = m.pesan;
+      p.textContent = displayDeskMessage_(m.pesan);
       card.appendChild(p);
     }
 
@@ -3266,12 +3280,12 @@ function openDeskAdminFromAvatar() {
   loadDeskAdminSession_();
   updateDeskAdminPortalUI_();
   if (deskAdminLoggedIn) {
-    showDeskAdminFeedback_("Login Admin aktif. Selamat datang kembali, Bang Best.");
+    showDeskAdminFeedback_("Login Dek M aktif. Selamat datang kembali, Bang Best.");
     loadChatMessages(true, false);
     const queueWrap = document.getElementById("deskAdminQueueWrapper");
     if (queueWrap) queueWrap.scrollIntoView({ behavior: "smooth", block: "start" });
   } else {
-    showDeskAdminFeedback_("Silakan login Admin sekali di perangkat ini. Sesudah itu, klik avatar Dek M langsung masuk antrean Admin.");
+    showDeskAdminFeedback_("Silakan login sekali di perangkat ini. Sesudah itu, klik avatar Dek M langsung masuk antrean.");
     const userInput = document.getElementById("deskAdminUserInput");
     if (userInput) userInput.focus();
     if (adminPortalBox) adminPortalBox.scrollIntoView({ behavior: "smooth", block: "start" });
