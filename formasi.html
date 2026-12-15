@@ -51,7 +51,7 @@ Ini <b>bukan API realtime publik BKN per jabatan</b> dan bukan data realtime; an
 </div>
 <div class="panel" id="cocok">
 <h2 style="margin:0 0 6px;color:#6d1220">🎓 Formasi Cocok untuk Lulusan Saya</h2>
-<p class="note" style="margin:0 0 12px">Isi singkat, Dek M langsung pilihkan kelompok instansi/bidang yang cocok dan peluangnya lebih longgar dulu. Jabatan persis tetap cek di SSCASN resmi ya.</p>
+<p class="note" style="margin:0 0 12px">Isi singkat, Dek M langsung pilihkan <b>jabatan formasi resmi SSCASN BKN</b> yang cocok dengan kualifikasi pendidikanmu, peluang instansi lebih longgar dulu. Snapshot daftar formasi resmi diambil <b>15 Desember 2026 pukul 08.08 WIB</b>: 28.683 formasi, 142.954 kursi. Jumlah pelamar per jabatan tidak tersedia publik/realtime; label sepi/ketat memakai rasio pelamar per instansi rekap BKN 14 Desember 2026.</p>
 <div class="controls" style="align-items:stretch">
 <select id="jenjang" aria-label="Jenjang pendidikan">
 <option value="">Jenjang pendidikan</option><option>SLTA / SMA / SMK</option><option>D-III</option><option>D-IV / S-1</option><option>S-2</option><option>S-3</option><option>Profesi</option>
@@ -207,7 +207,88 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
     document.getElementById("hasilCocok").innerHTML=html;
     return r;
   }
-  document.getElementById("rekomendasiBtn").addEventListener("click",rekomendasi);
+  var snapshotFormasi=null;
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function norm(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();}
+  function rasioInstansi(nama){
+    var peta={"Kementerian Kesehatan":"Kemenkes","Kementerian Kehutanan":"Kemenhut","Kementerian Pendidikan Tinggi, Sains, dan Teknologi":"Kemdiktisaintek","Kejaksaan Republik Indonesia":"Kejaksaan RI","Kementerian Agama":"Kemenag","Mahkamah Agung RI":"MA","Badan Kependudukan dan Keluarga Berencana Nasional":"Kemendukbangga/BKKBN","Badan Pusat Statistik":"BPS","Kementerian Keuangan":"Kemenkeu","Kementerian Imigrasi dan Pemasyarakatan":"Kemenimipas","Badan Intelijen Negara":"BIN","Kepolisian Negara":"Polri","Kementerian Kelautan dan Perikanan":"KKP","Kementerian Luar Negeri":"Kemlu","Kementerian Pendidikan Dasar dan Menengah":"Kemendikdasmen","Badan Pengawasan Keuangan dan Pembangunan":"BPKP","Badan Gizi Nasional":"BGN","Kementerian Pertanian":"Kementan","Badan Pemeriksa Keuangan":"BPK","Kementerian Koperasi":"Kemenkop","Badan Siber dan Sandi Negara":"BSSN","Kementerian Hukum":"Kemenkum","Kementerian Hak Asasi Manusia":"KemenHAM"};
+    var kunci=peta[nama]||nama;
+    var d=DATA.filter(function(x){return x.nama.indexOf(kunci)===0;})[0];
+    return d?d.rasio:999;
+  }
+  function jenjangCocok(pilihan,group){
+    if(!pilihan)return true;
+    var g=norm(group);
+    if(pilihan.indexOf("SLTA")===0)return /SLTA|SMA|SMK|SEDERAJAT/.test(g);
+    if(pilihan==="D-III")return g.indexOf("D III")>=0||g.indexOf("DIPLOMA III")>=0;
+    if(pilihan==="D-IV / S-1")return /D IV|DIPLOMA IV|S 1|SARJANA/.test(g);
+    if(pilihan==="S-2")return g.indexOf("S 2")>=0||g.indexOf("MAGISTER")>=0;
+    if(pilihan==="S-3")return g.indexOf("S 3")>=0||g.indexOf("DOKTOR")>=0;
+    if(pilihan==="Profesi")return g.indexOf("PROFESI")>=0;
+    return true;
+  }
+  async function rekomendasiResmi(){
+    var r=ringkasanLulusan();
+    var hasil=document.getElementById("hasilCocok");
+    var btn=document.getElementById("rekomendasiBtn");
+    btn.disabled=true;btn.textContent="Dek M lagi cek formasi resmi SSCASN...";
+    hasil.innerHTML="Memuat daftar formasi resmi SSCASN BKN...";
+    try{
+      if(!snapshotFormasi){
+        var resp=await fetch("formasi-sscasn.json",{cache:"force-cache"});
+        if(!resp.ok)throw new Error("snapshot "+resp.status);
+        snapshotFormasi=await resp.json();
+        if(snapshotFormasi.kamus){
+          snapshotFormasi.data=snapshotFormasi.data.map(function(r){
+            return r.map(function(v,i){return snapshotFormasi.kamus[i][v];});
+          });
+        }
+      }
+      var jurusan=norm(r.jurusan);
+      var kataJurusan=jurusan.split(" ").filter(function(w){return w.length>2&&["DAN","ILMU","PROGRAM","STUDI"].indexOf(w)<0;});
+      var kataLain=norm(r.minat+" "+r.kemampuan).split(" ").filter(function(w){return w.length>3;});
+      var lokasi=norm(r.lokasi),target=norm(r.target);
+      var cocok=[];
+      snapshotFormasi.data.forEach(function(x){
+        var jabatan=x[0],instansi=x[1],lok=x[2],jumlah=x[3],group=x[4],pendidikan=x[5],jenis=x[6];
+        if(!jenjangCocok(r.jenjang,group))return;
+        var pendN=norm(pendidikan),skor=0;
+        if(jurusan){
+          if(pendN.indexOf(jurusan)>=0)skor+=100;
+          kataJurusan.forEach(function(w){if(pendN.indexOf(w)>=0)skor+=20;});
+          if(skor===0)return;
+        }
+        if(target&&norm(instansi).indexOf(target)<0)return;
+        if(lokasi&&lokasi.indexOf("MANA SAJA")<0&&norm(lok).indexOf(lokasi)>=0)skor+=15;
+        kataLain.forEach(function(w){if(norm(jabatan+" "+pendidikan).indexOf(w)>=0)skor+=5;});
+        cocok.push({jabatan:jabatan,instansi:instansi,lokasi:lok,jumlah:jumlah,group:group,pendidikan:pendidikan,jenis:jenis,gajiMin:x[7],gajiMax:x[8],skor:skor,rasio:rasioInstansi(instansi)});
+      });
+      cocok.sort(function(a,b){return a.rasio-b.rasio||b.skor-a.skor||b.jumlah-a.jumlah;});
+      var totalKursi=cocok.reduce(function(s,c){return s+c.jumlah;},0);
+      if(!cocok.length){
+        hasil.innerHTML="<b>Tidak ketemu formasi resmi yang kualifikasinya persis menyebut jurusan itu.</b> Coba tulis nama program studi persis seperti di ijazah, atau tanya Dek M lewat tombol di bawah. Cek juga langsung di <a href='https://sscasn.bkn.go.id/daftar-formasi' target='_blank' rel='noopener'>Daftar Formasi SSCASN resmi</a>.";
+        return r;
+      }
+      var html="<b>Rekomendasi Dek M dari daftar formasi resmi SSCASN</b> untuk lulusan "+esc(r.jenjang)+" "+esc(r.jurusan)+
+        "<br>Ketemu <b>"+fmt(cocok.length)+" formasi</b> dengan total <b>"+fmt(totalKursi)+" kursi</b>. Ditampilkan 20 peluang instansi paling longgar dulu. Snapshot resmi diambil "+esc(snapshotFormasi.diambil)+".<ol style='margin:8px 0;padding-left:20px'>";
+      cocok.slice(0,20).forEach(function(c){
+        html+="<li style='margin:10px 0'><b>"+esc(c.jabatan)+"</b> — "+esc(c.instansi)+"<br>"+
+          "Lokasi: "+esc(c.lokasi)+"<br>Kursi: <b>"+fmt(c.jumlah)+"</b> • Jenis: "+esc(c.jenis)+" • Pendidikan: "+esc(c.group)+
+          (c.rasio<999?"<br>Peluang instansi: "+des(c.rasio)+" pelamar per kursi ("+label(c.rasio)+", rekap BKN 14 Des 2026)":"")+
+          (c.gajiMin?"<br>Penghasilan: Rp"+fmt(c.gajiMin)+" – Rp"+fmt(c.gajiMax):"")+
+          "<br><span style='font-size:13px'>Kualifikasi: "+esc(c.pendidikan)+"</span></li>";
+      });
+      html+="</ol>Jumlah pelamar per jabatan tidak dirilis publik/realtime oleh BKN, jadi label sepi/ketat di atas per instansi. Sebelum submit, verifikasi jabatan ini di <a href='https://sscasn.bkn.go.id/daftar-formasi' target='_blank' rel='noopener'>SSCASN resmi</a>.";
+      hasil.innerHTML=html;
+    }catch(e){
+      rekomendasi();
+      hasil.innerHTML="<b>Daftar formasi resmi lagi tidak bisa dimuat.</b> Dek M tampilkan rekomendasi kelompok instansi dulu ya. Cek langsung di <a href='https://sscasn.bkn.go.id/daftar-formasi' target='_blank' rel='noopener'>SSCASN resmi</a>.<br><br>"+hasil.innerHTML;
+    }finally{
+      btn.disabled=false;btn.textContent="Lihat Rekomendasi Dek M";
+    }
+    return r;
+  }
+  document.getElementById("rekomendasiBtn").addEventListener("click",rekomendasiResmi);
   document.getElementById("tanyaDekMBtn").addEventListener("click",function(){
     var r=rekomendasi();
     var pesan="Halo Dek M, saya lulusan "+(r.jenjang||"-")+" jurusan "+(r.jurusan||"-")+", minat "+(r.minat||"-")+", lokasi "+(r.lokasi||"-")+", kemampuan "+(r.kemampuan||"-")+", target "+(r.target||"-")+". Formasi apa yang cocok untuk saya?";
