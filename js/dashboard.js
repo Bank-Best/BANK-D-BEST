@@ -1890,6 +1890,7 @@ function renderFilteredChatMessages() {
 
   const allMsgs = Array.isArray(cachedChatMessages) ? cachedChatMessages : [];
   const unreadCount = allMsgs.filter(m => {
+    if (isSuggestionMessage_(m)) return false;
     const isUnread = normalizeChatUserKey(m.penerima_key || "") === myKey && String(m.status || "").toUpperCase() !== "DIBACA";
     if (!isUnread) return false;
     return activeDeskMode === "CONSULT" ? isConsultationMessage_(m) : !isConsultationMessage_(m);
@@ -1917,6 +1918,7 @@ function renderFilteredChatMessages() {
 
   const clearedSet = getClearedChatMessageIdSet_();
   const visibleMsgs = allMsgs.filter(msg => {
+    if (isSuggestionMessage_(msg)) return false;
     if (clearedSet.has(getChatMessageFingerprint_(msg))) {
       return false;
     }
@@ -2456,6 +2458,186 @@ function openSurveyMenu() {
     return;
   }
   openDashboardSurveyModal();
+}
+
+function getSuggestionIdentity_() {
+  let user = (typeof loggedUser !== "undefined" && loggedUser) ? loggedUser : null;
+  if (!user) {
+    try {
+      user = JSON.parse(localStorage.getItem(typeof AUTH_STORAGE_KEY !== "undefined" ? AUTH_STORAGE_KEY : "cat_skd_logged_user_v1") || "null");
+    } catch (err) {}
+  }
+  const nama = String(user?.nama || getActiveUserFilterName() || "").trim();
+  const username = String(user?.username || "").trim();
+  return { nama, username, label: username ? `${nama || username} (@${username})` : nama };
+}
+
+function openSuggestionMenu() {
+  if (!isParticipantLoggedIn_()) {
+    requireParticipantLoginForDeepLink_("saran");
+    return;
+  }
+  openSuggestionModal();
+}
+
+function openSuggestionModal() {
+  if (typeof isExamActive !== "undefined" && isExamActive) {
+    alert("Selesaikan atau keluar dari sesi ujian aktif terlebih dahulu sebelum mengirim saran.");
+    return;
+  }
+  const modal = document.getElementById("suggestionModal");
+  const identityEl = document.getElementById("suggestionIdentityInput");
+  const statusEl = document.getElementById("suggestionStatusText");
+  const identity = getSuggestionIdentity_();
+  if (identityEl) identityEl.value = identity.label;
+  if (statusEl) {
+    statusEl.textContent = "";
+    statusEl.className = "hidden text-xs font-semibold rounded-xl p-3";
+  }
+  if (modal) {
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    setTimeout(() => document.getElementById("suggestionCategorySelect")?.focus({ preventScroll: true }), 100);
+  }
+}
+
+function closeSuggestionModal() {
+  const modal = document.getElementById("suggestionModal");
+  if (modal) {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+}
+
+function setSuggestionStatus_(text, ok) {
+  const statusEl = document.getElementById("suggestionStatusText");
+  if (!statusEl) return;
+  statusEl.textContent = text;
+  statusEl.className = ok
+    ? "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200"
+    : "text-xs font-semibold rounded-xl p-3 bg-rose-50 text-rose-700 border border-rose-200";
+  statusEl.classList.remove("hidden");
+}
+
+function isDangerousSuggestion_(text) {
+  const raw = String(text || "");
+  if (typeof findProfanityInName === "function" && findProfanityInName(raw).length > 0) return true;
+  const t = raw.toLowerCase();
+  return /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|id|xyz|top|site|online)\b)/i.test(raw) ||
+    /\b(judi|slot|pinjol|togel|casino|taruhan|bunuh|ancam|teror|bom|senjata|narkoba|sabu|ganja|porno|seks|penipuan|scam|phishing)\b/i.test(t) ||
+    /(best[\s-]*d|bank[\s-]*best|dek\s*m).{0,40}\b(jelek|buruk|penipu|bodoh|tolol|goblok|bangsat|anjing|setan|jancuk|juancuk)\b/i.test(t) ||
+    /\b(setan|jancuk|juancuk|bangsat|anjing|kontol|memek)\b/i.test(t) ||
+    /(.)\1{9,}/.test(raw);
+}
+
+function voiceSuggestion() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("suggestionTextInput");
+  const btn = document.getElementById("voiceSuggestionBtn");
+  if (!SR) {
+    setSuggestionStatus_("Maaf, browser ini tidak mendukung Bicara Saran. Silakan tulis saranmu sebagai teks, atau pakai Chrome terbaru dan izinkan mikrofon.", false);
+    if (input) input.focus();
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "id-ID";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  if (btn) btn.textContent = "🎤 Mendengarkan… silakan bicara";
+  setSuggestionStatus_("Mendengarkan… silakan ucapkan saranmu dalam bahasa Indonesia.", true);
+  rec.onresult = (e) => {
+    const heard = String(e.results[0][0].transcript || "").trim();
+    if (input && heard) {
+      input.value = heard.slice(0, 1000);
+      input.focus();
+    }
+    setSuggestionStatus_(heard
+      ? "Terdengar: “" + heard + "”. Periksa tulisannya, lalu tekan Kirim Saran."
+      : "Suara tidak terdengar jelas. Coba lagi, atau tulis saranmu sebagai teks.", Boolean(heard));
+  };
+  rec.onerror = (e) => {
+    setSuggestionStatus_(e.error === "not-allowed"
+      ? "Mikrofon belum diizinkan. Izinkan mikrofon di browser, lalu tekan Bicara Saran lagi. Saran tetap bisa ditulis sebagai teks."
+      : "Suara tidak terdengar jelas. Coba lagi dekat mikrofon, atau tulis saranmu sebagai teks.", false);
+  };
+  rec.onend = () => { if (btn) btn.textContent = "🎤 Bicara Saran"; };
+  try { rec.start(); } catch (err) {
+    setSuggestionStatus_("Bicara Saran tidak bisa dimulai di browser ini. Silakan tulis saranmu sebagai teks.", false);
+  }
+}
+
+async function submitSuggestion(event) {
+  if (event) event.preventDefault();
+  if (!isParticipantLoggedIn_()) {
+    closeSuggestionModal();
+    requireParticipantLoginForDeepLink_("saran");
+    return;
+  }
+  const category = String(document.getElementById("suggestionCategorySelect")?.value || "Lainnya").trim();
+  const textEl = document.getElementById("suggestionTextInput");
+  const text = String(textEl?.value || "").trim();
+  const submitBtn = document.getElementById("submitSuggestionBtn");
+  if (text.length < 4) {
+    setSuggestionStatus_("Tuliskan saran atau masukan minimal 4 karakter.", false);
+    if (textEl) textEl.focus();
+    return;
+  }
+  if (isDangerousSuggestion_(text)) {
+    setSuggestionStatus_("Saran belum dikirim karena mengandung kata berbahaya, kasar, ancaman, spam, atau tautan. Ubah menjadi saran yang membangun lalu kirim lagi.", false);
+    if (textEl) textEl.focus();
+    return;
+  }
+  const endpoint = getScriptEndpoint();
+  if (!endpoint || endpoint.includes("TEMPEL_URL")) {
+    setSuggestionStatus_("Saran belum bisa tersimpan karena backend Bank Best belum terhubung. Coba lagi nanti.", false);
+    return;
+  }
+  const identity = getSuggestionIdentity_();
+  const senderKey = getCurrentChatUserKey();
+  if (!senderKey) {
+    setSuggestionStatus_("Silakan login peserta dulu sebelum mengirim saran.", false);
+    return;
+  }
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Mengirim...";
+  }
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "send_chat",
+        kategori_desk: `Saran - ${category}`,
+        nama_pengirim: identity.label || identity.nama || senderKey,
+        pengirim_key: senderKey,
+        nama_penerima: DESK_ADMIN_CREDENTIALS.adminLabel,
+        penerima_key: DESK_ADMIN_CREDENTIALS.adminKey,
+        pesan: `[SARAN - ${category}] ${text}`,
+        gambar_data: ""
+      })
+    });
+    const json = await res.json();
+    if (json && json.status === "sukses") {
+      if (textEl) textEl.value = "";
+      setSuggestionStatus_("Terima kasih, saranmu sudah terkirim dan tersimpan bertanda Saran untuk Admin Bank Best.", true);
+    } else {
+      setSuggestionStatus_("Saran belum terkirim: " + ((json && json.pesan) || "coba lagi."), false);
+    }
+  } catch (err) {
+    setSuggestionStatus_("Gagal mengirim saran. Periksa koneksi internet Anda.", false);
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim Saran";
+    }
+  }
+}
+
+function isSuggestionMessage_(msg) {
+  const catDesk = String(msg?.kategori_desk || "").trim().toLowerCase();
+  const txt = String(msg?.pesan || "").trim();
+  return catDesk.startsWith("saran") || /^\[saran\b/i.test(txt);
 }
 
 function isCurrentUserAdmin_() {
@@ -3376,7 +3558,8 @@ function renderDeskAdminConsultationQueue_() {
       return at === bt ? b.index - a.index : bt - at;
     })
     .map(({ m }) => m);
-  const participantQuestions = consultMsgs.filter(m => normalizeChatUserKey(m.pengirim_key || "") !== adminKey);
+  const participantQuestions = consultMsgs.filter(m => normalizeChatUserKey(m.pengirim_key || "") !== adminKey && !isSuggestionMessage_(m));
+  const suggestionMsgs = consultMsgs.filter(m => isSuggestionMessage_(m));
   const waitingQuestions = participantQuestions.filter(q => {
     const qKey = normalizeChatUserKey(q.pengirim_key || "");
     const qTime = Date.parse(q.waktu || "") || 0;
@@ -3389,7 +3572,7 @@ function renderDeskAdminConsultationQueue_() {
   });
   const summaryEl = document.getElementById("deskAdminQueueSummary");
   if (summaryEl) {
-    summaryEl.textContent = `${participantQuestions.length} pertanyaan peserta • ${waitingQuestions.length} menunggu jawaban final • terbaru paling atas`;
+    summaryEl.textContent = `${participantQuestions.length} pertanyaan peserta • ${waitingQuestions.length} menunggu jawaban final • ${suggestionMsgs.length} saran peserta • terbaru paling atas`;
   }
 
   queueEl.replaceChildren();
@@ -3430,16 +3613,19 @@ function renderDeskAdminConsultationQueue_() {
     tm.className = "text-[10px] font-medium text-slate-500";
     tm.textContent = formatShortDate(m.waktu);
     const kindBadge = document.createElement("span");
-    const isWaiting = !isFromAdmin && waitingQuestions.includes(m);
-    kindBadge.className = isFromAdmin
-      ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
-      : (isWaiting
-        ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"
-        : "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900");
-    kindBadge.textContent = isFromAdmin ? "Jawaban Dek M" : (isWaiting ? "Pertanyaan • Menunggu" : "Pertanyaan Peserta");
+    const isSuggestion = isSuggestionMessage_(m);
+    const isWaiting = !isFromAdmin && !isSuggestion && waitingQuestions.includes(m);
+    kindBadge.className = isSuggestion
+      ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-900"
+      : (isFromAdmin
+        ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+        : (isWaiting
+          ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"
+          : "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900"));
+    kindBadge.textContent = isSuggestion ? "💡 Saran Peserta" : (isFromAdmin ? "Jawaban Dek M" : (isWaiting ? "Pertanyaan • Menunggu" : "Pertanyaan Peserta"));
     right.append(kindBadge, tm);
 
-    if (!isFromAdmin && senderKey) {
+    if (!isFromAdmin && !isSuggestion && senderKey) {
       const replyBtn = document.createElement("button");
       replyBtn.type = "button";
       replyBtn.className = isSelectedTarget
@@ -3504,6 +3690,7 @@ function openDeskAdminFromAvatar() {
 }
 
 function isConsultationMessage_(msg) {
+  if (isSuggestionMessage_(msg)) return false;
   const recKey = normalizeChatUserKey(msg?.penerima_key || "");
   const sndKey = normalizeChatUserKey(msg?.pengirim_key || "");
   const catDesk = String(msg?.kategori_desk || "").toLowerCase();
@@ -3679,7 +3866,7 @@ function toggleQrisZoom() {
   }
 }
 
-/* Deep-link langsung Bank-Best: #skd #skb #desk #survei #donasi */
+/* Deep-link langsung Bank-Best: #skd #skb #desk #survei #saran #donasi */
 function bankBestDeepLinkTarget_() {
   try {
     const hash = String(window.location.hash || "").toLowerCase().replace(/^#/, "");
@@ -3690,6 +3877,7 @@ function bankBestDeepLinkTarget_() {
     if (hash === "skb" || go === "skb") return "skb";
     if (["desk","dbest-desk","chatpanel"].includes(hash) || go === "desk" || params.has("desk")) return "desk";
     if (["survei","survey","survei-kepuasan","skm"].includes(hash) || go === "survei") return "survei";
+    if (["saran","masukan","usulan"].includes(hash) || go === "saran") return "saran";
     if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
     if (["formasi-cocok","cocok","lulusan"].includes(hash) || go === "formasi-cocok") return "formasi-cocok";
     if (["formasi","formasi-sscasn","sscasn"].includes(hash) || go === "formasi") return "formasi";
@@ -3718,7 +3906,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",survei:"Survei Kepuasan",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
+    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",survei:"Survei Kepuasan",saran:"Saran",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3787,6 +3975,11 @@ function openBankBestDeepLink_(forcedTarget) {
   if (target === "survei") {
     if (typeof closeChatPanel === "function") closeChatPanel();
     openDashboardSurveyModal();
+    return;
+  }
+  if (target === "saran") {
+    if (typeof closeChatPanel === "function") closeChatPanel();
+    openSuggestionModal();
     return;
   }
   if (target === "donasi") {

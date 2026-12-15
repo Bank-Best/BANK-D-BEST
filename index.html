@@ -172,7 +172,7 @@
       </div>
 
       <nav id="navHeaderControls" aria-label="Menu utama Bank Best" tabindex="-1" class="flex flex-wrap items-center gap-2">
-        <a href="menu.html?v=67" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
+        <a href="menu.html?v=69" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Portal
         </a>
         <button type="button" onclick="showScreen('setup')" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan." class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold px-3 py-2 rounded-lg transition">
@@ -189,6 +189,9 @@
         </button>
         <button type="button" onclick="openSurveyMenu()" data-tip="Nilai layanan Bank Best dan Tanya Dek M melalui Survei Kepuasan Masyarakat 9 unsur. Wajib login peserta." aria-label="Survei Kepuasan. Nilai layanan Bank Best dan Tanya Dek M melalui Survei Kepuasan Masyarakat 9 unsur. Wajib login peserta." class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           ⭐ Survei Kepuasan
+        </button>
+        <button type="button" onclick="openSuggestionMenu()" data-tip="Kirim saran dan masukan untuk menu atau layanan Bank Best. Wajib login peserta." aria-label="Saran. Kirim saran dan masukan untuk menu atau layanan Bank Best. Wajib login peserta." class="bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
+          💡 Saran
         </button>
         <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" data-tip="Latihan dan tryout SKB sesuai bidang jabatan. Untuk peserta masih Coming Soon." class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Arena SKB • Coming Soon
@@ -1959,6 +1962,54 @@
     </div>
   </div>
 
+
+  <!-- MODAL SARAN BANK BEST -->
+  <div id="suggestionModal" role="dialog" aria-modal="true" aria-labelledby="suggestionTitle" aria-describedby="suggestionDesc" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xl w-full overflow-hidden">
+      <div class="bg-gradient-to-r from-cyan-900 via-cyan-800 to-slate-900 p-5 text-white flex items-center justify-between gap-3">
+        <div>
+          <span class="inline-block bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">Saran &amp; Masukan</span>
+          <h3 id="suggestionTitle" class="text-lg font-extrabold">💡 Saran untuk Bank Best</h3>
+          <p id="suggestionDesc" class="text-xs text-cyan-100 mt-0.5 leading-relaxed">Tulis saran yang membangun untuk menu atau layanan Bank Best. Saran tersimpan bertanda khusus untuk Admin. Saran berbahaya, kasar, ancaman, spam, atau tautan akan disaring.</p>
+        </div>
+        <button type="button" onclick="closeSuggestionModal()" aria-label="Tutup form Saran" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">Tutup</button>
+      </div>
+      <form onsubmit="submitSuggestion(event)" class="p-5 space-y-4 text-xs max-h-[82vh] overflow-y-auto custom-scroll">
+        <div>
+          <label for="suggestionIdentityInput" class="block text-[11px] font-bold text-slate-700 mb-1">Nama / Username Peserta</label>
+          <input type="text" id="suggestionIdentityInput" readonly aria-readonly="true" placeholder="Otomatis terisi sesudah login peserta" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-cyan-700 outline-none" />
+        </div>
+        <div>
+          <label for="suggestionCategorySelect" class="block text-[11px] font-bold text-slate-700 mb-1">Menu / Layanan yang Disarankan <span class="text-rose-600">*</span></label>
+          <select id="suggestionCategorySelect" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-cyan-700 outline-none">
+            <option value="Arena SKD">Arena SKD</option>
+            <option value="Arena SKB">Arena SKB</option>
+            <option value="Radar SSCASN">Radar SSCASN</option>
+            <option value="Kompas Formasi">Kompas Formasi</option>
+            <option value="Tanya Dek M">Tanya Dek M</option>
+            <option value="Survei Kepuasan">Survei Kepuasan</option>
+            <option value="Saran">Saran</option>
+            <option value="Support Bank Best">Support Bank Best</option>
+            <option value="Ramah Tuli &amp; Buta">Ramah Tuli &amp; Buta</option>
+            <option value="Portal Bank Best">Portal Bank Best</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label for="suggestionTextInput" class="block text-[11px] font-bold text-slate-700 mb-1">Isi Saran / Masukan <span class="text-rose-600">*</span></label>
+          <textarea id="suggestionTextInput" rows="5" minlength="4" maxlength="1000" required aria-describedby="suggestionTextHelp" placeholder="Contoh: Menu Arena SKD sebaiknya ditambah penanda soal yang sudah dikerjakan agar peserta mudah melanjutkan." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm leading-relaxed focus:ring-2 focus:ring-cyan-700 outline-none"></textarea>
+          <p id="suggestionTextHelp" class="text-[11px] text-slate-500 mt-1">Minimal 4 karakter, maksimal 1.000 karakter. Jangan kirim NIK, kata sandi, data pribadi sensitif, atau tautan.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="submit" id="submitSuggestionBtn" class="min-h-[48px] px-5 py-3 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-extrabold transition">Kirim Saran</button>
+          <button type="button" id="voiceSuggestionBtn" onclick="voiceSuggestion()" data-tip="Tekan lalu ucapkan saranmu dalam bahasa Indonesia. Hasilnya ditulis sebagai teks untuk diperiksa sebelum dikirim." aria-label="Bicara Saran. Ucapkan saran dalam bahasa Indonesia, hasilnya ditulis sebagai teks untuk diperiksa sebelum dikirim." class="min-h-[48px] px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-extrabold transition">🎤 Bicara Saran</button>
+          <button type="button" onclick="closeSuggestionModal()" class="min-h-[48px] px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Batal</button>
+        </div>
+        <p id="suggestionStatusText" role="status" aria-live="polite" class="hidden text-xs font-semibold rounded-xl p-3"></p>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL SURVEI SKM (9 UNSUR) DARI DASHBOARD -->
   <div id="dashboardSurveyModal" role="dialog" aria-modal="true" aria-labelledby="dashboardSurveyTitle" aria-describedby="dashboardSurveyBasis" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full overflow-hidden">
@@ -2153,7 +2204,7 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=66"></script>
+  <script src="js/dashboard.js?v=69"></script>
   <script src="js/skb-bank.js?v=2"></script>
   <script src="js/skb.js?v=55"></script>
   <script src="js/exam.js?v=43"></script>

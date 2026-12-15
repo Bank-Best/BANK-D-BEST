@@ -63,15 +63,16 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 <a class="btn" href="./#formasi-cocok" data-tip="Isi jenjang dan jurusan, Dek M pilihkan jabatan formasi resmi yang cocok untukmu."><b>🧭 Kompas Formasi</b><span>Dek M bantu pilihkan formasi sesuai jurusanmu</span></a>
 <a class="btn" href="./#desk" data-tip="Bertanya lewat teks ke Dek M soal pemberkasan, formasi, dan persiapan tes."><b>💬 Tanya Dek M</b><span>Tempat Bertanya, Dukungan Efektif &amp; Solusi Komprehensif dari Dek M</span></a>
 <a class="btn" href="./#survei" data-tip="Nilai layanan Bank Best dan Tanya Dek M melalui Survei Kepuasan Masyarakat 9 unsur. Wajib login peserta."><b>⭐ Survei Kepuasan</b><span>Nilai layanan Bank Best &amp; Tanya Dek M (9 unsur SKM)</span></a>
+<a class="btn" href="./#saran" data-tip="Kirim saran dan masukan untuk menu atau layanan Bank Best. Wajib login peserta."><b>💡 Saran</b><span>Saran &amp; masukan untuk Bank Best</span></a>
 <a class="btn" href="./#donasi" data-tip="Traktir kopi dan kirim komentar dukungan untuk Bank Best."><b>☕ Support Bank Best</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
 <a class="btn" href="./#tuli" data-tip="Panduan aksesibilitas serba teks, visual, suara, dan pembaca layar untuk peserta Tuli dan Buta."><b>📖 Ramah Tuli &amp; Buta</b><span>Panduan teks, visual, suara &amp; pembaca layar</span></a>
 </div>
 <div class="voice-box">
 <button class="voice-btn" type="button" id="voiceMenuBtn" data-tip="Tekan lalu ucapkan nama menu, misalnya Arena SKD atau Tanya Dek M.">🎤 Bicara Pilih Menu</button>
-<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Radar SSCASN, Kompas Formasi, Tanya Dek M, Survei Kepuasan, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
+<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Radar SSCASN, Kompas Formasi, Tanya Dek M, Survei Kepuasan, Saran, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
 </div>
 </div>
-<a class="dek-m-photo" href="./?v=67#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
+<a class="dek-m-photo" href="./?v=69#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
 <script>
 (function(){
   var admin=false;
@@ -88,7 +89,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
     btn.setAttribute('aria-label','Arena SKB Pratinjau Admin');
   }
   btn.addEventListener('click',function(){
-    if(admin){ window.location.href='./?v=67#skb'; return; }
+    if(admin){ window.location.href='./?v=69#skb'; return; }
     var box=document.getElementById('comingSoon');
     box.classList.add('show');
   });
@@ -163,6 +164,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
     {keys:['kompas formasi','kompas','formasi cocok'],label:'Kompas Formasi',go:function(){window.location.href='./#formasi-cocok';}},
     {keys:['tanya dek m','tanya','dek m','desk'],label:'Tanya Dek M',go:function(){window.location.href='./#desk';}},
     {keys:['survei kepuasan','survei','survey','skm'],label:'Survei Kepuasan',go:function(){window.location.href='./#survei';}},
+    {keys:['saran','masukan','usulan'],label:'Saran',go:function(){window.location.href='./#saran';}},
     {keys:['support bank best','support','donasi','traktir'],label:'Support Bank Best',go:function(){window.location.href='./#donasi';}},
     {keys:['ramah tuli','ramah buta','tuli','buta','aksesibilitas'],label:'Ramah Tuli & Buta',go:function(){window.location.href='./#tuli';}},
     {keys:['portal'],label:'Portal',go:function(){window.scrollTo({top:0,behavior:'smooth'});}}
