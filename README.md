@@ -6,7 +6,8 @@ Bank Digital, Bimbingan, Evaluasi & Simulasi Tes.
 
 Bank Soal SKB terpisah dari Bank Soal SKD, ada di `js/skb-bank.js`, per bidang:
 Hukum, Kesehatan, Pendidikan, Administrasi/Pemerintahan, Teknologi Informasi,
-dan Keuangan/Akuntansi.
+dan Keuangan/Akuntansi. Jumlah soal saat ini **200 per bidang (total 1.200
+soal)**, diperbarui 15 Desember 2026.
 
 Status saat ini: **SKB masih Coming Soon untuk peserta.** Test SKB hanya bisa
 diakses sebagai pratinjau Admin Dek M sesudah login admin (klik avatar Dek M di
