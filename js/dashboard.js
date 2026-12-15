@@ -3490,6 +3490,7 @@ function bankBestDeepLinkTarget_() {
     if (hash === "skb" || go === "skb") return "skb";
     if (["desk","dbest-desk","chatpanel"].includes(hash) || go === "desk" || params.has("desk")) return "desk";
     if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
+    if (["formasi-cocok","cocok","lulusan"].includes(hash) || go === "formasi-cocok") return "formasi-cocok";
     if (["formasi","formasi-sscasn","sscasn"].includes(hash) || go === "formasi") return "formasi";
   } catch (err) {}
   return "";
@@ -3515,7 +3516,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Test SKD",skb:"SKB",desk:"Desk Bank-Best",donasi:"Donasi",formasi:"Formasi SSCASN"}[target] || target;
+    const label = {skd:"Test SKD",skb:"SKB",desk:"Desk Bank-Best",donasi:"Donasi",formasi:"Formasi SSCASN","formasi-cocok":"Formasi Cocok untuk Lulusan Saya"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3541,6 +3542,7 @@ function openBankBestDeepLink_(forcedTarget) {
   if (!target) return;
   if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_(target); return; }
   if (target === "formasi") { window.location.href = "formasi.html"; return; }
+  if (target === "formasi-cocok") { window.location.href = "formasi.html#cocok"; return; }
   if (target === "skd") {
     if (typeof closeChatPanel === "function") closeChatPanel();
     if (typeof showScreen === "function") showScreen("setup");
@@ -3575,6 +3577,14 @@ function openBankBestDeepLink_(forcedTarget) {
     adminPortalBox.classList.add("hidden");
   }
   panel.classList.remove("hidden");
+  try {
+    const prefill = sessionStorage.getItem("bankbest_desk_prefill");
+    if (prefill) {
+      sessionStorage.removeItem("bankbest_desk_prefill");
+      const input = document.getElementById("chatMessageInput");
+      if (input) { input.value = prefill.slice(0, 400); setTimeout(() => input.focus({ preventScroll: true }), 400); }
+    }
+  } catch (err) {}
   panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 // Nama lama dipertahankan

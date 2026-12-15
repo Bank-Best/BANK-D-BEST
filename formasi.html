@@ -39,6 +39,26 @@ Sumber pelamar/submit: infografik resmi BKN (@BKNgoidofficial) 14 Desember 2026 
 <a href="https://analitica.id/tools/jumlah-pendaftar-cpns-2026" target="_blank" rel="noopener">Analitica</a>;
 jumlah kursi dari rekap SSCASN/pengumuman instansi.
 </div>
+
+<div class="panel" id="cocok">
+<h2 style="margin:0 0 6px;color:#6d1220">🎓 Formasi Cocok untuk Lulusan Saya</h2>
+<p class="note" style="margin:0 0 12px">Isi singkat, Dek M langsung pilihkan kelompok instansi/bidang yang cocok dan peluangnya lebih longgar dulu. Jabatan persis tetap cek di SSCASN resmi ya.</p>
+<div class="controls" style="align-items:stretch">
+<select id="jenjang" aria-label="Jenjang pendidikan">
+<option value="">Jenjang pendidikan</option><option>SLTA / SMA / SMK</option><option>D-III</option><option>D-IV / S-1</option><option>S-2</option><option>S-3</option><option>Profesi</option>
+</select>
+<input id="jurusan" type="text" placeholder="Jurusan / program studi, mis. Hukum, Keperawatan, Informatika">
+<input id="minat" type="text" placeholder="Minat bidang, mis. kesehatan, hukum, pendidikan, data">
+<input id="lokasi" type="text" placeholder="Lokasi penempatan diinginkan, mis. Jawa, Sumatera, siap di mana saja">
+<input id="kemampuan" type="text" placeholder="Kemampuan khusus: bahasa, teknologi, kesehatan, hukum, dll">
+<input id="target" type="text" placeholder="Target instansi bila ada">
+</div>
+<div class="controls" style="margin-top:12px">
+<button class="tab active" id="rekomendasiBtn" type="button">Lihat Rekomendasi Dek M</button>
+<button class="tab" id="tanyaDekMBtn" type="button">💬 Tanya Dek M</button>
+</div>
+<div id="hasilCocok" class="note" style="margin-top:12px"></div>
+</div>
 <div class="panel controls">
 <button class="tab active" data-filter="semua">Semua</button>
 <button class="tab" data-filter="sepi">Sepi / Longgar</button>
@@ -61,8 +81,8 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
   try{
     var raw=localStorage.getItem("cat_skd_logged_user_v1");
     var user=raw?JSON.parse(raw):null;
-    if(!user||!user.nama){window.location.replace("./#formasi");return;}
-  }catch(e){window.location.replace("./#formasi");return;}
+    if(!user||!user.nama){window.location.replace(location.hash==="#cocok"?"./#formasi-cocok":"./#formasi");return;}
+  }catch(e){window.location.replace(location.hash==="#cocok"?"./#formasi-cocok":"./#formasi");return;}
 
   var DATA=[
     ["Kemenkes — Kementerian Kesehatan",12612,36228,17509],
@@ -124,6 +144,71 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
   document.getElementById("cari").addEventListener("input",render);
   document.getElementById("urut").addEventListener("change",render);
   render();
+
+  function ringkasanLulusan(){
+    var v=function(id){return document.getElementById(id).value.trim();};
+    return {jenjang:v("jenjang"),jurusan:v("jurusan"),minat:v("minat"),lokasi:v("lokasi"),kemampuan:v("kemampuan"),target:v("target")};
+  }
+  var KELOMPOK=[
+    {kata:["kesehatan","dokter","perawat","keperawatan","farmasi","kebidanan","bidan","gizi","medis","str"],instansi:["Kemenkes","BGN"],alasan:"bidang kesehatan dan gizi",syarat:"cek STR/sertifikat profesi dan kualifikasi jabatan kesehatan persis di SSCASN"},
+    {kata:["hukum","jaksa","peradilan","pidana","perdata"],instansi:["Kejaksaan RI","Kemenkum","MA","KemenHAM"],alasan:"bidang hukum dan penegakan hukum",syarat:"cek batas usia, IPK, akreditasi, tinggi badan/syarat fisik bila ada"},
+    {kata:["pendidikan","guru","dosen","pengajaran","kurikulum"],instansi:["Kemendikdasmen","Kemdiktisaintek","Kemenag"],alasan:"bidang pendidikan",syarat:"cek jenjang dan program studi yang diterima, dosen umumnya S-2/S-3"},
+    {kata:["agama","islam","syariah","dakwah","tarbiyah"],instansi:["Kemenag"],alasan:"bidang keagamaan",syarat:"cek kualifikasi dosen/penyuluh dan jenjang yang diminta"},
+    {kata:["statistik","matematika","data","sains data"],instansi:["BPS","BPKP","Kemdiktisaintek"],alasan:"bidang statistik dan data",syarat:"cek program studi spesifik dan kesediaan penempatan/mobiltas"},
+    {kata:["ekonomi","akuntansi","keuangan","manajemen","bisnis","koperasi","pajak"],instansi:["Kemenkeu","BPK","BPKP","Kemenkop"],alasan:"bidang ekonomi, keuangan, dan pengawasan",syarat:"cek IPK, akreditasi, dan kualifikasi jabatan keuangan/audit"},
+    {kata:["pertanian","perikanan","kelautan","kehutanan","lingkungan","peternakan","agribisnis"],instansi:["Kementan","KKP","Kemenhut"],alasan:"bidang pertanian, kelautan, dan kehutanan",syarat:"cek kesediaan ditempatkan di wilayah kerja/lapangan"},
+    {kata:["informatika","komputer","teknologi","siber","jaringan","pemrograman","sistem informasi"],instansi:["BSSN","BIN","BPS","Kemdiktisaintek"],alasan:"bidang teknologi dan keamanan siber",syarat:"cek sertifikat/kemampuan teknis dan syarat khusus instansi keamanan"},
+    {kata:["bahasa","sastra","hubungan internasional","diplomasi","inggris"],instansi:["Kemlu","Kemdiktisaintek","Kemendikdasmen"],alasan:"bidang bahasa dan hubungan internasional",syarat:"cek sertifikat bahasa asing yang diminta"},
+    {kata:["sosial","psikologi","komunikasi","kependudukan","keluarga"],instansi:["Kemendukbangga/BKKBN","KemenHAM","Kemenkop"],alasan:"bidang sosial dan kependudukan",syarat:"cek kualifikasi program studi dan lokasi penempatan"},
+    {kata:["teknik","sipil","mesin","elektro","industri"],instansi:["Kemenhut","KKP","Kementan","Kemdiktisaintek"],alasan:"bidang teknik terapan",syarat:"cek jurusan teknik persis yang diterima tiap jabatan"},
+    {kata:["sma","smk","slta","sederajat"],instansi:["Kemenhut","Kemenimipas","BSSN"],alasan:"formasi lulusan SLTA/sederajat",syarat:"cek nilai ijazah, tinggi badan, dan syarat fisik bila ada"}
+  ];
+  function rekomendasi(){
+    var r=ringkasanLulusan();
+    var teks=(r.jenjang+" "+r.jurusan+" "+r.minat+" "+r.kemampuan+" "+r.target).toLowerCase();
+    var cocok=[];
+    KELOMPOK.forEach(function(k){
+      if(k.kata.some(function(w){return teks.indexOf(w)>=0;})){
+        k.instansi.forEach(function(nama){
+          var d=DATA.filter(function(x){return x.nama.indexOf(nama)===0;})[0];
+          if(d&&!cocok.some(function(c){return c.d===d;}))cocok.push({d:d,alasan:k.alasan,syarat:k.syarat});
+        });
+      }
+    });
+    if(r.target){
+      DATA.forEach(function(d){
+        if(d.nama.toLowerCase().indexOf(r.target.toLowerCase())>=0&&!cocok.some(function(c){return c.d===d;}))
+          cocok.push({d:d,alasan:"target instansi yang kamu sebut",syarat:"cek kualifikasi jabatan persis di SSCASN"});
+      });
+    }
+    if(!cocok.length){
+      ["Kemenkes","Kemenhut","Kemdiktisaintek","Kejaksaan RI","Kemenag"].forEach(function(nama){
+        var d=DATA.filter(function(x){return x.nama.indexOf(nama)===0;})[0];
+        if(d)cocok.push({d:d,alasan:"peluang relatif longgar saat ini, sesuaikan dengan jurusanmu",syarat:"cek syarat khusus, kualifikasi, dan lokasi persis di SSCASN"});
+      });
+    }
+    cocok.sort(function(a,b){return a.d.rasio-b.d.rasio;});
+    var html="<b>Rekomendasi Dek M untuk lulusan "+(r.jenjang||"")+" "+(r.jurusan||"")+"</b>"+
+      (r.lokasi?"<br>Lokasi diinginkan: "+r.lokasi+" — cek lokasi penempatan tiap jabatan di SSCASN.":"")+
+      "<ol style='margin:8px 0;padding-left:20px'>";
+    cocok.slice(0,6).forEach(function(c){
+      html+="<li style='margin:8px 0'><b>"+c.d.nama+"</b> — "+des(c.d.rasio)+" pelamar per kursi, submit "+des(c.d.submitRasio)+" per kursi ("+label(c.d.rasio)+"). Cocok karena "+c.alasan+"; "+c.syarat+".</li>";
+    });
+    html+="</ol>Ini rekomendasi kelompok instansi/bidang dari data per instansi, bukan jabatan persis. Sebelum submit, cocokkan program studi di ijazah/transkrip dengan kualifikasi formasi di <a href='https://sscasn.bkn.go.id' target='_blank' rel='noopener'>SSCASN resmi</a>.";
+    document.getElementById("hasilCocok").innerHTML=html;
+    return r;
+  }
+  document.getElementById("rekomendasiBtn").addEventListener("click",rekomendasi);
+  document.getElementById("tanyaDekMBtn").addEventListener("click",function(){
+    var r=rekomendasi();
+    var pesan="Halo Dek M, saya lulusan "+(r.jenjang||"-")+" jurusan "+(r.jurusan||"-")+", minat "+(r.minat||"-")+", lokasi "+(r.lokasi||"-")+", kemampuan "+(r.kemampuan||"-")+", target "+(r.target||"-")+". Formasi apa yang cocok untuk saya?";
+    try{sessionStorage.setItem("bankbest_desk_prefill",pesan.slice(0,400));}catch(e){}
+    window.location.href="./#desk";
+  });
+  if(location.hash==="#cocok"){
+    setTimeout(function(){document.getElementById("cocok").scrollIntoView({behavior:"smooth",block:"start"});},300);
+  }
+
 })();
 </script>
 </body>
