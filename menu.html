@@ -5,22 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal Bank Best</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#3b0a12,#6d1220 55%,#8a1c2e);min-height:100vh;color:#fff;padding:24px 16px 120px}
-.wrap{max-width:560px;margin:0 auto}h1{text-align:center;margin:8px 0 4px;font-size:30px}.sub{text-align:center;color:#f3d27a;font-weight:bold;margin-bottom:22px;line-height:1.5}
-a.btn,button.btn{display:block;width:100%;text-align:left;text-decoration:none;color:#2b0a0f;background:linear-gradient(180deg,#fff7e0,#f3d27a);border:2px solid #d4af37;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 22px rgba(0,0,0,.35);font-family:inherit;cursor:pointer}
-a.btn b,button.btn b{font-size:22px;display:block}a.btn span,button.btn span{font-size:14px;color:#5b2330}
-#comingSoon{display:none;text-align:center;background:rgba(255,247,224,.97);color:#6d1220;border:2px solid #d4af37;border-radius:18px;padding:18px 14px;margin:14px 0;font-size:26px;font-weight:900;letter-spacing:.5px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at 15% 0%,rgba(243,210,122,.28),transparent 34%),linear-gradient(160deg,#4a101b,#711826 52%,#8a3040);min-height:100vh;color:#fff;padding:34px 20px 128px}
+.wrap{max-width:980px;margin:0 auto}
+h1{text-align:center;margin:6px 0 6px;font-size:clamp(30px,4vw,42px);letter-spacing:.2px;text-shadow:0 2px 14px rgba(0,0,0,.22)}
+.sub{text-align:center;color:#f6dc96;font-weight:bold;margin-bottom:28px;line-height:1.55;font-size:clamp(14px,2vw,17px)}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+a.btn,button.btn{display:flex;flex-direction:column;justify-content:center;gap:5px;width:100%;min-height:104px;text-align:left;text-decoration:none;color:#351019;background:linear-gradient(180deg,#fffaf0,#f7e3ae);border:1px solid rgba(212,175,55,.85);border-radius:22px;padding:20px 22px;box-shadow:0 10px 26px rgba(43,7,14,.28),inset 0 1px 0 rgba(255,255,255,.9);font-family:inherit;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+a.btn:hover,button.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(43,7,14,.32),inset 0 1px 0 rgba(255,255,255,.95)}
+a.btn:active,button.btn:active{transform:translateY(0)}
+a.btn b,button.btn b{font-size:clamp(20px,2.4vw,24px);line-height:1.2;display:block}
+a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
+#comingSoon{display:none;grid-column:1/-1;text-align:center;background:rgba(255,250,240,.98);color:#711826;border:1px solid #d4af37;border-radius:20px;padding:18px 14px;font-size:26px;font-weight:900;letter-spacing:.5px;box-shadow:0 10px 26px rgba(43,7,14,.25)}
 #comingSoon.show{display:block}
-#comingSoon small{display:block;font-size:13px;font-weight:bold;color:#5b2330;margin-top:6px;letter-spacing:0}
-.dek-m-photo{position:fixed;right:14px;bottom:14px;width:84px;height:84px;border-radius:50%;border:3px solid #d4af37;box-shadow:0 8px 22px rgba(0,0,0,.45);background:#fff7e0;z-index:10;display:block;overflow:hidden;cursor:pointer}
+.dek-m-photo{position:fixed;right:18px;bottom:18px;width:82px;height:82px;border-radius:50%;border:3px solid #e5c15c;box-shadow:0 10px 26px rgba(0,0,0,.38);background:#fff7e0;z-index:10;display:block;overflow:hidden;cursor:pointer}
 .dek-m-photo img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-@media(max-width:480px){.dek-m-photo{width:68px;height:68px;right:10px;bottom:10px}h1{font-size:27px}}
+@media(max-width:680px){
+  body{padding:22px 14px 112px}
+  .sub{margin-bottom:20px}
+  .menu-grid{grid-template-columns:1fr;gap:12px}
+  a.btn,button.btn{min-height:86px;padding:17px 18px;border-radius:20px}
+  a.btn b,button.btn b{font-size:21px}
+  a.btn span,button.btn span{font-size:13.5px}
+  .dek-m-photo{width:68px;height:68px;right:12px;bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){a.btn,button.btn{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Portal Bank Best</h1>
 <div class="sub">Bank Digital, Bimbingan, Evaluasi &amp; Simulasi Tes<br>Wajib login peserta</div>
+<div class="menu-grid">
 <a class="btn" href="./#skd"><b>📝 Arena SKD</b><span>Simulasi CAT TWK • TIU • TKP</span></a>
 <button class="btn" type="button" id="skbBtn" aria-label="Arena SKB Coming Soon"><b id="skbBtnTitle">🎯 Arena SKB</b><span id="skbBtnDesc">Coming Soon</span></button>
 <div id="comingSoon" role="status" aria-live="polite">Coming Soon</div>
@@ -29,7 +46,8 @@ a.btn b,button.btn b{font-size:22px;display:block}a.btn span,button.btn span{fon
 <a class="btn" href="./#desk"><b>💬 Tanya Dek M</b><span>Tempat Bertanya, Dukungan Efektif &amp; Solusi Komprehensif dari Dek M</span></a>
 <a class="btn" href="./#donasi"><b>☕ Support Bank Best</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
 </div>
-<a class="dek-m-photo" href="./?v=61#desk" aria-label="Dek M — langsung ke Tanya Dek M" title="Klik foto Dek M, langsung ke Tanya Dek M"><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
+</div>
+<a class="dek-m-photo" href="./?v=64#desk" aria-label="Dek M — langsung ke Tanya Dek M" title="Klik foto Dek M, langsung ke Tanya Dek M"><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
 <script>
 (function(){
   var admin=false;
@@ -46,7 +64,7 @@ a.btn b,button.btn b{font-size:22px;display:block}a.btn span,button.btn span{fon
     btn.setAttribute('aria-label','Arena SKB Pratinjau Admin');
   }
   btn.addEventListener('click',function(){
-    if(admin){ window.location.href='./?v=61#skb'; return; }
+    if(admin){ window.location.href='./?v=64#skb'; return; }
     var box=document.getElementById('comingSoon');
     box.classList.add('show');
   });

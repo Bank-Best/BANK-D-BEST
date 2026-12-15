@@ -85,6 +85,53 @@
     @keyframes deskTypingBounce{0%,100%{transform:translateY(0) rotate(-1deg)}35%{transform:translateY(-5px) rotate(1deg)}65%{transform:translateY(-2px)}}
     @keyframes deskTypingDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
     @media (prefers-reduced-motion:reduce){.desk-typing-avatar,.desk-typing-dots span{animation:none}}
+
+    /* Tampilan lembut HP & komputer v64 */
+    body{background:linear-gradient(180deg,#fbf4ef,#f7ece8 52%,#fbf4ef) !important}
+    header{background:linear-gradient(118deg,#8d3b48,#6f2432 55%,#b97a4b) !important;box-shadow:0 8px 24px rgba(86,25,36,.18)}
+    header::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.20) 48%,transparent 64%)}
+    header>div{padding-top:14px !important;padding-bottom:14px !important;gap:14px !important}
+    header h1 span:first-child{font-size:21px;letter-spacing:.1px}
+    header h1 span:last-child{color:#f6dc96 !important;font-size:13px;line-height:1.35;margin-top:2px}
+    header p{color:#f3d9dc !important;line-height:1.45;margin-top:3px}
+    header p a{color:#f3d9dc !important}
+    #navHeaderControls{gap:8px !important;justify-content:flex-end}
+    #navHeaderControls>a,#navHeaderControls>button{min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:9px 14px !important;border-radius:13px !important;font-size:13px !important;line-height:1.2;text-align:center;white-space:normal}
+    main{width:100%}
+    #setupScreen{padding-top:28px !important;padding-bottom:36px !important}
+    #setupScreen>div:first-child{border-radius:26px !important;border-color:#e7d6c4 !important;box-shadow:0 16px 38px rgba(86,25,36,.10) !important}
+    #setupScreen>div:first-child>div:first-child{background:linear-gradient(125deg,#263f68,#31557f 58%,#6f4050) !important;padding:32px !important}
+    #heroVisitorStatsBar{gap:12px !important;max-width:680px !important}
+    #heroVisitorStatsBar>div{min-height:78px;display:flex;flex-direction:column;justify-content:center;border-radius:16px !important;padding:12px 14px !important;background:rgba(255,255,255,.12) !important;border-color:rgba(255,255,255,.16) !important}
+    #heroVisitorStatsBar>div>div:first-child{line-height:1.35;letter-spacing:.06em}
+    #heroVisitorCurrent,#heroVisitorTotal,#heroVisitorAverage{white-space:nowrap;font-size:20px !important;line-height:1.2}
+    input,select,textarea{font-size:16px}
+    @media(max-width:760px){
+      header{position:static !important}
+      header>div{padding:16px 14px 14px !important;align-items:stretch !important}
+      header>div>div:first-child{align-items:flex-start !important;gap:12px !important}
+      header>div>div:first-child>div:first-child{width:46px !important;height:46px !important;border-radius:14px !important;flex:0 0 auto}
+      header h1 span:first-child{font-size:20px}
+      header h1 span:last-child{font-size:13px}
+      header p{font-size:11.5px !important}
+      #navHeaderControls{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:9px !important}
+      #navHeaderControls>a,#navHeaderControls>button{width:100%;min-height:48px;padding:10px 8px !important;font-size:13.5px !important;border-radius:14px !important}
+      #examHeaderControls{width:100%;justify-content:space-between}
+      main{padding-left:14px !important;padding-right:14px !important}
+      #setupScreen{padding-top:16px !important;padding-bottom:28px !important}
+      #setupScreen>div:first-child{border-radius:22px !important}
+      #setupScreen>div:first-child>div:first-child{padding:22px 18px !important}
+      #setupScreen h2 span:first-child{font-size:27px !important}
+      #setupScreen h2 span:last-child{font-size:14px !important;line-height:1.45}
+      #heroVisitorStatsBar{gap:8px !important;margin-top:18px !important}
+      #heroVisitorStatsBar>div{min-height:76px;padding:10px 9px !important;border-radius:15px !important}
+      #heroVisitorStatsBar>div>div:first-child{font-size:9px !important;line-height:1.35}
+      #heroVisitorCurrent,#heroVisitorTotal,#heroVisitorAverage{font-size:17px !important}
+      #authCard{padding:20px 16px !important}
+      #loggedInAccountBanner{align-items:stretch !important}
+      #loggedInAccountBanner>div:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%}
+      #loggedInAccountBanner button{min-height:44px}
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
@@ -112,7 +159,7 @@
       </div>
 
       <div id="navHeaderControls" class="flex flex-wrap items-center gap-2">
-        <a href="menu.html" class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
+        <a href="menu.html?v=64" class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Portal
         </a>
         <button type="button" onclick="showScreen('setup')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold px-3 py-2 rounded-lg transition">
