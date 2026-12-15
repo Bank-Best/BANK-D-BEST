@@ -124,7 +124,7 @@
         <button type="button" id="openChatBtn" onclick="toggleChatPanel()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           D-BEST DESK
         </button>
-        <button type="button" onclick="openSkbFromHeader()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
+        <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           SKB • Coming Soon
         </button>
         <button type="button" onclick="openDonationModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition">
@@ -1631,16 +1631,17 @@
           <div id="deskAdminActiveBar" class="hidden flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs">
             <span id="deskAdminActiveLabel" class="font-bold text-emerald-900">Login Admin Aktif</span>
             <span class="flex flex-wrap gap-2">
-              <button type="button" id="skbAdminPreviewBtn" onclick="openSkbAdminPreview()"
-                class="hidden px-3 py-1 rounded-lg bg-[#6d1220] hover:bg-[#8a1c2e] text-white border border-[#d4af37] text-[11px] font-extrabold transition">
-                🎯 Test SKB (Pratinjau Admin)
-              </button>
               <button type="button" onclick="handleDeskAdminLogout()"
                 class="px-3 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold transition">
                 Logout Admin
               </button>
             </span>
           </div>
+
+          <button type="button" id="skbAdminPreviewBtn" onclick="openSkbAdminPreview()"
+            class="hidden w-full px-5 py-4 rounded-2xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white border-2 border-[#d4af37] text-base sm:text-lg font-black shadow-lg transition">
+            🎯 Test SKB (Pratinjau Admin) — Klik untuk Cek SKB
+          </button>
 
           <p id="deskAdminFeedbackText" class="hidden text-xs font-semibold"></p>
 
@@ -2051,9 +2052,9 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=42"></script>
-  <script src="js/dashboard.js?v=55"></script>
+  <script src="js/dashboard.js?v=56"></script>
   <script src="js/skb-bank.js?v=2"></script>
-  <script src="js/skb.js?v=50"></script>
+  <script src="js/skb.js?v=51"></script>
   <script src="js/exam.js?v=42"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script></body>
 </html>

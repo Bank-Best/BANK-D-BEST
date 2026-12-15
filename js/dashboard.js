@@ -3165,6 +3165,7 @@ function loadDeskAdminSession_() {
     }
   } catch (err) {}
   updateDeskAdminPortalUI_();
+  if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
 }
 
 async function computeSha256Hex_(plainText) {
@@ -3215,6 +3216,7 @@ function updateDeskAdminPortalUI_() {
     deskAdminReplyTargetKey = "";
     deskAdminReplyTargetName = "";
   }
+  if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
 }
 
 async function handleDeskAdminLogin() {
@@ -3248,7 +3250,9 @@ async function handleDeskAdminLogin() {
 
   if (pInput) pInput.value = "";
   updateDeskAdminPortalUI_();
-  showDeskAdminFeedback_("Berhasil login sebagai Dek M.");
+  showDeskAdminFeedback_("Berhasil login sebagai Dek M. Klik tombol besar Test SKB (Pratinjau Admin) di bawah untuk cek SKB.");
+  const skbBtn = document.getElementById("skbAdminPreviewBtn");
+  if (skbBtn) skbBtn.scrollIntoView({ behavior: "smooth", block: "center" });
   await loadChatMessages(true, false);
 }
 
@@ -3400,10 +3404,11 @@ function openDeskAdminFromAvatar() {
   loadDeskAdminSession_();
   updateDeskAdminPortalUI_();
   if (deskAdminLoggedIn) {
-    showDeskAdminFeedback_("Login Dek M aktif. Selamat datang kembali, Bang Best.");
+    showDeskAdminFeedback_("Login Dek M aktif. Selamat datang kembali, Bang Best. Tombol Test SKB (Pratinjau Admin) ada di bawah ini.");
     loadChatMessages(true, false);
-    const queueWrap = document.getElementById("deskAdminQueueWrapper");
-    if (queueWrap) queueWrap.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
+    const skbBtn = document.getElementById("skbAdminPreviewBtn");
+    (skbBtn || adminPortalBox)?.scrollIntoView({ behavior: "smooth", block: "center" });
   } else {
     showDeskAdminFeedback_("Silakan login sekali di perangkat ini. Sesudah itu, klik avatar Dek M langsung masuk antrean.");
     const userInput = document.getElementById("deskAdminUserInput");
@@ -3666,10 +3671,10 @@ function openBankBestDeepLink_(forcedTarget) {
       const raw = localStorage.getItem(DESK_ADMIN_SESSION_KEY) || sessionStorage.getItem(DESK_ADMIN_SESSION_KEY);
       const parsed = raw ? JSON.parse(raw) : null;
       if (!(parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username)) {
-        alert("SKB Coming Soon. Test SKB sedang disiapkan Dek M, ditunggu ya.");
+        alert("SKB Coming Soon untuk peserta. Khusus Admin: buka Desk, klik avatar Dek M, login admin, lalu klik tombol Test SKB (Pratinjau Admin).");
         return;
       }
-    } catch (err) { alert("SKB Coming Soon. Test SKB sedang disiapkan Dek M, ditunggu ya."); return; }
+    } catch (err) { alert("SKB Coming Soon untuk peserta. Khusus Admin: buka Desk, klik avatar Dek M, login admin, lalu klik tombol Test SKB (Pratinjau Admin)."); return; }
   }
   if (!isParticipantLoggedIn_() && target !== "skb") { requireParticipantLoginForDeepLink_(target); return; }
   if (target === "formasi") { window.location.href = "formasi.html"; return; }

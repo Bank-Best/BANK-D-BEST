@@ -239,7 +239,7 @@
   }
   function openPreview() {
     if (!isAdmin()) {
-      alert("Test SKB masih Coming Soon untuk peserta. Hanya Admin Dek M yang bisa membuka pratinjau sesudah login admin.");
+      alert("SKB Coming Soon untuk peserta. Khusus Admin: buka Desk, klik avatar Dek M, login admin, lalu klik tombol Test SKB (Pratinjau Admin).");
       return;
     }
     ["setupScreen", "examScreen", "resultScreen", "dashboardScreen", "profileScreen", "reviewSection"].forEach(function (id) {
@@ -253,8 +253,16 @@
     renderHistory();
   }
   function refreshAdminButton() {
+    const admin = isAdmin();
     const btn = el("skbAdminPreviewBtn");
-    if (btn) btn.classList.toggle("hidden", !isAdmin());
+    if (btn) btn.classList.toggle("hidden", !admin);
+    const headerBtn = el("skbHeaderBtn");
+    if (headerBtn) {
+      headerBtn.textContent = admin ? "🎯 Test SKB (Pratinjau Admin)" : "SKB • Coming Soon";
+      headerBtn.classList.toggle("border", admin);
+      headerBtn.classList.toggle("border-[#d4af37]", admin);
+      headerBtn.classList.toggle("font-extrabold", admin);
+    }
   }
 
   window.openSkbAdminPreview = openPreview;
