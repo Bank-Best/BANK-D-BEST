@@ -1779,6 +1779,73 @@ function prepareReplyToSender(senderKey) {
   }
 }
 
+
+let deskTypingForced_ = false;
+
+function isDeskFinalReply_(msg) {
+  const category = String(msg?.kategori_desk || "");
+  const text = String(msg?.pesan || "").trim();
+  if (/Realtime Awal/i.test(category) || /^\[Balasan (?:Dek M|Admin D-BEST DESK) - Realtime\]/i.test(text)) {
+    return false;
+  }
+  return true;
+}
+
+function hasPendingDeskFinalReply_() {
+  if (activeDeskMode !== "CONSULT" || deskAdminLoggedIn) return false;
+  const myKey = getCurrentChatUserKey();
+  const adminKey = normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey);
+  if (!myKey || myKey === adminKey) return false;
+  const relevant = (Array.isArray(cachedChatMessages) ? cachedChatMessages : [])
+    .map((msg, index) => ({ msg, index, time: Date.parse(msg?.waktu || "") }))
+    .filter(({ msg }) => {
+      const sender = normalizeChatUserKey(msg?.pengirim_key || "");
+      const recipient = normalizeChatUserKey(msg?.penerima_key || "");
+      return isConsultationMessage_(msg) &&
+        ((sender === myKey && recipient === adminKey) ||
+         (sender === adminKey && recipient === myKey));
+    })
+    .sort((a, b) => {
+      const at = Number.isFinite(a.time) ? a.time : 0;
+      const bt = Number.isFinite(b.time) ? b.time : 0;
+      return at === bt ? a.index - b.index : at - bt;
+    });
+  let lastQuestionPos = -1;
+  relevant.forEach(({ msg }, pos) => {
+    if (normalizeChatUserKey(msg.pengirim_key || "") === myKey) lastQuestionPos = pos;
+  });
+  if (lastQuestionPos < 0) return false;
+  return !relevant.slice(lastQuestionPos + 1).some(({ msg }) =>
+    normalizeChatUserKey(msg.pengirim_key || "") === adminKey && isDeskFinalReply_(msg)
+  );
+}
+
+function updateDeskTypingIndicator_() {
+  const el = document.getElementById("deskTypingIndicator");
+  if (!el) return;
+  const shouldShow = activeDeskMode === "CONSULT" && !deskAdminLoggedIn &&
+    (deskTypingForced_ || hasPendingDeskFinalReply_());
+  el.classList.toggle("hidden", !shouldShow);
+  if (shouldShow) {
+    const listEl = document.getElementById("chatMessagesList");
+    if (listEl) listEl.scrollTop = listEl.scrollHeight;
+  }
+}
+
+function showDeskTypingIndicator_() {
+  deskTypingForced_ = true;
+  updateDeskTypingIndicator_();
+}
+
+function hideDeskTypingIndicator_() {
+  deskTypingForced_ = false;
+  updateDeskTypingIndicator_();
+}
+
+function waitDeskTyping_(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 function renderFilteredChatMessages() {
   const listEl = document.getElementById("chatMessagesList");
   const badgeEl = document.getElementById("unreadChatBadge");
@@ -1808,6 +1875,7 @@ function renderFilteredChatMessages() {
     empty.className = "text-slate-500 text-center py-3";
     empty.textContent = "Belum ada pesan. Pilih peserta tujuan dan kirim teks atau gambar kapan saja.";
     listEl.appendChild(empty);
+    updateDeskTypingIndicator_();
     return;
   }
 
@@ -1832,6 +1900,7 @@ function renderFilteredChatMessages() {
       ? "Belum ada pesan konsultasi ke Dek M."
       : "Belum ada pesan. Pilih peserta tujuan dan kirim teks atau gambar kapan saja.";
     listEl.appendChild(empty);
+    updateDeskTypingIndicator_();
     return;
   }
 
@@ -1920,6 +1989,7 @@ function renderFilteredChatMessages() {
   });
 
   listEl.scrollTop = listEl.scrollHeight;
+  updateDeskTypingIndicator_();
 }
 
 async function loadChatMessages(refreshRecipients = false, markRead = false) {
@@ -2009,10 +2079,12 @@ async function sendDeskRealtimeReply_(participantKey, participantName, rawText) 
   const fingerprint = `${pKey}|${Date.now()}|${String(rawText || "").slice(0, 200)}`;
   if (deskRealtimeInFlight_.has(fingerprint)) return;
   deskRealtimeInFlight_.add(fingerprint);
+  showDeskTypingIndicator_();
   try {
     const endpoint = getScriptEndpoint();
     if (!endpoint || endpoint.includes("TEMPEL_URL")) return;
     const reply = buildDeskRealtimeReply_(rawText);
+    await waitDeskTyping_(1800 + Math.floor(Math.random() * 900));
     await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -2036,6 +2108,7 @@ async function sendDeskRealtimeReply_(participantKey, participantName, rawText) 
     console.warn("Balasan realtime Desk gagal:", err);
   } finally {
     deskRealtimeInFlight_.delete(fingerprint);
+    hideDeskTypingIndicator_();
   }
 }
 
@@ -2132,6 +2205,9 @@ async function sendChatMessage(event) {
     sendBtn.disabled = true;
     sendBtn.textContent = "Mengirim...";
   }
+  if (isConsultMode && !deskAdminLoggedIn) {
+    showDeskTypingIndicator_();
+  }
 
   try {
     await pingOnlinePresence_();
@@ -2196,6 +2272,9 @@ async function sendChatMessage(event) {
       fbEl.classList.remove("hidden");
     }
   } finally {
+    if (isConsultMode && !deskAdminLoggedIn) {
+      hideDeskTypingIndicator_();
+    }
     if (sendBtn) {
       sendBtn.disabled = false;
       sendBtn.textContent = "Kirim Pesan";

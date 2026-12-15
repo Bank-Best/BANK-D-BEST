@@ -73,6 +73,18 @@
     .text-slate-900,.text-slate-800{color:#2f3a36 !important}
     .text-slate-700,.text-slate-600{color:#46554f !important}
     .text-slate-500,.text-slate-400{color:#718078 !important}
+
+    /* Indikator Dek M sedang mengetik di Desk */
+    .desk-typing-indicator{display:flex;align-items:center;gap:.65rem;width:fit-content;max-width:100%;padding:.55rem .8rem .55rem .55rem;border:1px solid #d4af37;border-radius:9999px;background:linear-gradient(120deg,#fff8f1,#f9e8e4);color:#6d1220;box-shadow:0 6px 18px rgba(109,18,32,.14)}
+    .desk-typing-avatar{width:42px;height:42px;border-radius:9999px;object-fit:cover;border:2px solid #d4af37;background:#fff;animation:deskTypingBounce 1.15s ease-in-out infinite}
+    .desk-typing-text{font-size:.78rem;font-weight:800;white-space:nowrap}
+    .desk-typing-dots{display:inline-flex;gap:3px;margin-left:2px;vertical-align:middle}
+    .desk-typing-dots span{width:6px;height:6px;border-radius:9999px;background:#8a1c2e;animation:deskTypingDot 1.15s ease-in-out infinite}
+    .desk-typing-dots span:nth-child(2){animation-delay:.16s;background:#b8860b}
+    .desk-typing-dots span:nth-child(3){animation-delay:.32s}
+    @keyframes deskTypingBounce{0%,100%{transform:translateY(0) rotate(-1deg)}35%{transform:translateY(-5px) rotate(1deg)}65%{transform:translateY(-2px)}}
+    @keyframes deskTypingDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+    @media (prefers-reduced-motion:reduce){.desk-typing-avatar,.desk-typing-dots span{animation:none}}
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
@@ -1648,6 +1660,13 @@
           <div class="text-slate-500 text-center py-3">Silakan login terlebih dahulu untuk melihat dan mengirim pesan.</div>
         </div>
 
+        <div id="deskTypingIndicator" class="hidden" role="status" aria-live="polite" aria-label="Dek M sedang mengetik">
+          <div class="desk-typing-indicator">
+            <img src="assets/dek-m-admin.svg" alt="Dek M" width="42" height="42" class="desk-typing-avatar" />
+            <span class="desk-typing-text">Dek M sedang mengetik…<span class="desk-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span></span>
+          </div>
+        </div>
+
         <div id="chatImagePreviewBox" class="hidden flex items-center justify-between gap-3 bg-teal-50/70 border border-teal-200 rounded-xl p-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <img id="chatImagePreviewImg" src="" alt="Pratinjau gambar chat" class="w-12 h-12 rounded-lg object-cover border border-teal-200 bg-white shrink-0" />
@@ -2032,7 +2051,7 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=42"></script>
-  <script src="js/dashboard.js?v=51"></script>
+  <script src="js/dashboard.js?v=52"></script>
   <script src="js/skb-bank.js?v=2"></script>
   <script src="js/skb.js?v=50"></script>
   <script src="js/exam.js?v=42"></script>
