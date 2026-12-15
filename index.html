@@ -1566,7 +1566,7 @@
           </div>
           <div class="border-2 border-slate-300 rounded-2xl p-5">
             <h3 class="text-xl font-extrabold">🎤 Bisa Pakai Suara</h3>
-            <p class="text-lg leading-relaxed mt-2">Tombol <b>Suara Menu: Hidup/Mati</b> mengatur suara yang membacakan nama dan keterangan menu saat menu diklik atau difokuskan. Di Portal ada tombol <b>Bicara Pilih Menu</b>: ucapkan nama menu untuk membukanya. Di Tanya Dek M ada tombol <b>Bicara</b> untuk bertanya dengan suara dan <b>Dengarkan Jawaban</b> untuk mendengar jawaban Dek M, bila browser mendukung.</p>
+            <p class="text-lg leading-relaxed mt-2">Tombol <b>Suara Menu: Hidup/Mati</b> mengatur suara yang membacakan nama dan keterangan menu saat menu diklik atau difokuskan. Di Portal ada tombol <b>Bicara Pilih Menu</b>: ucapkan nama menu untuk membukanya. Di Tanya Dek M, sesudah izin mikrofon diberikan, suara pertanyaan didengarkan otomatis tanpa tombol Bicara dan ditulis sebagai teks untuk diperiksa. Ada tombol <b>Dengarkan Jawaban</b> untuk mendengar jawaban Dek M, bila browser mendukung.</p>
           </div>
         </div>
         <div>
@@ -1802,11 +1802,8 @@
             class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold shrink-0 transition">
             📷 Gambar
           </button>
-          <input type="text" id="chatMessageInput" maxlength="400" placeholder="Tulis pesan, pertanyaan pemberkasan/daftar ulang, atau keterangan gambar..."
+          <input type="text" id="chatMessageInput" maxlength="400" aria-describedby="voiceListeningIndicator" placeholder="Tulis pesan, atau bicara langsung sesudah izin mikrofon..."
             class="flex-1 px-3.5 py-3 rounded-xl border-2 border-slate-400 text-base focus:ring-2 focus:ring-teal-600 outline-none" />
-          <button type="button" id="voiceAskBtn" onclick="voiceAskDekM()" data-tip="Tekan lalu bicara untuk menulis pertanyaan dengan suara bahasa Indonesia." aria-label="Bicara untuk bertanya dengan suara" class="px-4 py-3 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white border border-[#d4af37] text-sm font-extrabold shrink-0 transition">
-            🎤 Bicara
-          </button>
           <button type="button" id="voiceListenBtn" onclick="voiceListenDekM()" data-tip="Dengarkan jawaban terakhir Dek M dibacakan dengan suara bahasa Indonesia." aria-label="Dengarkan jawaban Dek M dengan suara" class="px-4 py-3 rounded-xl bg-white hover:bg-amber-50 text-[#6d1220] border-2 border-[#d4af37] text-sm font-extrabold shrink-0 transition">
             🔊 Dengarkan Jawaban
           </button>
@@ -1814,6 +1811,7 @@
             Kirim Pesan
           </button>
         </form>
+        <p id="voiceListeningIndicator" role="status" aria-live="polite" class="hidden w-fit max-w-full text-xs font-extrabold text-[#6d1220] bg-amber-50 border border-[#d4af37] rounded-full px-3 py-1.5 leading-relaxed">🎤 Mendengarkan… silakan bicara</p>
         <p id="voiceChatStatus" role="status" aria-live="polite" class="hidden text-sm font-bold text-slate-900 bg-amber-50 border-2 border-amber-400 rounded-xl px-4 py-3 leading-relaxed"></p>
         <p id="chatFeedbackText" class="hidden text-xs font-semibold"></p>
       </div>
@@ -2204,7 +2202,7 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=69"></script>
+  <script src="js/dashboard.js?v=70"></script>
   <script src="js/skb-bank.js?v=2"></script>
   <script src="js/skb.js?v=55"></script>
   <script src="js/exam.js?v=43"></script>

@@ -1594,6 +1594,7 @@ function openChatPanel() {
   const panel = document.getElementById("chatPanel");
   if (!panel) return;
   panel.classList.remove("hidden");
+  if (typeof startVoiceAskAuto_ === "function") startVoiceAskAuto_("open");
   const chatBtn = document.getElementById("openChatBtn");
   if (chatBtn && chatBtn.dataset.baseLabel) chatBtn.textContent = chatBtn.dataset.baseLabel;
   loadDeskAdminSession_();
@@ -1604,6 +1605,7 @@ function openChatPanel() {
 }
 
 function closeChatPanel() {
+  if (typeof stopVoiceAskAuto_ === "function") stopVoiceAskAuto_();
   stopChatPolling_();
   const panel = document.getElementById("chatPanel");
   if (panel) panel.classList.add("hidden");
@@ -4024,41 +4026,169 @@ function voiceChatStatus_(text) {
   el.textContent = text;
   el.classList.remove("hidden");
 }
-function voiceAskDekM() {
+/* Dengar otomatis Tanya Dek M: tanpa tombol Bicara.
+   Browser tetap meminta izin mikrofon pertama kali. Sesudah diizinkan,
+   panel yang terbuka / kolom yang difokuskan mulai mendengarkan sendiri,
+   hasil suara ditulis sebagai teks untuk diperiksa sebelum dikirim. */
+function voiceAskState_() {
+  if (!window.__bankBestVoiceAskState) {
+    window.__bankBestVoiceAskState = {
+      rec: null, wanted: false, active: false, starting: false,
+      blocked: false, unsupported: false, pausedForSpeech: false,
+      restartTimer: null, initialized: false
+    };
+  }
+  return window.__bankBestVoiceAskState;
+}
+function voiceListeningIndicator_(text, show) {
+  const el = document.getElementById("voiceListeningIndicator");
+  if (!el) return;
+  if (text) el.textContent = text;
+  el.classList.toggle("hidden", !show);
+}
+function isChatPanelOpen_() {
+  const panel = document.getElementById("chatPanel");
+  return Boolean(panel && !panel.classList.contains("hidden"));
+}
+function scheduleVoiceAskRestart_() {
+  const st = voiceAskState_();
+  if (!st.wanted || st.blocked || st.unsupported || st.pausedForSpeech) return;
+  if (!isChatPanelOpen_() || document.hidden) return;
+  clearTimeout(st.restartTimer);
+  st.restartTimer = setTimeout(() => startVoiceAskAuto_("restart"), 700);
+}
+function startVoiceAskAuto_(source) {
+  const st = voiceAskState_();
+  if (!isChatPanelOpen_() || document.hidden || st.pausedForSpeech) return;
+  if (source === "open" || source === "focus") st.blocked = false;
+  if (st.active || st.starting || st.blocked) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const input = document.getElementById("chatMessageInput");
-  const btn = document.getElementById("voiceAskBtn");
   if (!SR) {
-    voiceChatStatus_("Maaf, browser ini tidak mendukung bertanya dengan suara. Silakan tulis pertanyaanmu sebagai teks, atau pakai Chrome terbaru dan izinkan mikrofon.");
-    if (input) input.focus();
+    st.unsupported = true;
+    voiceListeningIndicator_("🎤 Suara otomatis tidak didukung browser ini. Silakan tulis pertanyaan sebagai teks.", true);
     return;
   }
+  st.wanted = true;
   const rec = new SR();
+  st.rec = rec;
   rec.lang = "id-ID";
-  rec.interimResults = false;
+  rec.continuous = true;
+  rec.interimResults = true;
   rec.maxAlternatives = 1;
-  if (btn) btn.textContent = "🎤 Mendengarkan… silakan bicara";
-  voiceChatStatus_("Mendengarkan… silakan ucapkan pertanyaanmu dalam bahasa Indonesia.");
+  rec.onstart = () => {
+    st.active = true;
+    st.starting = false;
+    voiceListeningIndicator_("🎤 Mendengarkan… silakan bicara", true);
+  };
   rec.onresult = (e) => {
-    const heard = String(e.results[0][0].transcript || "").trim();
-    if (input && heard) {
-      input.value = heard.slice(0, 400);
-      input.focus();
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const heard = String(e.results[i][0]?.transcript || "").trim();
+      if (!heard) continue;
+      if (e.results[i].isFinal) {
+        if (input) {
+          const before = input.value.trim();
+          input.value = (before ? before + " " + heard : heard).slice(0, 400);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      } else {
+        interim += heard;
+      }
     }
-    voiceChatStatus_(heard
-      ? "Terdengar: \u201C" + heard + "\u201D. Periksa tulisannya, lalu tekan Kirim Pesan."
-      : "Suara tidak terdengar jelas. Coba lagi, atau tulis pertanyaanmu sebagai teks.");
+    voiceListeningIndicator_(interim
+      ? "🎤 Mendengarkan… \u201C" + interim.slice(0, 90) + "\u201D"
+      : "🎤 Mendengarkan… silakan bicara", true);
   };
   rec.onerror = (e) => {
-    voiceChatStatus_(e.error === "not-allowed"
-      ? "Mikrofon belum diizinkan. Izinkan mikrofon di browser, lalu tekan Bicara lagi. Pertanyaan tetap bisa ditulis sebagai teks."
-      : "Suara tidak terdengar jelas. Coba lagi dekat mikrofon, atau tulis pertanyaanmu sebagai teks.");
+    st.active = false;
+    st.starting = false;
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      st.blocked = true;
+      st.wanted = false;
+      voiceListeningIndicator_("🎤 Mikrofon belum diizinkan. Izinkan mikrofon di browser, lalu buka lagi Tanya Dek M. Pertanyaan tetap bisa ditulis sebagai teks.", true);
+    } else if (e.error === "audio-capture") {
+      st.blocked = true;
+      st.wanted = false;
+      voiceListeningIndicator_("🎤 Mikrofon tidak ditemukan. Pertanyaan tetap bisa ditulis sebagai teks.", true);
+    }
+    // no-speech / aborted / network: onend akan mencoba lagi selama panel terbuka.
   };
-  rec.onend = () => { if (btn) btn.textContent = "🎤 Bicara"; };
-  try { rec.start(); } catch (err) {
-    voiceChatStatus_("Bertanya dengan suara tidak bisa dimulai di browser ini. Silakan tulis pertanyaanmu sebagai teks.");
+  rec.onend = () => {
+    st.active = false;
+    st.starting = false;
+    if (st.rec === rec) st.rec = null;
+    if (!st.wanted || st.blocked || st.pausedForSpeech || !isChatPanelOpen_()) {
+      if (!st.blocked) voiceListeningIndicator_("", false);
+      return;
+    }
+    scheduleVoiceAskRestart_();
+  };
+  try {
+    st.starting = true;
+    voiceListeningIndicator_("🎤 Mendengarkan… silakan bicara", true);
+    rec.start();
+  } catch (err) {
+    st.starting = false;
+    st.active = false;
+    scheduleVoiceAskRestart_();
   }
 }
+function stopVoiceAskAuto_() {
+  const st = voiceAskState_();
+  st.wanted = false;
+  clearTimeout(st.restartTimer);
+  const rec = st.rec;
+  st.rec = null;
+  st.active = false;
+  st.starting = false;
+  if (rec) { try { rec.stop(); } catch (err) {} }
+  voiceListeningIndicator_("", false);
+}
+function pauseVoiceAskForSpeech_() {
+  const st = voiceAskState_();
+  st.pausedForSpeech = true;
+  clearTimeout(st.restartTimer);
+  const rec = st.rec;
+  st.rec = null;
+  st.active = false;
+  st.starting = false;
+  if (rec) { try { rec.stop(); } catch (err) {} }
+  voiceListeningIndicator_("", false);
+}
+function resumeVoiceAskAfterSpeech_() {
+  const st = voiceAskState_();
+  st.pausedForSpeech = false;
+  if (isChatPanelOpen_()) startVoiceAskAuto_("restart");
+}
+function initVoiceAskAuto_() {
+  const st = voiceAskState_();
+  if (st.initialized) return;
+  st.initialized = true;
+  const input = document.getElementById("chatMessageInput");
+  if (input) input.addEventListener("focus", () => startVoiceAskAuto_("focus"));
+  const panel = document.getElementById("chatPanel");
+  if (panel && "MutationObserver" in window) {
+    new MutationObserver(() => {
+      if (isChatPanelOpen_()) startVoiceAskAuto_("open");
+      else stopVoiceAskAuto_();
+    }).observe(panel, { attributes: true, attributeFilter: ["class"] });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      const rec = st.rec;
+      st.rec = null;
+      st.active = false;
+      st.starting = false;
+      if (rec) { try { rec.stop(); } catch (err) {} }
+      voiceListeningIndicator_("", false);
+    } else if (isChatPanelOpen_()) {
+      startVoiceAskAuto_("restart");
+    }
+  });
+  if (isChatPanelOpen_()) startVoiceAskAuto_("open");
+}
+function voiceAskDekM() { startVoiceAskAuto_("focus"); }
 function voiceListenDekM() {
   if (!("speechSynthesis" in window)) {
     voiceChatStatus_("Maaf, browser ini tidak mendukung mendengarkan jawaban dengan suara. Jawaban Dek M tetap bisa dibaca sebagai teks di atas.");
@@ -4074,6 +4204,7 @@ function voiceListenDekM() {
     voiceChatStatus_("Belum ada jawaban Dek M yang bisa didengarkan. Tulis atau ucapkan pertanyaanmu dulu ya.");
     return;
   }
+  pauseVoiceAskForSpeech_();
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(clean.slice(0, 1200));
   utter.lang = "id-ID";
@@ -4082,10 +4213,12 @@ function voiceListenDekM() {
   const idVoice = voices.find(v => /^id/i.test(v.lang || ""));
   if (idVoice) utter.voice = idVoice;
   utter.onstart = () => voiceChatStatus_("🔊 Membacakan jawaban Dek M… tekan Dengarkan Jawaban lagi untuk mengulang dari awal.");
-  utter.onend = () => voiceChatStatus_("Selesai membacakan jawaban Dek M. Teks jawabannya tetap ada di atas.");
-  utter.onerror = () => voiceChatStatus_("Suara tidak bisa diputar di browser ini. Jawaban Dek M tetap bisa dibaca sebagai teks di atas.");
+  utter.onend = () => { voiceChatStatus_("Selesai membacakan jawaban Dek M. Teks jawabannya tetap ada di atas."); resumeVoiceAskAfterSpeech_(); };
+  utter.onerror = () => { voiceChatStatus_("Suara tidak bisa diputar di browser ini. Jawaban Dek M tetap bisa dibaca sebagai teks di atas."); resumeVoiceAskAfterSpeech_(); };
   window.speechSynthesis.speak(utter);
 }
+
+initVoiceAskAuto_();
 
 // Nama lama dipertahankan
 function openDeskFromDeepLink_() { openBankBestDeepLink_(); }
