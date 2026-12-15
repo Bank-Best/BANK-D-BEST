@@ -2049,7 +2049,8 @@ async function loadChatMessages(refreshRecipients = false, markRead = false) {
   }
 
   try {
-    const url = `${endpoint}?mode=chat&user=${encodeURIComponent(myKey)}`;
+    const chatUserKey = deskAdminLoggedIn ? DESK_ADMIN_CREDENTIALS.adminKey : myKey;
+    const url = `${endpoint}?mode=chat&user=${encodeURIComponent(chatUserKey)}&t=${Date.now()}`;
     const res = await fetch(url);
     const json = await res.json();
     if (json && json.status === "sukses" && Array.isArray(json.chat)) {
@@ -3057,6 +3058,7 @@ function switchDeskMode(mode) {
       adminPortalBox.classList.toggle("hidden", !wantsAdminBox);
     }
     updateDeskAdminPortalUI_();
+    if (deskAdminLoggedIn) loadChatMessages(true, false);
     if (inputEl && !deskAdminLoggedIn && !inputEl.value.trim()) {
       handleConsultationTopicChange();
     }
@@ -3250,10 +3252,9 @@ async function handleDeskAdminLogin() {
 
   if (pInput) pInput.value = "";
   updateDeskAdminPortalUI_();
-  showDeskAdminFeedback_("Berhasil login sebagai Dek M. Klik tombol besar Test SKB (Pratinjau Admin) di bawah untuk cek SKB.");
-  const skbBtn = document.getElementById("skbAdminPreviewBtn");
-  if (skbBtn) skbBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+  showDeskAdminFeedback_("Berhasil login sebagai Dek M. Pertanyaan peserta tampil di bawah ini, terbaru paling atas.");
   await loadChatMessages(true, false);
+  document.getElementById("deskAdminQueueWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function handleDeskAdminLogout() {
@@ -3294,20 +3295,41 @@ function renderDeskAdminConsultationQueue_() {
   }
 
   const allMsgs = Array.isArray(cachedChatMessages) ? cachedChatMessages : [];
-  const consultMsgs = allMsgs.filter(m => {
-    const recKey = normalizeChatUserKey(m.penerima_key || "");
-    const sndKey = normalizeChatUserKey(m.pengirim_key || "");
-    const txt = String(m.pesan || "");
-    return recKey === DESK_ADMIN_CREDENTIALS.adminKey ||
-      sndKey === DESK_ADMIN_CREDENTIALS.adminKey ||
-      /^\[d-best desk|^\[konsultasi/i.test(txt);
+  const adminKey = normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey);
+  const consultMsgs = allMsgs
+    .map((m, index) => ({ m, index, time: Date.parse(m?.waktu || "") }))
+    .filter(({ m }) => {
+      const recKey = normalizeChatUserKey(m.penerima_key || "");
+      const sndKey = normalizeChatUserKey(m.pengirim_key || "");
+      return recKey === adminKey || sndKey === adminKey;
+    })
+    .sort((a, b) => {
+      const at = Number.isFinite(a.time) ? a.time : 0;
+      const bt = Number.isFinite(b.time) ? b.time : 0;
+      return at === bt ? b.index - a.index : bt - at;
+    })
+    .map(({ m }) => m);
+  const participantQuestions = consultMsgs.filter(m => normalizeChatUserKey(m.pengirim_key || "") !== adminKey);
+  const waitingQuestions = participantQuestions.filter(q => {
+    const qKey = normalizeChatUserKey(q.pengirim_key || "");
+    const qTime = Date.parse(q.waktu || "") || 0;
+    return !consultMsgs.some(m =>
+      normalizeChatUserKey(m.pengirim_key || "") === adminKey &&
+      normalizeChatUserKey(m.penerima_key || "") === qKey &&
+      (Date.parse(m.waktu || "") || 0) >= qTime &&
+      isDeskFinalReply_(m)
+    );
   });
+  const summaryEl = document.getElementById("deskAdminQueueSummary");
+  if (summaryEl) {
+    summaryEl.textContent = `${participantQuestions.length} pertanyaan peserta • ${waitingQuestions.length} menunggu jawaban final • terbaru paling atas`;
+  }
 
   queueEl.replaceChildren();
   if (consultMsgs.length === 0) {
     const empty = document.createElement("div");
     empty.className = "bg-white border border-slate-200 rounded-lg p-3 text-slate-600 text-center";
-    empty.textContent = "Belum ada pesan konsultasi ke Dek M. Kirim tes konsultasi atau klik Segarkan Antrean.";
+    empty.textContent = "Belum ada pertanyaan peserta ke Dek M. Klik Muat Ulang Pertanyaan.";
     queueEl.appendChild(empty);
     return;
   }
@@ -3340,7 +3362,15 @@ function renderDeskAdminConsultationQueue_() {
     const tm = document.createElement("span");
     tm.className = "text-[10px] font-medium text-slate-500";
     tm.textContent = formatShortDate(m.waktu);
-    right.appendChild(tm);
+    const kindBadge = document.createElement("span");
+    const isWaiting = !isFromAdmin && waitingQuestions.includes(m);
+    kindBadge.className = isFromAdmin
+      ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+      : (isWaiting
+        ? "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900"
+        : "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900");
+    kindBadge.textContent = isFromAdmin ? "Jawaban Dek M" : (isWaiting ? "Pertanyaan • Menunggu" : "Pertanyaan Peserta");
+    right.append(kindBadge, tm);
 
     if (!isFromAdmin && senderKey) {
       const replyBtn = document.createElement("button");
@@ -3404,11 +3434,9 @@ function openDeskAdminFromAvatar() {
   loadDeskAdminSession_();
   updateDeskAdminPortalUI_();
   if (deskAdminLoggedIn) {
-    showDeskAdminFeedback_("Login Dek M aktif. Selamat datang kembali, Bang Best. Tombol Test SKB (Pratinjau Admin) ada di bawah ini.");
-    loadChatMessages(true, false);
+    showDeskAdminFeedback_("Login Dek M aktif. Selamat datang kembali, Bang Best. Pertanyaan peserta tampil di bawah ini, terbaru paling atas.");
     if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
-    const skbBtn = document.getElementById("skbAdminPreviewBtn");
-    (skbBtn || adminPortalBox)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    loadChatMessages(true, false).then(() => document.getElementById("deskAdminQueueWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   } else {
     showDeskAdminFeedback_("Silakan login sekali di perangkat ini. Sesudah itu, klik avatar Dek M langsung masuk antrean.");
     const userInput = document.getElementById("deskAdminUserInput");

@@ -1647,13 +1647,16 @@
 
           <div id="deskAdminQueueWrapper" class="hidden space-y-2 pt-2 border-t border-slate-200">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-slate-800">Daftar Masuk Konsultasi (Klik "Balas Peserta" untuk Menjawab)</span>
+              <div>
+                <div class="text-sm font-black text-slate-900">Pertanyaan Peserta ke Dek M</div>
+                <div id="deskAdminQueueSummary" class="text-[11px] font-semibold text-slate-600">Memuat pertanyaan peserta…</div>
+              </div>
               <button type="button" onclick="loadChatMessages(true, false)"
-                class="text-[11px] font-bold text-teal-700 hover:underline">
-                Segarkan Antrean
+                class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-extrabold shadow-sm transition">
+                ↻ Muat Ulang Pertanyaan
               </button>
             </div>
-            <div id="deskAdminConsultationQueue" class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-1 text-xs"></div>
+            <div id="deskAdminConsultationQueue" class="space-y-2 max-h-[34rem] overflow-y-auto custom-scroll pr-1 text-xs"></div>
           </div>
         </div>
 
@@ -2052,7 +2055,7 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=42"></script>
-  <script src="js/dashboard.js?v=56"></script>
+  <script src="js/dashboard.js?v=57"></script>
   <script src="js/skb-bank.js?v=2"></script>
   <script src="js/skb.js?v=51"></script>
   <script src="js/exam.js?v=42"></script>
