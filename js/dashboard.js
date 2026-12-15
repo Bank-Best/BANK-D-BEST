@@ -3396,3 +3396,43 @@ function toggleQrisZoom() {
     btnEl.textContent = isQrisZoomed ? "Ukuran Normal" : "Perbesar QR";
   }
 }
+
+/* Deep-link langsung ke D-BEST DESK: #desk atau ?desk=1 */
+function isDeskDeepLink_() {
+  try {
+    const hash = String(window.location.hash || "").toLowerCase();
+    const params = new URLSearchParams(window.location.search || "");
+    return hash === "#desk" || hash === "#dbest-desk" || hash === "#chatpanel" ||
+      params.get("desk") === "1" || params.has("desk");
+  } catch (err) {
+    return false;
+  }
+}
+
+function openDeskFromDeepLink_() {
+  if (!isDeskDeepLink_()) return;
+  const panel = document.getElementById("chatPanel");
+  if (!panel) return;
+  openChatPanel();
+  switchDeskMode("CONSULT");
+  const adminPortalBox = document.getElementById("deskAdminPortalBox");
+  if (adminPortalBox && !deskAdminLoggedIn) {
+    adminPortalBox.dataset.userToggled = "0";
+    adminPortalBox.classList.add("hidden");
+  }
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => {
+    openDeskFromDeepLink_();
+    setTimeout(openDeskFromDeepLink_, 400);
+    setTimeout(openDeskFromDeepLink_, 1200);
+  });
+} else {
+  openDeskFromDeepLink_();
+  setTimeout(openDeskFromDeepLink_, 400);
+  setTimeout(openDeskFromDeepLink_, 1200);
+}
+window.addEventListener("hashchange", openDeskFromDeepLink_);
