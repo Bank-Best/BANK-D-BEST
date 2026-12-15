@@ -1474,6 +1474,40 @@ function displayDeskMessage_(rawMessage) {
     .replace(/\[Balasan Admin D-BEST DESK\]/g, "[Balasan Dek M]");
 }
 
+function appendDeskMessageWithLinks_(el, rawMessage) {
+  const text = displayDeskMessage_(rawMessage);
+  const urlPattern = /https:\/\/[^\s<>"']+/gi;
+  let lastIndex = 0;
+  let match;
+  while ((match = urlPattern.exec(text)) !== null) {
+    let url = match[0];
+    let trailing = "";
+    while (/[.,;:!?]$/.test(url)) {
+      trailing = url.slice(-1) + trailing;
+      url = url.slice(0, -1);
+    }
+    if (url.endsWith(")") && !url.includes("(")) {
+      trailing = ")" + trailing;
+      url = url.slice(0, -1);
+    }
+    if (match.index > lastIndex) {
+      el.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const link = document.createElement("a");
+    link.href = url;
+    link.textContent = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "font-bold text-teal-700 underline decoration-teal-500 underline-offset-2 break-all hover:text-teal-900";
+    el.appendChild(link);
+    if (trailing) el.appendChild(document.createTextNode(trailing));
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    el.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+}
+
 function getCurrentChatUserKey() {
   if (typeof deskAdminLoggedIn !== "undefined" && deskAdminLoggedIn && typeof DESK_ADMIN_CREDENTIALS !== "undefined") {
     return normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey);
@@ -1980,8 +2014,8 @@ function renderFilteredChatMessages() {
 
     if (msg.pesan) {
       const body = document.createElement("p");
-      body.className = "text-xs text-slate-700 break-words";
-      body.textContent = displayDeskMessage_(msg.pesan);
+      body.className = "text-xs text-slate-700 break-words whitespace-pre-line";
+      appendDeskMessageWithLinks_(body, msg.pesan);
       item.appendChild(body);
     }
 
@@ -2046,6 +2080,17 @@ function buildDeskRealtimeReply_(rawText) {
   const t = text.toLowerCase();
   if (/\b(love\s*(you|u)|sayang|cinta|i\s*love|aku\s*sayang|saya\s*sayang)\b/.test(t)) {
     return { final: true, text: "I Like You, tapi saya istrinya Bang Best, semoga kita berteman aja" };
+  }
+  const asksSuitableFormation = /(formasi|jabatan).*(cocok|sesuai)|(cocok|sesuai).*(formasi|jabatan|jurusan|lulusan)|lulusan|jurusan|program studi|rekomendasi formasi|cari formasi|nyari formasi|mencari formasi/.test(t);
+  const asksCompetition = /(sepi|longgar|ketat|banyak pelamar|sedikit pelamar|persaingan|pelamar per kursi|rasio pelamar)/.test(t);
+  if (asksSuitableFormation && asksCompetition) {
+    return { final: true, text: "[Balasan Dek M] Siap Kak. Untuk mencari formasi yang cocok dengan lulusan/jurusan Kakak, klik tautan ini ya: https://bank-best.github.io/BANK-D-BEST/#formasi-cocok\nIsi jenjang, jurusan/program studi, minat bidang, dan lokasi, nanti Dek M rekomendasikan jabatan resminya. Untuk melihat instansi yang sepi/longgar dan banyak/ketat pelamar, klik: https://bank-best.github.io/BANK-D-BEST/#formasi\nKedua menu wajib login peserta dulu ya Kak." };
+  }
+  if (asksSuitableFormation) {
+    return { final: true, text: "[Balasan Dek M] Siap Kak. Untuk mencari formasi yang cocok dengan lulusan/jurusan Kakak, klik tautan ini ya: https://bank-best.github.io/BANK-D-BEST/#formasi-cocok\nIsi jenjang, jurusan/program studi, minat bidang, dan lokasi penempatan, nanti Dek M rekomendasikan jabatan, instansi, lokasi, dan kursinya. Menu ini wajib login peserta dulu ya Kak." };
+  }
+  if (asksCompetition || /(formasi|instansi).*(pelamar|sepi|ketat)/.test(t)) {
+    return { final: true, text: "[Balasan Dek M] Siap Kak. Untuk melihat formasi/instansi yang sepi/longgar dan banyak/ketat pelamar, klik tautan ini ya: https://bank-best.github.io/BANK-D-BEST/#formasi\nDi sana ada tab Sepi/Longgar dan Banyak/Ketat berdasarkan rekap pelamar per instansi. Menu ini wajib login peserta dulu ya Kak." };
   }
   if (/ijazah/.test(t)) {
     return { final: true, text: "[Balasan Dek M] Terima kasih Kak. Untuk CPNS 2026, ijazah tidak wajib diunggah sebagai dokumen persyaratan formasi. Yang wajib umumnya transkrip nilai asli digabung bukti akreditasi, serta satu dokumen gabungan Surat Lamaran dan Pernyataan bermeterai. Data dan scan ijazah tetap disiapkan untuk profil SSCASN, syarat khusus instansi, dan pemberkasan setelah lulus. Tetap cek pengumuman resmi instansi/SSCASN ya Kak." };
@@ -3337,7 +3382,7 @@ function renderDeskAdminConsultationQueue_() {
     if (m.pesan) {
       const p = document.createElement("p");
       p.className = "text-xs text-slate-800 leading-relaxed break-words whitespace-pre-line";
-      p.textContent = displayDeskMessage_(m.pesan);
+      appendDeskMessageWithLinks_(p, m.pesan);
       card.appendChild(p);
     }
 
