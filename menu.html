@@ -24,8 +24,8 @@ a.btn b,button.btn b{font-size:22px;display:block}a.btn span,button.btn span{fon
 <a class="btn" href="./#skd"><b>📝 Test SKD</b><span>Simulasi CAT TWK • TIU • TKP</span></a>
 <a class="btn" href="./#formasi"><b>📋 Formasi SSCASN</b><span>Formasi sepi pelamar &amp; banyak pelamar per instansi</span></a>
 <a class="btn" href="./#formasi-cocok"><b>🎓 Formasi Cocok untuk Lulusan Saya</b><span>Dek M bantu pilihkan formasi sesuai jurusanmu</span></a>
-<button class="btn" type="button" id="skbBtn" aria-label="SKB Coming Soon"><b id="skbBtnTitle">🎯 SKB</b><span id="skbBtnDesc">Latihan soal bidang &amp; kalkulator nilai akhir</span></button>
-<div id="comingSoon" role="status" aria-live="polite">Coming Soon<small>SKB sedang disiapkan, ditunggu ya.</small></div>
+<button class="btn" type="button" id="skbBtn" aria-label="SKB Coming Soon untuk peserta, Admin klik untuk cek"><b id="skbBtnTitle">🎯 SKB</b><span id="skbBtnDesc">Coming Soon untuk peserta • Admin klik untuk login &amp; cek SKB</span></button>
+<div id="comingSoon" role="status" aria-live="polite">Coming Soon<small>Untuk peserta SKB sedang disiapkan. Admin diarahkan login Dek M, lalu otomatis masuk Test SKB.</small></div>
 <a class="btn" href="./#desk"><b>💬 Desk Bank-Dbest</b><span>Dukungan Efektif dan Solusi Komprehensif</span></a>
 <a class="btn" href="./#donasi"><b>☕ Donasi</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
 </div>
@@ -45,10 +45,11 @@ a.btn b,button.btn b{font-size:22px;display:block}a.btn span,button.btn span{fon
     btn.setAttribute('aria-label','Test SKB Pratinjau Admin');
   }
   btn.addEventListener('click',function(){
-    if(admin){ window.location.href='./#skb'; return; }
+    if(admin){ window.location.href='./?v=58#skb'; return; }
+    try{ sessionStorage.setItem('bankbest_pending_admin_target','skb'); }catch(e){}
     var box=document.getElementById('comingSoon');
     box.classList.add('show');
-    box.scrollIntoView({behavior:'smooth',block:'center'});
+    window.location.href='./?v=58#skb-admin';
   });
 })();
 </script>

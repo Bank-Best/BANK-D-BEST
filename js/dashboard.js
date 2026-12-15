@@ -3156,18 +3156,33 @@ let deskAdminLoggedIn = false;
 let deskAdminReplyTargetKey = "";
 let deskAdminReplyTargetName = "";
 
-function loadDeskAdminSession_() {
+function hasDeskAdminSession_() {
   try {
     const raw = (localStorage.getItem(DESK_ADMIN_SESSION_KEY)||sessionStorage.getItem(DESK_ADMIN_SESSION_KEY));
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username) {
-        deskAdminLoggedIn = true;
-      }
-    }
-  } catch (err) {}
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Boolean(parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username);
+  } catch (err) { return false; }
+}
+
+function loadDeskAdminSession_() {
+  deskAdminLoggedIn = hasDeskAdminSession_();
   updateDeskAdminPortalUI_();
   if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
+  return deskAdminLoggedIn;
+}
+
+function pendingAdminSkb_() {
+  try { return sessionStorage.getItem("bankbest_pending_admin_target") === "skb"; } catch (err) { return false; }
+}
+
+function openPendingAdminSkb_() {
+  if (!pendingAdminSkb_() || !loadDeskAdminSession_()) return false;
+  try { sessionStorage.removeItem("bankbest_pending_admin_target"); } catch (err) {}
+  if (window.location.hash.toLowerCase() !== "#skb") {
+    history.replaceState(null, "", window.location.pathname + window.location.search + "#skb");
+  }
+  if (typeof openSkbAdminPreview === "function") openSkbAdminPreview();
+  return true;
 }
 
 async function computeSha256Hex_(plainText) {
@@ -3242,16 +3257,17 @@ async function handleDeskAdminLogin() {
   }
 
   deskAdminLoggedIn = true;
-  try {
-    localStorage.setItem(DESK_ADMIN_SESSION_KEY, JSON.stringify({
-      loggedIn: true,
-      username: DESK_ADMIN_CREDENTIALS.username,
-      loginAt: Date.now()
-    }));
-  } catch (err) {}
+  const sessionValue = JSON.stringify({
+    loggedIn: true,
+    username: DESK_ADMIN_CREDENTIALS.username,
+    loginAt: Date.now()
+  });
+  try { localStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
+  try { sessionStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
 
   if (pInput) pInput.value = "";
   updateDeskAdminPortalUI_();
+  if (openPendingAdminSkb_()) return;
   showDeskAdminFeedback_("Berhasil login sebagai Dek M. Pertanyaan peserta tampil di bawah ini, terbaru paling atas.");
   await loadChatMessages(true, false);
   document.getElementById("deskAdminQueueWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3434,6 +3450,7 @@ function openDeskAdminFromAvatar() {
   loadDeskAdminSession_();
   updateDeskAdminPortalUI_();
   if (deskAdminLoggedIn) {
+    if (openPendingAdminSkb_()) return;
     showDeskAdminFeedback_("Login Dek M aktif. Selamat datang kembali, Bang Best. Pertanyaan peserta tampil di bawah ini, terbaru paling atas.");
     if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
     loadChatMessages(true, false).then(() => document.getElementById("deskAdminQueueWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -3640,6 +3657,7 @@ function bankBestDeepLinkTarget_() {
     const params = new URLSearchParams(window.location.search || "");
     const go = String(params.get("go") || "").toLowerCase();
     if (["skd","test-skd","tes-skd"].includes(hash) || go === "skd") return "skd";
+    if (hash === "skb-admin" || go === "skb-admin") return "skb-admin";
     if (hash === "skb" || go === "skb") return "skb";
     if (["desk","dbest-desk","chatpanel"].includes(hash) || go === "desk" || params.has("desk")) return "desk";
     if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
@@ -3693,18 +3711,35 @@ function requireParticipantLoginForDeepLink_(target) {
 function openBankBestDeepLink_(forcedTarget) {
   const target = forcedTarget || bankBestDeepLinkTarget_();
   if (!target) return;
-  if (target === "skb" && !deskAdminLoggedIn) {
-    // SKB masih Coming Soon untuk peserta; hanya Admin Dek M yang bisa pratinjau.
-    try {
-      const raw = localStorage.getItem(DESK_ADMIN_SESSION_KEY) || sessionStorage.getItem(DESK_ADMIN_SESSION_KEY);
-      const parsed = raw ? JSON.parse(raw) : null;
-      if (!(parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username)) {
-        alert("SKB Coming Soon untuk peserta. Khusus Admin: buka Desk, klik avatar Dek M, login admin, lalu klik tombol Test SKB (Pratinjau Admin).");
-        return;
+  loadDeskAdminSession_();
+  if (target === "skb" || target === "skb-admin") {
+    if (!deskAdminLoggedIn) {
+      // SKB Coming Soon untuk peserta. Admin diarahkan login Dek M dulu,
+      // lalu sesudah berhasil otomatis kembali membuka Test SKB.
+      try { sessionStorage.setItem("bankbest_pending_admin_target", "skb"); } catch (err) {}
+      const panel = document.getElementById("chatPanel");
+      if (panel) {
+        openChatPanel();
+        switchDeskMode("CONSULT");
+        const adminPortalBox = document.getElementById("deskAdminPortalBox");
+        if (adminPortalBox) {
+          adminPortalBox.dataset.userToggled = "1";
+          adminPortalBox.classList.remove("hidden");
+        }
+        showDeskAdminFeedback_("SKB masih Coming Soon untuk peserta. Khusus Bang Best: login Admin Dek M di sini, sesudah berhasil otomatis masuk Test SKB.");
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        const userInput = document.getElementById("deskAdminUserInput");
+        if (userInput) setTimeout(() => userInput.focus({ preventScroll: true }), 350);
       }
-    } catch (err) { alert("SKB Coming Soon untuk peserta. Khusus Admin: buka Desk, klik avatar Dek M, login admin, lalu klik tombol Test SKB (Pratinjau Admin)."); return; }
+      return;
+    }
+    try { sessionStorage.removeItem("bankbest_pending_admin_target"); } catch (err) {}
+    if (typeof openSkbAdminPreview === "function") openSkbAdminPreview();
+    const sec = document.getElementById("skbDashboardScreen");
+    if (sec && !sec.classList.contains("hidden")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
   }
-  if (!isParticipantLoggedIn_() && target !== "skb") { requireParticipantLoginForDeepLink_(target); return; }
+  if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_(target); return; }
   if (target === "formasi") { window.location.href = "formasi.html"; return; }
   if (target === "formasi-cocok") { window.location.href = "formasi.html#cocok"; return; }
   if (target === "skd") {
@@ -3754,15 +3789,24 @@ function openBankBestDeepLink_(forcedTarget) {
 // Nama lama dipertahankan
 function openDeskFromDeepLink_() { openBankBestDeepLink_(); }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    openBankBestDeepLink_();
-    setTimeout(openBankBestDeepLink_, 500);
-    setTimeout(openBankBestDeepLink_, 1400);
+function initBankBestDeepLink_() {
+  loadDeskAdminSession_();
+  ["deskAdminUserInput", "deskAdminPassInput"].forEach(id => {
+    const input = document.getElementById(id);
+    if (input && !input.dataset.enterLoginBound) {
+      input.dataset.enterLoginBound = "1";
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") { event.preventDefault(); handleDeskAdminLogin(); }
+      });
+    }
   });
-} else {
   openBankBestDeepLink_();
   setTimeout(openBankBestDeepLink_, 500);
   setTimeout(openBankBestDeepLink_, 1400);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initBankBestDeepLink_);
+} else {
+  initBankBestDeepLink_();
 }
 window.addEventListener("hashchange", openBankBestDeepLink_);

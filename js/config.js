@@ -89,6 +89,8 @@ function showScreen(screenName) {
   document.getElementById("examScreen").classList.toggle("hidden", screenName !== "exam");
   document.getElementById("resultScreen").classList.toggle("hidden", screenName !== "result");
   document.getElementById("dashboardScreen").classList.toggle("hidden", screenName !== "dashboard");
+  const skbSec = document.getElementById("skbDashboardScreen");
+  if (skbSec) skbSec.classList.toggle("hidden", screenName !== "skb");
 
   const profileSec = document.getElementById("profileScreen");
   if (profileSec) {

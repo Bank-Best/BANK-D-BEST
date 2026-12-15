@@ -239,9 +239,12 @@
   }
   function openPreview() {
     if (!isAdmin()) {
-      alert("SKB Coming Soon untuk peserta. Khusus Admin: buka Desk, klik avatar Dek M, login admin, lalu klik tombol Test SKB (Pratinjau Admin).");
+      try { sessionStorage.setItem("bankbest_pending_admin_target", "skb"); } catch (e) {}
+      if (window.location.hash.toLowerCase() !== "#skb-admin") window.location.hash = "skb-admin";
+      else if (typeof openBankBestDeepLink_ === "function") openBankBestDeepLink_("skb-admin");
       return;
     }
+    if (typeof showScreen === "function") showScreen("skb");
     ["setupScreen", "examScreen", "resultScreen", "dashboardScreen", "profileScreen", "reviewSection"].forEach(function (id) {
       const s = el(id); if (s) s.classList.add("hidden");
     });
