@@ -1969,7 +1969,15 @@ async function loadChatMessages(refreshRecipients = false, markRead = false) {
 }
 
 const DESK_REALTIME_REPLIED_KEY = "dbest_desk_realtime_replied_v1";
+const DESK_DISCLAIMER = "Dek M hanya istri Bang Best, tidak luput dari kesalahan. Jadikan ini hanya rekomendasi, bukan acuan mutlak. Sumber Dek M Insya Allah resmi, tapi kebenaran hanya milik Allah.";
 const deskRealtimeInFlight_ = new Set();
+
+function withDeskDisclaimer_(text) {
+  const clean = String(text || "").trim();
+  if (!clean) return DESK_DISCLAIMER;
+  if (clean.includes(DESK_DISCLAIMER)) return clean;
+  return `${clean}\n\n${DESK_DISCLAIMER}`;
+}
 
 function buildDeskRealtimeReply_(rawText) {
   const text = String(rawText || "").replace(/^\[[^\]]*\]\s*/, "").trim();
@@ -2015,7 +2023,7 @@ async function sendDeskRealtimeReply_(participantKey, participantName, rawText) 
         pengirim_key: DESK_ADMIN_CREDENTIALS.adminKey,
         nama_penerima: participantName || pKey,
         penerima_key: pKey,
-        pesan: reply.text,
+        pesan: withDeskDisclaimer_(reply.text),
         gambar_data: ""
       })
     });
@@ -2111,6 +2119,14 @@ async function sendChatMessage(event) {
     ? DESK_ADMIN_CREDENTIALS.adminLabel
     : getCurrentChatSenderName();
   const imagePayload = pendingChatImageData;
+  let outgoingText = (
+    activeDeskMode === "CONSULT" && rawText && !/^\[konsultasi/i.test(rawText)
+      ? `[D-BEST DESK - ${document.getElementById("consultTopicSelect")?.value || "Konsultasi"}] ${rawText}`
+      : (rawText || (imagePayload ? "[Mengirim gambar]" : ""))
+  );
+  if (isConsultMode && deskAdminLoggedIn && rawText) {
+    outgoingText = withDeskDisclaimer_(outgoingText);
+  }
 
   if (sendBtn) {
     sendBtn.disabled = true;
@@ -2131,21 +2147,13 @@ async function sendChatMessage(event) {
         pengirim_key: myKey,
         nama_penerima: recipientName,
         penerima_key: recipientKey,
-        pesan: (
-          activeDeskMode === "CONSULT" && rawText && !/^\[konsultasi/i.test(rawText)
-            ? `[D-BEST DESK - ${document.getElementById("consultTopicSelect")?.value || "Konsultasi"}] ${rawText}`
-            : (rawText || (imagePayload ? "[Mengirim gambar]" : ""))
-        ),
+        pesan: outgoingText,
         gambar_data: imagePayload
       })
     });
     const json = await res.json();
     if (json && json.status === "sukses") {
-      const sentMsgText = (
-        activeDeskMode === "CONSULT" && rawText && !/^\[konsultasi/i.test(rawText)
-          ? `[D-BEST DESK - ${document.getElementById("consultTopicSelect")?.value || "Konsultasi"}] ${rawText}`
-          : (rawText || (imagePayload ? "[Mengirim gambar]" : ""))
-      );
+      const sentMsgText = outgoingText;
       if (activeDeskMode === "CONSULT") {
         saveLocalConsultationCache_({
           id: `cns_${Date.now()}`,
