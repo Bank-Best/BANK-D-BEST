@@ -172,7 +172,7 @@
       </div>
 
       <nav id="navHeaderControls" aria-label="Menu utama Bank Best" tabindex="-1" class="flex flex-wrap items-center gap-2">
-        <a href="menu.html?v=66" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
+        <a href="menu.html?v=67" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Portal
         </a>
         <button type="button" onclick="showScreen('setup')" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan." class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold px-3 py-2 rounded-lg transition">
@@ -1563,7 +1563,7 @@
           </div>
           <div class="border-2 border-slate-300 rounded-2xl p-5">
             <h3 class="text-xl font-extrabold">🎤 Bisa Pakai Suara</h3>
-            <p class="text-lg leading-relaxed mt-2">Di Portal ada tombol <b>Bicara Pilih Menu</b>: ucapkan nama menu untuk membukanya. Di Tanya Dek M ada tombol <b>Bicara</b> untuk bertanya dengan suara dan <b>Dengarkan Jawaban</b> untuk mendengar jawaban Dek M, bila browser mendukung.</p>
+            <p class="text-lg leading-relaxed mt-2">Tombol <b>Suara Menu: Hidup/Mati</b> mengatur suara yang membacakan nama dan keterangan menu saat menu diklik atau difokuskan. Di Portal ada tombol <b>Bicara Pilih Menu</b>: ucapkan nama menu untuk membukanya. Di Tanya Dek M ada tombol <b>Bicara</b> untuk bertanya dengan suara dan <b>Dengarkan Jawaban</b> untuk mendengar jawaban Dek M, bila browser mendukung.</p>
           </div>
         </div>
         <div>
@@ -2217,6 +2217,114 @@ function openRamahTuli(){
   });
   window.addEventListener('scroll',hide,{passive:true});
   window.addEventListener('resize',hide);
+})();
+</script>
+<style>
+/* Suara Menu Ramah Buta */
+.suara-menu-btn{font-family:inherit;font-size:13px;font-weight:900;color:#351019;background:linear-gradient(180deg,#fffaf0,#f7e3ae);border:2px solid #d4af37;border-radius:12px;padding:9px 14px;cursor:pointer;min-height:44px;margin-top:10px}
+.suara-menu-btn[aria-pressed="false"]{background:#fff;color:#6d1220;opacity:.92}
+.suara-menu-status{display:block;flex-basis:100%;width:100%;font-size:12.5px;font-weight:700;line-height:1.5;margin-top:8px;color:#f6dc96}
+.voice-box .suara-menu-status{color:#351019}
+.top-links .suara-menu-btn{margin-top:0}
+</style>
+<script>
+/* Suara Menu Ramah Buta: klik / fokus menu dibacakan nama + keterangannya */
+(function(){
+  var didukung=('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window);
+  var hidup=true;
+  try{ hidup=localStorage.getItem('bank_best_suara_menu')!=='mati'; }catch(e){}
+  var wadah=document.querySelector('.voice-box')||document.getElementById('navHeaderControls')||document.querySelector('.top-links');
+  var tombol=document.createElement('button');
+  tombol.type='button'; tombol.id='suaraMenuBtn'; tombol.className='suara-menu-btn';
+  tombol.setAttribute('data-tip','Hidupkan atau matikan suara yang membacakan nama dan keterangan menu saat menu diklik atau difokuskan.');
+  var status=document.createElement('span');
+  status.id='suaraMenuStatus'; status.className='suara-menu-status';
+  status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
+  if(wadah){ wadah.appendChild(tombol); wadah.appendChild(status); }
+  function perbarui(){
+    if(!didukung){
+      tombol.textContent='🔇 Suara Menu: Tidak Didukung';
+      tombol.setAttribute('aria-pressed','false');
+      status.textContent='Maaf, browser ini tidak mendukung suara menu. Keterangan menu tetap tampil sebagai teks dan dibaca pembaca layar. Coba Chrome terbaru untuk suara.';
+      return;
+    }
+    tombol.textContent=hidup?'🔊 Suara Menu: Hidup':'🔇 Suara Menu: Mati';
+    tombol.setAttribute('aria-pressed',hidup?'true':'false');
+    tombol.setAttribute('aria-label',(hidup?'Suara Menu Hidup':'Suara Menu Mati')+'. Tekan untuk '+(hidup?'mematikan':'menghidupkan')+' suara yang membacakan nama dan keterangan menu.');
+    status.textContent=hidup
+      ? 'Suara menu hidup: klik atau fokuskan menu, nama dan keterangannya dibacakan.'
+      : 'Suara menu mati: keterangan menu tetap tampil sebagai teks. Tekan tombol Suara Menu untuk menghidupkan.';
+  }
+  var selesaiTerakhir=null, elemenTerakhir=null, waktuTerakhir=0;
+  function bicara(teks,selesai){
+    var sudah=false;
+    function tamat(){ if(sudah) return; sudah=true; if(selesai) selesai(); }
+    if(!didukung||!hidup){ tamat(); return; }
+    try{
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(teks);
+      u.lang='id-ID'; u.rate=1; u.pitch=1.05;
+      var suara=window.speechSynthesis.getVoices()||[];
+      for(var i=0;i<suara.length;i++){
+        if(String(suara[i].lang||'').toLowerCase().indexOf('id')===0){ u.voice=suara[i]; break; }
+      }
+      u.onend=tamat; u.onerror=tamat;
+      selesaiTerakhir=tamat;
+      window.speechSynthesis.speak(u);
+      setTimeout(tamat,9000);
+    }catch(e){ tamat(); }
+  }
+  function namaMenu(el){
+    if(el.classList&&el.classList.contains('dek-m-photo')) return 'Foto Dek M';
+    var tebal=el.querySelector?el.querySelector('b'):null;
+    var nama=(tebal?tebal.textContent:el.textContent)||'';
+    nama=nama.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2190}-\u{21FF}•·]/gu,' ').replace(/\s+/g,' ').trim();
+    return nama||'Menu';
+  }
+  function bacakan(el,selesai){
+    var keterangan=el.getAttribute('data-tip')||'';
+    bicara(namaMenu(el)+'. '+keterangan,selesai);
+  }
+  tombol.addEventListener('click',function(){
+    if(!didukung){ perbarui(); return; }
+    hidup=!hidup;
+    try{ localStorage.setItem('bank_best_suara_menu',hidup?'hidup':'mati'); }catch(e){}
+    if(!hidup){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    perbarui();
+    if(hidup) bicara('Suara menu hidup. Klik atau fokuskan menu, nama dan keterangannya akan dibacakan.');
+  });
+  document.querySelectorAll('[data-tip]').forEach(function(el){
+    if(el===tombol) return;
+    el.addEventListener('focus',function(){
+      if(!hidup||!didukung) return;
+      elemenTerakhir=el; waktuTerakhir=Date.now();
+      bacakan(el);
+    });
+    el.addEventListener('click',function(e){
+      if(!hidup||!didukung) return;
+      var tautan=(el.tagName==='A'&&el.getAttribute('href')&&el.getAttribute('target')!=='_blank'&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey);
+      var baruSajaFokus=(elemenTerakhir===el&&Date.now()-waktuTerakhir<1500);
+      if(tautan){
+        e.preventDefault();
+        var tujuan=el.href, pindah=false;
+        function pergi(){ if(pindah) return; pindah=true; window.location.href=tujuan; }
+        if(baruSajaFokus&&selesaiTerakhir){
+          var lama=selesaiTerakhir;
+          selesaiTerakhir=function(){ lama(); pergi(); };
+          setTimeout(pergi,7000);
+        }else{
+          bacakan(el,pergi);
+          setTimeout(pergi,7000);
+        }
+      }else if(!baruSajaFokus){
+        bacakan(el);
+      }
+    });
+  });
+  if(didukung&&window.speechSynthesis.onvoiceschanged!==undefined){
+    window.speechSynthesis.onvoiceschanged=function(){};
+  }
+  perbarui();
 })();
 </script>
 </body>
