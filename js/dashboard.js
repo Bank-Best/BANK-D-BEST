@@ -1943,16 +1943,19 @@ function renderFilteredChatMessages() {
   const adminKeyForSurvey = typeof DESK_ADMIN_CREDENTIALS !== "undefined"
     ? normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey)
     : "admin_dbest";
-  let latestFinalDekMAnswerIndex = -1;
+  let latestClosingDisclaimerIndex = -1;
   if (activeDeskMode === "CONSULT" && !deskAdminLoggedIn) {
     visibleMsgs.forEach((msg, idx) => {
       const sender = normalizeChatUserKey(msg.pengirim_key || "");
       const recipient = normalizeChatUserKey(msg.penerima_key || "");
       const text = String(msg.pesan || "").trim();
-      const isClosingOnly = /^Apakah ada lagi yang Dek M bisa bantu\?$/i.test(text) ||
-        /^Dek M hanya istri Bang Best, tidak luput dari kesalahan\./i.test(text);
-      if (sender === adminKeyForSurvey && recipient === myKey && isDeskFinalReply_(msg) && !isClosingOnly) {
-        latestFinalDekMAnswerIndex = idx;
+      const isClosingDisclaimer = /^Dek M hanya istri Bang Best, tidak luput dari kesalahan\. Jadikan ini hanya rekomendasi, bukan acuan mutlak\. Sumber Dek M Insya Allah resmi, tapi kebenaran hanya milik Allah\.$/i.test(text);
+      // Survei hanya muncul di bawah pesan penutup terakhir:
+      // jawaban final -> diam 10 menit -> "Apakah ada lagi...?" ->
+      // diam 10 menit lagi -> disclaimer. Bila peserta bertanya lagi
+      // sesudah disclaimer, survei menunggu alur penutup berikutnya.
+      if (sender === adminKeyForSurvey && recipient === myKey && isClosingDisclaimer && idx === visibleMsgs.length - 1) {
+        latestClosingDisclaimerIndex = idx;
       }
     });
   }
@@ -2038,7 +2041,7 @@ function renderFilteredChatMessages() {
       item.appendChild(body);
     }
 
-    if (msgIndex === latestFinalDekMAnswerIndex) {
+    if (msgIndex === latestClosingDisclaimerIndex) {
       const surveyBox = document.createElement("div");
       surveyBox.className = "mt-3 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-3 space-y-2";
       const surveyText = document.createElement("p");
