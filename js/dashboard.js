@@ -3054,8 +3054,7 @@ function switchDeskMode(mode) {
     deskAdminReplyTargetKey = "";
     deskAdminReplyTargetName = "";
     if (adminPortalBox) {
-      const wantsAdminBox = deskAdminLoggedIn || adminPortalBox.dataset.userToggled === "1";
-      adminPortalBox.classList.toggle("hidden", !wantsAdminBox);
+      adminPortalBox.classList.toggle("hidden", !deskAdminLoggedIn);
     }
     updateDeskAdminPortalUI_();
     if (deskAdminLoggedIn) loadChatMessages(true, false);
@@ -3147,7 +3146,6 @@ function applyConsultPromptTemplate() {
 
 const DESK_ADMIN_CREDENTIALS = {
   username: "admin_dbest",
-  passwordSha256: "269f3ead34b6856025b14a51aed94ab40f19572cb78849df9d65b12fcc642343",
   adminKey: "admin_dbest",
   adminLabel: "Dek M"
 };
@@ -3166,44 +3164,29 @@ function participantUsernameIsAdminDekM_() {
 }
 
 function hasDeskAdminSession_() {
-  // Ketetapan Bang Best: login peserta username persis admin_dbest
-  // langsung jadi Admin Dek M, tanpa form akses Admin lagi.
-  if (participantUsernameIsAdminDekM_()) {
-    const sessionValue = JSON.stringify({
-      loggedIn: true,
-      username: DESK_ADMIN_CREDENTIALS.username,
-      loginAt: Date.now(),
-      viaParticipantLogin: true
-    });
-    try { localStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
-    try { sessionStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
-    return true;
-  }
+  // Ketetapan Bang Best: tidak ada form akses Admin. Login peserta
+  // username persis admin_dbest langsung jadi Admin Bang Best/Dek M.
+  const isAdmin = participantUsernameIsAdminDekM_();
   try {
-    const raw = (localStorage.getItem(DESK_ADMIN_SESSION_KEY)||sessionStorage.getItem(DESK_ADMIN_SESSION_KEY));
-    const parsed = raw ? JSON.parse(raw) : null;
-    if (parsed && parsed.viaParticipantLogin && !participantUsernameIsAdminDekM_()) {
-      try { localStorage.removeItem(DESK_ADMIN_SESSION_KEY); sessionStorage.removeItem(DESK_ADMIN_SESSION_KEY); } catch (err) {}
-      return false;
+    if (isAdmin) {
+      const sessionValue = JSON.stringify({
+        loggedIn: true,
+        username: DESK_ADMIN_CREDENTIALS.username,
+        loginAt: Date.now(),
+        viaParticipantLogin: true
+      });
+      localStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue);
+      sessionStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue);
+    } else {
+      localStorage.removeItem(DESK_ADMIN_SESSION_KEY);
+      sessionStorage.removeItem(DESK_ADMIN_SESSION_KEY);
     }
-    return Boolean(parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username);
-  } catch (err) { return false; }
-}
-
-function prepareDeskAdminLoginForm_() {
-  const userInput = document.getElementById("deskAdminUserInput");
-  const passInput = document.getElementById("deskAdminPassInput");
-  // Username Admin tetap admin_dbest. Jangan pernah memakai autofill akun
-  // peserta (misalnya admin_best) untuk form Admin Dek M.
-  if (userInput && userInput.value !== DESK_ADMIN_CREDENTIALS.username) {
-    userInput.value = DESK_ADMIN_CREDENTIALS.username;
-    if (passInput) passInput.value = "";
-  }
+  } catch (err) {}
+  return isAdmin;
 }
 
 function loadDeskAdminSession_() {
   deskAdminLoggedIn = hasDeskAdminSession_();
-  prepareDeskAdminLoginForm_();
   updateDeskAdminPortalUI_();
   if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
   return deskAdminLoggedIn;
@@ -3223,18 +3206,6 @@ function openPendingAdminSkb_() {
   return true;
 }
 
-async function computeSha256Hex_(plainText) {
-  const clean = String(plainText || "");
-  if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-    const buf = new TextEncoder().encode(clean);
-    const digest = await window.crypto.subtle.digest("SHA-256", buf);
-    return Array.from(new Uint8Array(digest))
-      .map(b => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-  return "";
-}
-
 function showDeskAdminFeedback_(msg, isError = false) {
   const el = document.getElementById("deskAdminFeedbackText");
   if (!el) return;
@@ -3244,19 +3215,18 @@ function showDeskAdminFeedback_(msg, isError = false) {
 }
 
 function updateDeskAdminPortalUI_() {
-  const loginForm = document.getElementById("deskAdminLoginForm");
+  const adminPortalBox = document.getElementById("deskAdminPortalBox");
   const activeBar = document.getElementById("deskAdminActiveBar");
   const activeLabel = document.getElementById("deskAdminActiveLabel");
   const badge = document.getElementById("deskAdminSessionBadge");
   const queueWrap = document.getElementById("deskAdminQueueWrapper");
   const portalTitle = document.getElementById("deskAdminPortalTitle");
-  prepareDeskAdminLoginForm_();
 
+  if (adminPortalBox) adminPortalBox.classList.toggle("hidden", !deskAdminLoggedIn);
   if (deskAdminLoggedIn) {
     if (portalTitle) portalTitle.textContent = "Dek M — Admin Aktif";
-    if (loginForm) loginForm.classList.add("hidden");
     if (activeBar) activeBar.classList.remove("hidden");
-    if (activeLabel) activeLabel.textContent = `Login Aktif: ${DESK_ADMIN_CREDENTIALS.adminLabel} (@${DESK_ADMIN_CREDENTIALS.username})`;
+    if (activeLabel) activeLabel.textContent = `Admin Aktif: ${DESK_ADMIN_CREDENTIALS.adminLabel} (@${DESK_ADMIN_CREDENTIALS.username})`;
     if (badge) {
       badge.textContent = "Dek M Terverifikasi";
       badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
@@ -3264,72 +3234,11 @@ function updateDeskAdminPortalUI_() {
     if (queueWrap) queueWrap.classList.remove("hidden");
     renderDeskAdminConsultationQueue_();
   } else {
-    if (portalTitle) portalTitle.textContent = "Portal Login Dek M";
-    if (loginForm) loginForm.classList.remove("hidden");
-    if (activeBar) activeBar.classList.add("hidden");
-    if (badge) {
-      badge.textContent = "Belum Login";
-      badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900";
-    }
     if (queueWrap) queueWrap.classList.add("hidden");
     deskAdminReplyTargetKey = "";
     deskAdminReplyTargetName = "";
   }
   if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
-}
-
-async function handleDeskAdminLogin() {
-  const uInput = document.getElementById("deskAdminUserInput");
-  const pInput = document.getElementById("deskAdminPassInput");
-  prepareDeskAdminLoginForm_();
-  const uVal = DESK_ADMIN_CREDENTIALS.username;
-  const pVal = String(pInput?.value || "");
-
-  if (!uVal || !pVal) {
-    showDeskAdminFeedback_("Masukkan username dan password Dek M.", true);
-    return;
-  }
-
-  const hashHex = await computeSha256Hex_(pVal);
-  const isUserMatch = uVal === DESK_ADMIN_CREDENTIALS.username;
-  const isPassMatch = Boolean(hashHex && hashHex === DESK_ADMIN_CREDENTIALS.passwordSha256);
-
-  if (!isUserMatch || !isPassMatch) {
-    showDeskAdminFeedback_("Username atau password Dek M tidak sesuai.", true);
-    return;
-  }
-
-  deskAdminLoggedIn = true;
-  const sessionValue = JSON.stringify({
-    loggedIn: true,
-    username: DESK_ADMIN_CREDENTIALS.username,
-    loginAt: Date.now()
-  });
-  try { localStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
-  try { sessionStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
-
-  if (pInput) pInput.value = "";
-  updateDeskAdminPortalUI_();
-  if (openPendingAdminSkb_()) return;
-  showDeskAdminFeedback_("Berhasil login sebagai Dek M. Pertanyaan peserta tampil di bawah ini, terbaru paling atas.");
-  await loadChatMessages(true, false);
-  document.getElementById("deskAdminQueueWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function handleDeskAdminLogout() {
-  if (participantUsernameIsAdminDekM_()) {
-    showDeskAdminFeedback_("Admin aktif dari login peserta admin_dbest. Untuk keluar Admin, keluar dari akun peserta admin_dbest.");
-    return;
-  }
-  deskAdminLoggedIn = false;
-  deskAdminReplyTargetKey = "";
-  deskAdminReplyTargetName = "";
-  try {
-    localStorage.removeItem(DESK_ADMIN_SESSION_KEY);sessionStorage.removeItem(DESK_ADMIN_SESSION_KEY);
-  } catch (err) {}
-  updateDeskAdminPortalUI_();
-  showDeskAdminFeedback_("Sesi Dek M telah ditutup.");
-  renderFilteredChatMessages();
 }
 
 function selectParticipantForAdminReply_(participantKey, participantName) {
@@ -3488,38 +3397,16 @@ function renderDeskAdminConsultationQueue_() {
 }
 
 function openDeskAdminFromAvatar() {
-  switchDeskMode("CONSULT");
-  const adminPortalBox = document.getElementById("deskAdminPortalBox");
-  if (adminPortalBox) {
-    adminPortalBox.dataset.userToggled = "1";
-    adminPortalBox.classList.remove("hidden");
-  }
   loadDeskAdminSession_();
+  switchDeskMode("CONSULT");
   updateDeskAdminPortalUI_();
   if (deskAdminLoggedIn) {
     if (openPendingAdminSkb_()) return;
-    showDeskAdminFeedback_("Login Dek M aktif. Selamat datang kembali, Bang Best. Pertanyaan peserta tampil di bawah ini, terbaru paling atas.");
+    showDeskAdminFeedback_("Admin aktif. Selamat datang kembali, Bang Best. Pertanyaan peserta tampil di bawah ini, terbaru paling atas.");
     if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
     loadChatMessages(true, false).then(() => document.getElementById("deskAdminQueueWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-  } else {
-    showDeskAdminFeedback_("Login peserta dengan username admin_dbest langsung jadi Admin Dek M. Bila belum login peserta, isi password Admin di sini.");
-    const passInput = document.getElementById("deskAdminPassInput");
-    if (passInput) passInput.focus();
-    if (adminPortalBox) adminPortalBox.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 }
-
-function toggleDeskAdminPortalBox() {
-  const adminPortalBox = document.getElementById("deskAdminPortalBox");
-  if (!adminPortalBox) return;
-  const isNowHidden = adminPortalBox.classList.contains("hidden");
-  adminPortalBox.dataset.userToggled = isNowHidden ? "1" : "0";
-  adminPortalBox.classList.toggle("hidden", !isNowHidden);
-  if (isNowHidden) {
-    updateDeskAdminPortalUI_();
-  }
-}
-
 
 function isConsultationMessage_(msg) {
   const recKey = normalizeChatUserKey(msg?.penerima_key || "");
@@ -3761,22 +3648,13 @@ function openBankBestDeepLink_(forcedTarget) {
   loadDeskAdminSession_();
   if (target === "skb" || target === "skb-admin") {
     if (!deskAdminLoggedIn) {
-      // SKB Coming Soon untuk peserta. Admin diarahkan login Dek M dulu,
-      // lalu sesudah berhasil otomatis kembali membuka Test SKB.
+      // SKB Coming Soon untuk peserta. Tidak ada form akses Admin:
+      // login peserta admin_dbest langsung Admin dan masuk Test SKB.
       try { sessionStorage.setItem("bankbest_pending_admin_target", "skb"); } catch (err) {}
-      const panel = document.getElementById("chatPanel");
-      if (panel) {
-        openChatPanel();
-        switchDeskMode("CONSULT");
-        const adminPortalBox = document.getElementById("deskAdminPortalBox");
-        if (adminPortalBox) {
-          adminPortalBox.dataset.userToggled = "1";
-          adminPortalBox.classList.remove("hidden");
-        }
-        showDeskAdminFeedback_("SKB masih Coming Soon untuk peserta. Khusus Bang Best: login peserta username admin_dbest langsung jadi Admin dan masuk Test SKB, atau isi password Admin di sini.");
-        panel.scrollIntoView({ behavior: "smooth", block: "start" });
-        const passInput = document.getElementById("deskAdminPassInput");
-        if (passInput) setTimeout(() => passInput.focus({ preventScroll: true }), 350);
+      if (!isParticipantLoggedIn_()) {
+        requireParticipantLoginForDeepLink_("skb");
+      } else if (typeof showAuthFeedback === "function") {
+        showAuthFeedback("SKB masih Coming Soon untuk peserta.");
       }
       return;
     }
@@ -3821,12 +3699,10 @@ function openBankBestDeepLink_(forcedTarget) {
   if (adminPortalBox && deskAdminLoggedIn) {
     // Sesi Admin persisten: klik foto/avatar Dek M langsung masuk Admin,
     // tanpa form login lagi. Daftar pertanyaan dan tombol SKB tampil.
-    adminPortalBox.dataset.userToggled = "1";
     adminPortalBox.classList.remove("hidden");
     updateDeskAdminPortalUI_();
     loadChatMessages(true, false);
   } else if (adminPortalBox) {
-    adminPortalBox.dataset.userToggled = "0";
     adminPortalBox.classList.add("hidden");
   }
   panel.classList.remove("hidden");
@@ -3845,15 +3721,6 @@ function openDeskFromDeepLink_() { openBankBestDeepLink_(); }
 
 function initBankBestDeepLink_() {
   loadDeskAdminSession_();
-  ["deskAdminUserInput", "deskAdminPassInput"].forEach(id => {
-    const input = document.getElementById(id);
-    if (input && !input.dataset.enterLoginBound) {
-      input.dataset.enterLoginBound = "1";
-      input.addEventListener("keydown", event => {
-        if (event.key === "Enter") { event.preventDefault(); handleDeskAdminLogin(); }
-      });
-    }
-  });
   openBankBestDeepLink_();
   setTimeout(openBankBestDeepLink_, 500);
   setTimeout(openBankBestDeepLink_, 1400);
