@@ -3411,9 +3411,51 @@ function bankBestDeepLinkTarget_() {
   return "";
 }
 
-function openBankBestDeepLink_() {
-  const target = bankBestDeepLinkTarget_();
+function isParticipantLoggedIn_() {
+  try {
+    if (typeof loggedUser !== "undefined" && loggedUser && loggedUser.nama) return true;
+    const raw = localStorage.getItem(typeof AUTH_STORAGE_KEY !== "undefined" ? AUTH_STORAGE_KEY : "cat_skd_logged_user_v1");
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Boolean(parsed && parsed.nama);
+  } catch (err) { return false; }
+}
+
+let bankBestPendingTarget_ = "";
+let bankBestLoginWatcher_ = null;
+function requireParticipantLoginForDeepLink_(target) {
+  bankBestPendingTarget_ = target;
+  try { sessionStorage.setItem("bankbest_pending_target", target); } catch (err) {}
+  if (typeof closeChatPanel === "function") closeChatPanel();
+  const modal = document.getElementById("donationModal");
+  if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+  if (typeof showScreen === "function") showScreen("setup");
+  if (typeof switchAuthMode === "function") switchAuthMode("login");
+  if (typeof showAuthFeedback === "function") {
+    const label = {skd:"Test SKD",skb:"SKB",desk:"Desk Bank-Best",donasi:"Donasi"}[target] || target;
+    showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
+  }
+  const forms = document.getElementById("authFormsContainer");
+  if (forms) forms.scrollIntoView({ behavior: "smooth", block: "center" });
+  const userInput = document.getElementById("loginUsernameInput");
+  if (userInput) setTimeout(() => userInput.focus({ preventScroll: true }), 350);
+  if (!bankBestLoginWatcher_) {
+    bankBestLoginWatcher_ = setInterval(() => {
+      if (bankBestPendingTarget_ && isParticipantLoggedIn_()) {
+        const next = bankBestPendingTarget_;
+        bankBestPendingTarget_ = "";
+        try { sessionStorage.removeItem("bankbest_pending_target"); } catch (err) {}
+        clearInterval(bankBestLoginWatcher_);
+        bankBestLoginWatcher_ = null;
+        openBankBestDeepLink_(next);
+      }
+    }, 700);
+  }
+}
+
+function openBankBestDeepLink_(forcedTarget) {
+  const target = forcedTarget || bankBestDeepLinkTarget_();
   if (!target) return;
+  if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_(target); return; }
   if (target === "skd") {
     if (typeof closeChatPanel === "function") closeChatPanel();
     if (typeof showScreen === "function") showScreen("setup");
