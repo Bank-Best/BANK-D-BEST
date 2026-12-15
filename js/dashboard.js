@@ -3397,20 +3397,47 @@ function toggleQrisZoom() {
   }
 }
 
-/* Deep-link langsung ke D-BEST DESK: #desk atau ?desk=1 */
-function isDeskDeepLink_() {
+/* Deep-link langsung Bank-Best: #skd #skb #desk #donasi (juga ?go=skd|skb|desk|donasi) */
+function bankBestDeepLinkTarget_() {
   try {
-    const hash = String(window.location.hash || "").toLowerCase();
+    const hash = String(window.location.hash || "").toLowerCase().replace(/^#/, "");
     const params = new URLSearchParams(window.location.search || "");
-    return hash === "#desk" || hash === "#dbest-desk" || hash === "#chatpanel" ||
-      params.get("desk") === "1" || params.has("desk");
-  } catch (err) {
-    return false;
-  }
+    const go = String(params.get("go") || "").toLowerCase();
+    if (["skd","test-skd","tes-skd"].includes(hash) || go === "skd") return "skd";
+    if (hash === "skb" || go === "skb") return "skb";
+    if (["desk","dbest-desk","chatpanel"].includes(hash) || go === "desk" || params.has("desk")) return "desk";
+    if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
+  } catch (err) {}
+  return "";
 }
 
-function openDeskFromDeepLink_() {
-  if (!isDeskDeepLink_()) return;
+function openBankBestDeepLink_() {
+  const target = bankBestDeepLinkTarget_();
+  if (!target) return;
+  if (target === "skd") {
+    if (typeof closeChatPanel === "function") closeChatPanel();
+    if (typeof showScreen === "function") showScreen("setup");
+    const btn = document.getElementById("startExamBtn");
+    const sec = document.getElementById("setupScreen");
+    if (sec) sec.classList.remove("hidden");
+    (btn || sec)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  if (target === "skb") {
+    if (typeof openSkbFromHeader === "function") openSkbFromHeader();
+    const sec = document.getElementById("skbDashboardScreen");
+    if (sec && !sec.classList.contains("hidden")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (target === "donasi") {
+    if (typeof openDonationModal === "function") openDonationModal();
+    const modal = document.getElementById("donationModal");
+    if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
+    const comment = document.getElementById("donationCommentInput");
+    if (comment) setTimeout(() => comment.focus({ preventScroll: true }), 350);
+    return;
+  }
+  // desk
   const panel = document.getElementById("chatPanel");
   if (!panel) return;
   openChatPanel();
@@ -3423,16 +3450,18 @@ function openDeskFromDeepLink_() {
   panel.classList.remove("hidden");
   panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+// Nama lama dipertahankan
+function openDeskFromDeepLink_() { openBankBestDeepLink_(); }
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
-    openDeskFromDeepLink_();
-    setTimeout(openDeskFromDeepLink_, 400);
-    setTimeout(openDeskFromDeepLink_, 1200);
+    openBankBestDeepLink_();
+    setTimeout(openBankBestDeepLink_, 500);
+    setTimeout(openBankBestDeepLink_, 1400);
   });
 } else {
-  openDeskFromDeepLink_();
-  setTimeout(openDeskFromDeepLink_, 400);
-  setTimeout(openDeskFromDeepLink_, 1200);
+  openBankBestDeepLink_();
+  setTimeout(openBankBestDeepLink_, 500);
+  setTimeout(openBankBestDeepLink_, 1400);
 }
-window.addEventListener("hashchange", openDeskFromDeepLink_);
+window.addEventListener("hashchange", openBankBestDeepLink_);
