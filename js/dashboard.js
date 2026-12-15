@@ -1940,7 +1940,24 @@ function renderFilteredChatMessages() {
     return;
   }
 
-  visibleMsgs.forEach(msg => {
+  const adminKeyForSurvey = typeof DESK_ADMIN_CREDENTIALS !== "undefined"
+    ? normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey)
+    : "admin_dbest";
+  let latestFinalDekMAnswerIndex = -1;
+  if (activeDeskMode === "CONSULT" && !deskAdminLoggedIn) {
+    visibleMsgs.forEach((msg, idx) => {
+      const sender = normalizeChatUserKey(msg.pengirim_key || "");
+      const recipient = normalizeChatUserKey(msg.penerima_key || "");
+      const text = String(msg.pesan || "").trim();
+      const isClosingOnly = /^Apakah ada lagi yang Dek M bisa bantu\?$/i.test(text) ||
+        /^Dek M hanya istri Bang Best, tidak luput dari kesalahan\./i.test(text);
+      if (sender === adminKeyForSurvey && recipient === myKey && isDeskFinalReply_(msg) && !isClosingOnly) {
+        latestFinalDekMAnswerIndex = idx;
+      }
+    });
+  }
+
+  visibleMsgs.forEach((msg, msgIndex) => {
     const isMine = msg.pengirim_key === myKey;
     const item = document.createElement("div");
     item.className = isMine
@@ -2019,6 +2036,23 @@ function renderFilteredChatMessages() {
       body.className = "text-[15px] leading-relaxed font-medium text-slate-900 break-words whitespace-pre-line";
       appendDeskMessageWithLinks_(body, msg.pesan);
       item.appendChild(body);
+    }
+
+    if (msgIndex === latestFinalDekMAnswerIndex) {
+      const surveyBox = document.createElement("div");
+      surveyBox.className = "mt-3 rounded-xl border-2 border-emerald-300 bg-emerald-50 p-3 space-y-2";
+      const surveyText = document.createElement("p");
+      surveyText.className = "text-sm font-bold text-emerald-950 leading-relaxed";
+      surveyText.textContent = "Sudah dibantu Dek M? Bantu nilai layanan ini lewat Survei Kepuasan 9 unsur ya Kak.";
+      const surveyBtn = document.createElement("button");
+      surveyBtn.type = "button";
+      surveyBtn.className = "inline-flex min-h-[48px] items-center justify-center rounded-xl bg-emerald-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-4 focus-visible:outline-amber-400";
+      surveyBtn.textContent = "⭐ Survei Kepuasan";
+      surveyBtn.title = "Nilai layanan Bank Best dan Tanya Dek M melalui Survei Kepuasan Masyarakat 9 unsur.";
+      surveyBtn.setAttribute("aria-label", "Survei Kepuasan. Nilai layanan Bank Best dan Tanya Dek M melalui Survei Kepuasan Masyarakat 9 unsur.");
+      surveyBtn.onclick = () => openSurveyMenu();
+      surveyBox.append(surveyText, surveyBtn);
+      item.appendChild(surveyBox);
     }
 
     listEl.appendChild(item);
@@ -2382,6 +2416,45 @@ function getSurveyQualityCategory_(ikmVal) {
   };
 }
 
+function calculateSurveyIndex_(uVals) {
+  const vals = (Array.isArray(uVals) ? uVals : []).slice(0, 9).map(v => {
+    const num = Number(v);
+    return Number.isFinite(num) && num >= 1 && num <= 4 ? num : 3;
+  });
+  while (vals.length < 9) vals.push(3);
+  const weight = 1 / 9;
+  const weightedIndex = vals.reduce((sum, value) => sum + (value * weight), 0);
+  return {
+    nrr: Number(weightedIndex.toFixed(3)),
+    ikm: Number((weightedIndex * 25).toFixed(2))
+  };
+}
+
+function calculateAggregateSurveyIndex_(list) {
+  const items = Array.isArray(list) ? list.filter(Boolean) : [];
+  if (!items.length) return { nrr: 0, ikm: 0 };
+  const complete = items.filter(item => Array.isArray(item.unsur) && item.unsur.length === 9);
+  if (complete.length === items.length) {
+    const elementAverages = Array.from({ length: 9 }, (_, idx) =>
+      complete.reduce((sum, item) => sum + Number(item.unsur[idx] || 0), 0) / complete.length
+    );
+    return calculateSurveyIndex_(elementAverages);
+  }
+  const weightedIndex = items.reduce((sum, item) => sum + Number(item.nrr || 0), 0) / items.length;
+  return {
+    nrr: Number(weightedIndex.toFixed(3)),
+    ikm: Number((weightedIndex * 25).toFixed(2))
+  };
+}
+
+function openSurveyMenu() {
+  if (!isParticipantLoggedIn_()) {
+    requireParticipantLoginForDeepLink_("survei");
+    return;
+  }
+  openDashboardSurveyModal();
+}
+
 function isCurrentUserAdmin_() {
   const uname = String(
     (typeof loggedUser !== "undefined" && loggedUser && loggedUser.username) || ""
@@ -2514,7 +2587,7 @@ function sanitizePublicSurveyItem_(item, index = 0) {
   let ikmVal = Number(item?.ikm);
 
   if ((!Number.isFinite(nrrVal) || nrrVal <= 0) && unsurArr.length === 9) {
-    nrrVal = Number((unsurArr.reduce((a, b) => a + b, 0) / 9).toFixed(2));
+    nrrVal = calculateSurveyIndex_(unsurArr).nrr;
   } else if (!Number.isFinite(nrrVal)) {
     nrrVal = 0;
   }
@@ -2576,15 +2649,12 @@ async function renderDashboardSurveySummary() {
     .filter(Boolean);
 
   const totalCount = list.length;
-  const avgNrr = totalCount > 0
-    ? Number((list.reduce((sum, item) => sum + Number(item.nrr || 0), 0) / totalCount).toFixed(2))
-    : 0;
-  const avgIkm = totalCount > 0
-    ? Number((list.reduce((sum, item) => sum + Number(item.ikm || 0), 0) / totalCount).toFixed(2))
-    : 0;
+  const aggregateIndex = calculateAggregateSurveyIndex_(list);
+  const avgNrr = aggregateIndex.nrr;
+  const avgIkm = aggregateIndex.ikm;
 
   if (countEl) countEl.textContent = `${totalCount} Responden`;
-  if (nrrEl) nrrEl.textContent = totalCount > 0 ? `${avgNrr} / 4,000` : "-";
+  if (nrrEl) nrrEl.textContent = totalCount > 0 ? `${avgNrr.toFixed(3)} / 4,000` : "-";
   if (ikmEl) ikmEl.textContent = totalCount > 0 ? `${avgIkm}` : "-";
   if (catEl) {
     if (totalCount > 0) {
@@ -2629,6 +2699,7 @@ function openDashboardSurveyModal() {
   if (modal) {
     modal.classList.remove("hidden");
     modal.classList.add("flex");
+    setTimeout(() => document.getElementById("skmU1")?.focus({ preventScroll: true }), 100);
   }
 }
 
@@ -2665,8 +2736,9 @@ async function submitDashboardSurvey(event) {
     Number(document.getElementById("skmU9")?.value || 3)
   ];
 
-  const avgUnsur = Number((uVals.reduce((a, b) => a + b, 0) / 9).toFixed(2));
-  const ikmKonversi = Number((avgUnsur * 25).toFixed(2));
+  const surveyIndex = calculateSurveyIndex_(uVals);
+  const avgUnsur = surveyIndex.nrr;
+  const ikmKonversi = surveyIndex.ikm;
   const qCat = getSurveyQualityCategory_(ikmKonversi);
 
   const nameInput = (document.getElementById("dashSurveyNameInput")?.value || "").trim();
@@ -2690,7 +2762,7 @@ async function submitDashboardSurvey(event) {
   const summaryMeta =
     `U1:${uVals[0]} | U2:${uVals[1]} | U3:${uVals[2]} | U4:${uVals[3]} | U5:${uVals[4]} | ` +
     `U6:${uVals[5]} | U7:${uVals[6]} | U8:${uVals[7]} | U9:${uVals[8]} ` +
-    `(NRR:${avgUnsur}/4, IKM:${ikmKonversi}, Mutu:${qCat.label}) • Kontak:${contactInput || "-"}`;
+    `(Indeks tertimbang:${avgUnsur}/4, Konversi skala 100/IKM:${ikmKonversi}, Mutu:${qCat.label}) • Kontak:${contactInput || "-"}`;
 
   saveSurveyToLocalHistory({
     id: `skm_${Date.now()}`,
@@ -2711,7 +2783,7 @@ async function submitDashboardSurvey(event) {
   if (!endpoint || endpoint.includes("TEMPEL_URL")) {
     if (feedbackEl) feedbackEl.value = "";
     if (statusEl) {
-      statusEl.textContent = `Terima kasih ${reporterName} (NRR ${avgUnsur}/4 • IKM ${ikmKonversi} • ${qCat.label}). Survei 9 unsur tercatat untuk akun ini.`;
+      statusEl.textContent = `Terima kasih ${reporterName} (Indeks rata-rata tertimbang ${avgUnsur}/4 • Konversi skala 100/IKM ${ikmKonversi} • ${qCat.label}). Survei 9 unsur tercatat untuk akun ini.`;
       statusEl.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200";
       statusEl.classList.remove("hidden");
     }
@@ -2731,9 +2803,9 @@ async function submitDashboardSurvey(event) {
         action: "submit_survey_skm",
         nomor_soal: 0,
         subtest: "SURVEI_SKM_9",
-        category: "Survei SKM 9 Unsur (Dashboard)",
+        category: "Survei Kepuasan Masyarakat 9 Unsur PermenPANRB 14/2017 (Dashboard)",
         question: summaryMeta.slice(0, 450),
-        catatan: `${feedbackText} [NRR: ${avgUnsur}/4 | IKM: ${ikmKonversi} | Mutu: ${qCat.label}]`,
+        catatan: `${feedbackText} [Indeks tertimbang: ${avgUnsur}/4 | Konversi skala 100/IKM: ${ikmKonversi} | Mutu: ${qCat.label}]`,
         pelapor: reporterName,
         username: loggedUser?.username || accKey,
         u1: uVals[0], u2: uVals[1], u3: uVals[2],
@@ -2749,7 +2821,7 @@ async function submitDashboardSurvey(event) {
       if (json && json.status === "sukses") {
         if (feedbackEl) feedbackEl.value = "";
         await renderDashboardSurveySummary();
-        statusEl.textContent = `Terima kasih! Survei 9 unsur SKM Anda (NRR ${avgUnsur}/4 • IKM ${ikmKonversi} • ${qCat.label}) berhasil dikirim ke Google Sheets.`;
+        statusEl.textContent = `Terima kasih! Survei Kepuasan 9 unsur Anda (Indeks rata-rata tertimbang ${avgUnsur}/4 • Konversi skala 100/IKM ${ikmKonversi} • ${qCat.label}) berhasil dikirim dan tersimpan.`;
         statusEl.className = "text-xs font-semibold rounded-xl p-3 bg-emerald-50 text-emerald-800 border border-emerald-200";
       } else {
         statusEl.textContent = "Survei belum terkirim: " + ((json && json.pesan) || "coba lagi.");
@@ -3604,7 +3676,7 @@ function toggleQrisZoom() {
   }
 }
 
-/* Deep-link langsung Bank-Best: #skd #skb #desk #donasi (juga ?go=skd|skb|desk|donasi) */
+/* Deep-link langsung Bank-Best: #skd #skb #desk #survei #donasi */
 function bankBestDeepLinkTarget_() {
   try {
     const hash = String(window.location.hash || "").toLowerCase().replace(/^#/, "");
@@ -3614,6 +3686,7 @@ function bankBestDeepLinkTarget_() {
     if (hash === "skb-admin" || go === "skb-admin") return "skb-admin";
     if (hash === "skb" || go === "skb") return "skb";
     if (["desk","dbest-desk","chatpanel"].includes(hash) || go === "desk" || params.has("desk")) return "desk";
+    if (["survei","survey","survei-kepuasan","skm"].includes(hash) || go === "survei") return "survei";
     if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
     if (["formasi-cocok","cocok","lulusan"].includes(hash) || go === "formasi-cocok") return "formasi-cocok";
     if (["formasi","formasi-sscasn","sscasn"].includes(hash) || go === "formasi") return "formasi";
@@ -3642,7 +3715,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
+    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",survei:"Survei Kepuasan",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3706,6 +3779,11 @@ function openBankBestDeepLink_(forcedTarget) {
     if (typeof openSkbFromHeader === "function") openSkbFromHeader();
     const sec = document.getElementById("skbDashboardScreen");
     if (sec && !sec.classList.contains("hidden")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (target === "survei") {
+    if (typeof closeChatPanel === "function") closeChatPanel();
+    openDashboardSurveyModal();
     return;
   }
   if (target === "donasi") {

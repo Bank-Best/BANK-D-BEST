@@ -1079,8 +1079,11 @@ async function submitPostExamSurvey(event) {
     Number(document.getElementById("postSkmU9")?.value || 3)
   ];
 
-  const avgNrr = Number((uVals.reduce((a, b) => a + b, 0) / 9).toFixed(2));
-  const ikmVal = Number((avgNrr * 25).toFixed(2));
+  const surveyIndex = typeof calculateSurveyIndex_ === "function"
+    ? calculateSurveyIndex_(uVals)
+    : { nrr: Number((uVals.reduce((a, b) => a + b, 0) / 9).toFixed(3)), ikm: 0 };
+  const avgNrr = surveyIndex.nrr;
+  const ikmVal = surveyIndex.ikm || Number((avgNrr * 25).toFixed(2));
   const reporter = participantName || loggedUser?.nama || "Peserta Ujian";
   const accKey = typeof safeAccountKey === "function"
     ? safeAccountKey(loggedUser?.username || loggedUser?.email || reporter)
@@ -1112,12 +1115,12 @@ async function submitPostExamSurvey(event) {
   const summaryMeta =
     `U1:${uVals[0]} | U2:${uVals[1]} | U3:${uVals[2]} | U4:${uVals[3]} | U5:${uVals[4]} | ` +
     `U6:${uVals[5]} | U7:${uVals[6]} | U8:${uVals[7]} | U9:${uVals[8]} ` +
-    `(NRR:${avgNrr}/4, IKM:${ikmVal}) • Kontak:${contactText || "-"} • Mode:${examModeLabel}`;
+    `(Indeks tertimbang:${avgNrr}/4, Konversi skala 100/IKM:${ikmVal}) • Kontak:${contactText || "-"} • Mode:${examModeLabel}`;
 
   if (!endpoint || endpoint.includes("TEMPEL_URL")) {
     if (feedbackEl) feedbackEl.value = "";
     if (statusEl) {
-      statusEl.textContent = `Terima kasih ${reporter} (NRR ${avgNrr}/4 • IKM ${ikmVal}). Survei 9 unsur tersimpan untuk akun ini; review soal sudah terbuka.`;
+      statusEl.textContent = `Terima kasih ${reporter} (Indeks rata-rata tertimbang ${avgNrr}/4 • Konversi skala 100/IKM ${ikmVal}). Survei 9 unsur tersimpan untuk akun ini; review soal sudah terbuka.`;
       statusEl.className = "text-xs font-semibold text-emerald-700";
       statusEl.classList.remove("hidden");
     }
@@ -1137,9 +1140,9 @@ async function submitPostExamSurvey(event) {
         action: "submit_survey_skm",
         nomor_soal: 0,
         subtest: "SURVEI_SKM_9",
-        category: "Survei SKM 9 Unsur (Pasca Ujian)",
+        category: "Survei Kepuasan Masyarakat 9 Unsur PermenPANRB 14/2017 (Pasca Ujian)",
         question: summaryMeta.slice(0, 450),
-        catatan: `${feedbackText} [NRR: ${avgNrr}/4 | IKM: ${ikmVal}]`,
+        catatan: `${feedbackText} [Indeks tertimbang: ${avgNrr}/4 | Konversi skala 100/IKM: ${ikmVal}]`,
         pelapor: reporter,
         username: loggedUser?.username || accKey,
         u1: uVals[0], u2: uVals[1], u3: uVals[2],
@@ -1153,7 +1156,7 @@ async function submitPostExamSurvey(event) {
     if (statusEl) {
       if (json && json.status === "sukses") {
         if (feedbackEl) feedbackEl.value = "";
-        statusEl.textContent = `Terima kasih! Survei 9 unsur SKM (NRR ${avgNrr}/4 • IKM ${ikmVal}) terkirim ke Google Sheets; pembahasan soal kini bisa dibuka.`;
+        statusEl.textContent = `Terima kasih! Survei 9 unsur SKM (Indeks rata-rata tertimbang ${avgNrr}/4 • Konversi skala 100/IKM ${ikmVal}) terkirim ke Google Sheets; pembahasan soal kini bisa dibuka.`;
         statusEl.className = "text-xs font-semibold text-emerald-700";
       } else {
         statusEl.textContent = "Survei tersimpan lokal, namun belum terkonfirmasi server: " + ((json && json.pesan) || "coba lagi.");
@@ -1163,7 +1166,7 @@ async function submitPostExamSurvey(event) {
     }
   } catch (err) {
     if (statusEl) {
-      statusEl.textContent = `Survei tersimpan lokal (NRR ${avgNrr}/4 • IKM ${ikmVal}), namun gagal mengirim ke server. Periksa koneksi internet.`;
+      statusEl.textContent = `Survei tersimpan lokal (Indeks rata-rata tertimbang ${avgNrr}/4 • Konversi skala 100/IKM ${ikmVal}), namun gagal mengirim ke server. Periksa koneksi internet.`;
       statusEl.className = "text-xs font-semibold text-amber-700";
       statusEl.classList.remove("hidden");
     }

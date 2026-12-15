@@ -172,7 +172,7 @@
       </div>
 
       <nav id="navHeaderControls" aria-label="Menu utama Bank Best" tabindex="-1" class="flex flex-wrap items-center gap-2">
-        <a href="menu.html?v=65" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
+        <a href="menu.html?v=66" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Portal
         </a>
         <button type="button" onclick="showScreen('setup')" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan." class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 text-xs font-semibold px-3 py-2 rounded-lg transition">
@@ -186,6 +186,9 @@
         </button>
         <button type="button" id="openChatBtn" onclick="toggleChatPanel()" data-tip="Bertanya lewat teks ke Dek M soal pemberkasan, formasi, dan persiapan tes." class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Tanya Dek M
+        </button>
+        <button type="button" onclick="openSurveyMenu()" data-tip="Nilai layanan Bank Best dan Tanya Dek M melalui Survei Kepuasan Masyarakat 9 unsur. Wajib login peserta." aria-label="Survei Kepuasan. Nilai layanan Bank Best dan Tanya Dek M melalui Survei Kepuasan Masyarakat 9 unsur. Wajib login peserta." class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
+          ⭐ Survei Kepuasan
         </button>
         <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" data-tip="Latihan dan tryout SKB sesuai bidang jabatan. Untuk peserta masih Coming Soon." class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
           Arena SKB • Coming Soon
@@ -758,7 +761,7 @@
                 Isi Survei SKM 9 Unsur Sebelum Review Soal / Traktir Kopi
               </h3>
               <p class="text-xs text-slate-600 leading-relaxed">
-                Silakan lengkapi kuesioner <strong>9 Unsur SKM</strong> (skala 1–4) untuk membantu evaluasi layanan Bank D-BEST, atau klik <strong>Nanti Saja</strong> bila ingin meninjau hasil terlebih dahulu.
+                Silakan lengkapi kuesioner <strong>9 Unsur SKM</strong> untuk membantu evaluasi layanan Bank D-BEST, atau klik <strong>Nanti Saja</strong> bila ingin meninjau hasil terlebih dahulu. Dasar: PermenPANRB Nomor 14 Tahun 2017 tentang Pedoman Penyusunan Survei Kepuasan Masyarakat. Selaras semangat pelayanan publik Ombudsman RI: standar pelayanan dan maklumat layanan jelas, sistem informasi terbuka, sarana/prasarana/fasilitas memadai, pelayanan khusus Ramah Tuli &amp; Buta, pengelola pengaduan jelas, penilaian kinerja, pencegahan maladministrasi, serta dimensi input–proses–output. Ini penilaian mandiri Bank Best, bukan penilaian resmi Ombudsman RI.
               </p>
             </div>
             <button type="button" onclick="dismissPostExamPrompt()"
@@ -784,89 +787,89 @@
           <form id="postExamSurveyForm" onsubmit="submitPostExamSurvey(event)"
             class="hidden pt-3 border-t border-amber-200/80 space-y-3 text-xs">
             <div class="text-[11px] font-bold text-slate-600">
-              Kuesioner 9 Unsur SKM (Skala: 4 = Sangat Baik, 3 = Baik, 2 = Kurang Baik, 1 = Tidak Baik)
+              Kuesioner Survei Kepuasan Masyarakat 9 Unsur — Skala Likert: 1 = Sangat Kurang Baik, 2 = Kurang Baik, 3 = Baik, 4 = Sangat Baik. Indeks = rata-rata tertimbang 9 unsur (bobot tiap unsur 1/9), lalu dikonversi ke skala 100 (indeks × 25).
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               <div>
-                <label for="postSkmU1" class="block text-[11px] font-bold text-slate-700 mb-1">1. Persyaratan</label>
+                <label for="postSkmU1" class="block text-[11px] font-bold text-slate-700 mb-1">1. Persyaratan — Kejelasan syarat login peserta dan data yang diperlukan untuk memakai Bank Best/Tanya Dek M</label>
                 <select id="postSkmU1" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Sesuai / Mudah</option>
-                  <option value="3" selected>3 - Sesuai / Mudah</option>
-                  <option value="2">2 - Kurang Sesuai</option>
-                  <option value="1">1 - Tidak Sesuai</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
+                  <option value="2">2 - Kurang Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU2" class="block text-[11px] font-bold text-slate-700 mb-1">2. Sistem, Mekanisme &amp; Prosedur</label>
+                <label for="postSkmU2" class="block text-[11px] font-bold text-slate-700 mb-1">2. Sistem, Mekanisme, dan Prosedur — Kejelasan alur memilih menu, bertanya, dan menerima jawaban Dek M</label>
                 <select id="postSkmU2" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Mudah / Jelas</option>
-                  <option value="3" selected>3 - Mudah / Jelas</option>
-                  <option value="2">2 - Kurang Mudah</option>
-                  <option value="1">1 - Sulit</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
+                  <option value="2">2 - Kurang Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU3" class="block text-[11px] font-bold text-slate-700 mb-1">3. Waktu Penyelesaian</label>
+                <label for="postSkmU3" class="block text-[11px] font-bold text-slate-700 mb-1">3. Waktu Penyelesaian — Kecepatan Bank Best/Tanya Dek M merespons dan menyelesaikan layanan</label>
                 <select id="postSkmU3" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Cepat</option>
-                  <option value="3" selected>3 - Cepat</option>
-                  <option value="2">2 - Kurang Cepat</option>
-                  <option value="1">1 - Lambat</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
+                  <option value="2">2 - Kurang Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU4" class="block text-[11px] font-bold text-slate-700 mb-1">4. Biaya / Tarif</label>
+                <label for="postSkmU4" class="block text-[11px] font-bold text-slate-700 mb-1">4. Biaya/Tarif — Kesesuaian layanan Bank Best yang gratis, tanpa pungutan tersembunyi</label>
                 <select id="postSkmU4" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Jelas / Wajar</option>
-                  <option value="3" selected>3 - Jelas / Wajar</option>
-                  <option value="2">2 - Kurang Jelas</option>
-                  <option value="1">1 - Tidak Jelas</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
+                  <option value="2">2 - Kurang Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU5" class="block text-[11px] font-bold text-slate-700 mb-1">5. Produk Spesifikasi Pelayanan</label>
+                <label for="postSkmU5" class="block text-[11px] font-bold text-slate-700 mb-1">5. Produk Spesifikasi Jenis Pelayanan — Kesesuaian hasil layanan, jawaban Dek M, skor, dan rekomendasi dengan kebutuhan peserta</label>
                 <select id="postSkmU5" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Sesuai</option>
-                  <option value="3" selected>3 - Sesuai</option>
-                  <option value="2">2 - Kurang Sesuai</option>
-                  <option value="1">1 - Tidak Sesuai</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
+                  <option value="2">2 - Kurang Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU6" class="block text-[11px] font-bold text-slate-700 mb-1">6. Kompetensi Pelaksana</label>
+                <label for="postSkmU6" class="block text-[11px] font-bold text-slate-700 mb-1">6. Kompetensi Pelaksana — Kemampuan Dek M/admin memahami pertanyaan dan memberikan solusi yang tepat</label>
                 <select id="postSkmU6" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Kompeten</option>
-                  <option value="3" selected>3 - Kompeten</option>
-                  <option value="2">2 - Kurang Kompeten</option>
-                  <option value="1">1 - Tidak Kompeten</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
+                  <option value="2">2 - Kurang Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU7" class="block text-[11px] font-bold text-slate-700 mb-1">7. Perilaku Pelaksana</label>
+                <label for="postSkmU7" class="block text-[11px] font-bold text-slate-700 mb-1">7. Perilaku Pelaksana — Keramahan, kesopanan, dan responsivitas Dek M/admin saat melayani</label>
                 <select id="postSkmU7" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Baik / Ramah</option>
-                  <option value="3" selected>3 - Baik / Ramah</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
                   <option value="2">2 - Kurang Baik</option>
-                  <option value="1">1 - Tidak Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU8" class="block text-[11px] font-bold text-slate-700 mb-1">8. Penanganan Pengaduan &amp; Saran</label>
+                <label for="postSkmU8" class="block text-[11px] font-bold text-slate-700 mb-1">8. Penanganan Pengaduan, Saran, dan Masukan — Kejelasan pengelola pengaduan serta tindak lanjut saran/masukan peserta</label>
                 <select id="postSkmU8" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Dikelola Sangat Baik</option>
-                  <option value="3" selected>3 - Dikelola dengan Baik</option>
-                  <option value="2">2 - Kurang Terkelola</option>
-                  <option value="1">1 - Tidak Ada</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
+                  <option value="2">2 - Kurang Baik</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
               <div>
-                <label for="postSkmU9" class="block text-[11px] font-bold text-slate-700 mb-1">9. Sarana &amp; Prasarana</label>
+                <label for="postSkmU9" class="block text-[11px] font-bold text-slate-700 mb-1">9. Sarana dan Prasarana — Kenyamanan sarana, prasarana, fasilitas, sistem informasi, serta pelayanan khusus Ramah Tuli &amp; Buta</label>
                 <select id="postSkmU9" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-                  <option value="4">4 - Sangat Baik / Stabil</option>
-                  <option value="3" selected>3 - Baik / Lancar</option>
+                  <option value="4">4 - Sangat Baik</option>
+                  <option value="3" selected>3 - Baik</option>
                   <option value="2">2 - Kurang Baik</option>
-                  <option value="1">1 - Bermasalah</option>
+                  <option value="1">1 - Sangat Kurang Baik</option>
                 </select>
               </div>
             </div>
@@ -897,7 +900,7 @@
             </div>
           </form>
 
-          <p id="postExamSurveyStatus" class="hidden text-xs font-semibold"></p>
+          <p id="postExamSurveyStatus" role="status" aria-live="polite" class="hidden text-xs font-semibold"></p>
         </div>
       </div>
 
@@ -1054,18 +1057,18 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-extrabold text-slate-800">Ringkasan Survei Kepuasan Masyarakat (9 Unsur SKM)</h3>
-              <p class="text-[11px] text-slate-500">Rata-rata NRR (skala 1–4), IKM (NRR × 25), dan kategori mutu pelayanan.</p>
+              <p class="text-[11px] text-slate-500">Indeks rata-rata tertimbang 9 unsur (skala 1–4), konversi skala 100 (indeks × 25), dan kategori mutu pelayanan. Dasar: PermenPANRB Nomor 14 Tahun 2017 tentang Pedoman Penyusunan Survei Kepuasan Masyarakat. Selaras semangat pelayanan publik Ombudsman RI: standar pelayanan dan maklumat layanan jelas, sistem informasi terbuka, sarana/prasarana/fasilitas memadai, pelayanan khusus Ramah Tuli &amp; Buta, pengelola pengaduan jelas, penilaian kinerja, pencegahan maladministrasi, serta dimensi input–proses–output. Ini penilaian mandiri Bank Best, bukan penilaian resmi Ombudsman RI.</p>
             </div>
             <span id="dashSurveyCountBadge" class="text-xs font-bold text-blue-800 bg-blue-100 px-2.5 py-1 rounded-full">0 Responden</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="bg-white border border-blue-100 rounded-lg p-3">
-              <div class="text-[11px] font-semibold text-slate-500">Rata-Rata NRR</div>
+              <div class="text-[11px] font-semibold text-slate-500">Indeks Rata-Rata Tertimbang</div>
               <div id="dashSurveyAvgNrr" class="text-xl font-extrabold text-slate-900 mt-0.5">-</div>
             </div>
             <div class="bg-white border border-blue-100 rounded-lg p-3">
-              <div class="text-[11px] font-semibold text-slate-500">Rata-Rata IKM</div>
+              <div class="text-[11px] font-semibold text-slate-500">Konversi Skala 100 (IKM)</div>
               <div id="dashSurveyAvgIkm" class="text-xl font-extrabold text-blue-700 mt-0.5">-</div>
             </div>
             <div class="bg-white border border-blue-100 rounded-lg p-3">
@@ -1961,15 +1964,15 @@
   </div>
 
   <!-- MODAL SURVEI SKM (9 UNSUR) DARI DASHBOARD -->
-  <div id="dashboardSurveyModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4 no-print">
+  <div id="dashboardSurveyModal" role="dialog" aria-modal="true" aria-labelledby="dashboardSurveyTitle" aria-describedby="dashboardSurveyBasis" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-2xl w-full overflow-hidden">
       <div class="bg-gradient-to-r from-blue-900 via-blue-800 to-slate-900 p-5 text-white flex items-center justify-between gap-3">
         <div>
           <span class="inline-block bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1">
             Survei Kepuasan Masyarakat (9 Unsur SKM)
           </span>
-          <h3 class="text-lg font-extrabold">Kuesioner Layanan Bank D-BEST</h3>
-          <p class="text-xs text-blue-100 mt-0.5">Skala penilaian: 4 = Sangat Baik, 3 = Baik, 2 = Kurang Baik, 1 = Tidak Baik.</p>
+          <h3 id="dashboardSurveyTitle" class="text-lg font-extrabold">Survei Kepuasan Layanan Bank Best &amp; Tanya Dek M</h3>
+          <p class="text-xs text-blue-100 mt-0.5">Skala Likert: 1 = Sangat Kurang Baik, 2 = Kurang Baik, 3 = Baik, 4 = Sangat Baik. Indeks = rata-rata tertimbang 9 unsur (bobot tiap unsur 1/9), lalu dikonversi ke skala 100 (indeks × 25).</p><p id="dashboardSurveyBasis" class="text-[11px] text-blue-50 mt-2 leading-relaxed">Dasar: PermenPANRB Nomor 14 Tahun 2017 tentang Pedoman Penyusunan Survei Kepuasan Masyarakat. Selaras semangat pelayanan publik Ombudsman RI: standar pelayanan dan maklumat layanan jelas, sistem informasi terbuka, sarana/prasarana/fasilitas memadai, pelayanan khusus Ramah Tuli &amp; Buta, pengelola pengaduan jelas, penilaian kinerja, pencegahan maladministrasi, serta dimensi input–proses–output. Ini penilaian mandiri Bank Best, bukan penilaian resmi Ombudsman RI.</p>
         </div>
         <button type="button" onclick="closeDashboardSurveyModal()" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
           Tutup
@@ -1979,110 +1982,92 @@
       <form onsubmit="submitDashboardSurvey(event)" class="p-5 space-y-4 text-xs max-h-[82vh] overflow-y-auto custom-scroll">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="skmU1" class="block text-[11px] font-bold text-slate-700 mb-1">
-1. Persyaratan (Kejelasan Data &amp; Alur Akun/Input)
-            </label>
+            <label for="skmU1" class="block text-[11px] font-bold text-slate-700 mb-1">1. Persyaratan — Kejelasan syarat login peserta dan data yang diperlukan untuk memakai Bank Best/Tanya Dek M</label>
             <select id="skmU1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Sesuai / Mudah</option>
-              <option value="3" selected>3 - Sesuai / Mudah</option>
-              <option value="2">2 - Kurang Sesuai / Kurang Mudah</option>
-              <option value="1">1 - Tidak Sesuai / Sulit</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="skmU2" class="block text-[11px] font-bold text-slate-700 mb-1">
-2. Sistem, Mekanisme, dan Prosedur (Navigasi &amp; UI/UX)
-            </label>
-            <select id="skmU2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Mudah / Jelas</option>
-              <option value="3" selected>3 - Mudah / Jelas</option>
-              <option value="2">2 - Kurang Mudah / Berbelit</option>
-              <option value="1">1 - Sulit / Membingungkan</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="skmU3" class="block text-[11px] font-bold text-slate-700 mb-1">
-3. Waktu Penyelesaian (Kecepatan Respons &amp; Proses)
-            </label>
-            <select id="skmU3" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Cepat</option>
-              <option value="3" selected>3 - Cepat</option>
-              <option value="2">2 - Kurang Cepat</option>
-              <option value="1">1 - Lambat</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="skmU4" class="block text-[11px] font-bold text-slate-700 mb-1">
-4. Biaya / Tarif (Kejelasan Gratis &amp; Transparansi)
-            </label>
-            <select id="skmU4" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Jelas / Wajar</option>
-              <option value="3" selected>3 - Jelas / Wajar</option>
-              <option value="2">2 - Kurang Jelas</option>
-              <option value="1">1 - Tidak Jelas</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="skmU5" class="block text-[11px] font-bold text-slate-700 mb-1">
-5. Produk Spesifikasi Jenis Pelayanan (Hasil &amp; Rekap)
-            </label>
-            <select id="skmU5" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Sesuai</option>
-              <option value="3" selected>3 - Sesuai</option>
-              <option value="2">2 - Kurang Sesuai</option>
-              <option value="1">1 - Tidak Sesuai</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="skmU6" class="block text-[11px] font-bold text-slate-700 mb-1">
-6. Kompetensi Pelaksana (Kemampuan Admin/Sistem)
-            </label>
-            <select id="skmU6" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Kompeten</option>
-              <option value="3" selected>3 - Kompeten</option>
-              <option value="2">2 - Kurang Kompeten</option>
-              <option value="1">1 - Tidak Kompeten</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="skmU7" class="block text-[11px] font-bold text-slate-700 mb-1">
-7. Perilaku Pelaksana (Responsivitas, Ramah &amp; Sopan)
-            </label>
-            <select id="skmU7" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Baik / Ramah</option>
-              <option value="3" selected>3 - Baik / Ramah</option>
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
               <option value="2">2 - Kurang Baik</option>
-              <option value="1">1 - Tidak Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
             </select>
           </div>
 
           <div>
-            <label for="skmU8" class="block text-[11px] font-bold text-slate-700 mb-1">
-8. Penanganan Pengaduan, Saran, dan Masukan
-            </label>
+            <label for="skmU2" class="block text-[11px] font-bold text-slate-700 mb-1">2. Sistem, Mekanisme, dan Prosedur — Kejelasan alur memilih menu, bertanya, dan menerima jawaban Dek M</label>
+            <select id="skmU2" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
+              <option value="2">2 - Kurang Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="skmU3" class="block text-[11px] font-bold text-slate-700 mb-1">3. Waktu Penyelesaian — Kecepatan Bank Best/Tanya Dek M merespons dan menyelesaikan layanan</label>
+            <select id="skmU3" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
+              <option value="2">2 - Kurang Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="skmU4" class="block text-[11px] font-bold text-slate-700 mb-1">4. Biaya/Tarif — Kesesuaian layanan Bank Best yang gratis, tanpa pungutan tersembunyi</label>
+            <select id="skmU4" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
+              <option value="2">2 - Kurang Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="skmU5" class="block text-[11px] font-bold text-slate-700 mb-1">5. Produk Spesifikasi Jenis Pelayanan — Kesesuaian hasil layanan, jawaban Dek M, skor, dan rekomendasi dengan kebutuhan peserta</label>
+            <select id="skmU5" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
+              <option value="2">2 - Kurang Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="skmU6" class="block text-[11px] font-bold text-slate-700 mb-1">6. Kompetensi Pelaksana — Kemampuan Dek M/admin memahami pertanyaan dan memberikan solusi yang tepat</label>
+            <select id="skmU6" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
+              <option value="2">2 - Kurang Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="skmU7" class="block text-[11px] font-bold text-slate-700 mb-1">7. Perilaku Pelaksana — Keramahan, kesopanan, dan responsivitas Dek M/admin saat melayani</label>
+            <select id="skmU7" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
+              <option value="2">2 - Kurang Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="skmU8" class="block text-[11px] font-bold text-slate-700 mb-1">8. Penanganan Pengaduan, Saran, dan Masukan — Kejelasan pengelola pengaduan serta tindak lanjut saran/masukan peserta</label>
             <select id="skmU8" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Dikelola Sangat Baik</option>
-              <option value="3" selected>3 - Dikelola dengan Baik</option>
-              <option value="2">2 - Kurang Terkelola</option>
-              <option value="1">1 - Tidak Ada / Tidak Berfungsi</option>
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
+              <option value="2">2 - Kurang Baik</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
             </select>
           </div>
 
           <div class="sm:col-span-2">
-            <label for="skmU9" class="block text-[11px] font-bold text-slate-700 mb-1">
-9. Sarana dan Prasarana (Kestabilan, Kecepatan &amp; Keamanan)
-            </label>
+            <label for="skmU9" class="block text-[11px] font-bold text-slate-700 mb-1">9. Sarana dan Prasarana — Kenyamanan sarana, prasarana, fasilitas, sistem informasi, serta pelayanan khusus Ramah Tuli &amp; Buta</label>
             <select id="skmU9" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-blue-600 outline-none">
-              <option value="4">4 - Sangat Baik / Stabil</option>
-              <option value="3" selected>3 - Baik / Lancar</option>
+              <option value="4">4 - Sangat Baik</option>
+              <option value="3" selected>3 - Baik</option>
               <option value="2">2 - Kurang Baik</option>
-              <option value="1">1 - Bermasalah / Lambat</option>
+              <option value="1">1 - Sangat Kurang Baik</option>
             </select>
           </div>
         </div>
@@ -2126,7 +2111,7 @@
           </button>
         </div>
 
-        <p id="dashSurveyStatusText" class="hidden text-xs font-semibold rounded-xl p-3"></p>
+        <p id="dashSurveyStatusText" role="status" aria-live="polite" class="hidden text-xs font-semibold rounded-xl p-3"></p>
       </form>
     </div>
   </div>
@@ -2172,10 +2157,10 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=64"></script>
+  <script src="js/dashboard.js?v=65"></script>
   <script src="js/skb-bank.js?v=2"></script>
   <script src="js/skb.js?v=55"></script>
-  <script src="js/exam.js?v=42"></script>
+  <script src="js/exam.js?v=43"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script>
 <script>
 function openRamahTuli(){
