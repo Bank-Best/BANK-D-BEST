@@ -2095,7 +2095,7 @@ async function sendDeskRealtimeReply_(participantKey, participantName, rawText) 
         pengirim_key: DESK_ADMIN_CREDENTIALS.adminKey,
         nama_penerima: participantName || pKey,
         penerima_key: pKey,
-        pesan: withDeskDisclaimer_(reply.text),
+        pesan: reply.final ? withDeskDisclaimer_(reply.text) : reply.text,
         gambar_data: ""
       })
     });
@@ -2197,7 +2197,9 @@ async function sendChatMessage(event) {
       ? `[D-BEST DESK - ${document.getElementById("consultTopicSelect")?.value || "Konsultasi"}] ${rawText}`
       : (rawText || (imagePayload ? "[Mengirim gambar]" : ""))
   );
-  if (isConsultMode && deskAdminLoggedIn && rawText) {
+  const isAdminClosingReply = isConsultMode && deskAdminLoggedIn && rawText &&
+    document.getElementById("deskAdminClosingReply")?.checked;
+  if (isAdminClosingReply) {
     outgoingText = withDeskDisclaimer_(outgoingText);
   }
 
@@ -2245,6 +2247,8 @@ async function sendChatMessage(event) {
         });
       }
       if (inputEl) inputEl.value = "";
+      const closingEl = document.getElementById("deskAdminClosingReply");
+      if (closingEl) closingEl.checked = false;
       clearChatImageSelection();
       if (fbEl) {
         fbEl.textContent = (json && json.pesan) || "Pesan terkirim ke antrean penerima.";
