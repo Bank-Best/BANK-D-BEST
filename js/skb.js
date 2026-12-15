@@ -14,9 +14,12 @@
       if (typeof deskAdminLoggedIn !== "undefined" && deskAdminLoggedIn) return true;
     } catch (e) {}
     try {
+      const participantRaw = localStorage.getItem("cat_skd_logged_user_v1");
+      const participant = participantRaw ? JSON.parse(participantRaw) : null;
+      if (participant && participant.nama && String(participant.username || "").trim().toLowerCase() === "admin_dbest") return true;
       const raw = localStorage.getItem("dbest_desk_admin_session_v1") || sessionStorage.getItem("dbest_desk_admin_session_v1");
       const parsed = raw ? JSON.parse(raw) : null;
-      return Boolean(parsed && parsed.loggedIn === true && parsed.username === "admin_dbest");
+      return Boolean(parsed && parsed.loggedIn === true && parsed.username === "admin_dbest" && !parsed.viaParticipantLogin);
     } catch (e) { return false; }
   }
   function el(id) { return document.getElementById(id); }

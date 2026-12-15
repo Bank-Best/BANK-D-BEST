@@ -279,6 +279,11 @@ async function postAuthToSheet(payload) {
   return await res.json();
 }
 
+function isReservedParticipantUsername_(rawUsername) {
+  const compact = String(rawUsername || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  return ["admin", "administrator", "admindbest", "bankbest", "dekadmin"].includes(compact);
+}
+
 async function handleRegisterSubmit() {
   const regNameEl = document.getElementById("regFullNameInput");
   if (regNameEl) applyAutoCapitalizeToInput(regNameEl, true);
@@ -293,7 +298,7 @@ async function handleRegisterSubmit() {
     showAuthFeedback(nameErr, true);
     return;
   }
-  if (["admin","administrator"].includes(rawUsername.toLowerCase())) { showAuthFeedback("Peringatan: username Admin/Administrator tidak boleh dipakai. Gunakan username lain.", true); return; }
+  if (isReservedParticipantUsername_(rawUsername)) { showAuthFeedback("Peringatan: username itu khusus Admin Dek M dan tidak boleh dipakai peserta. Gunakan username lain.", true); return; }
   if (!rawUsername || rawUsername.length < 3) {
     showAuthFeedback("Username minimal 3 karakter.", true);
     return;
@@ -608,8 +613,10 @@ function applyLoggedUserToUI() {
 
   if (loggedUser && loggedUser.nama) {
     const unameLabel = loggedUser.username ? `@${loggedUser.username}` : "";
+    const isAdminDekM = normalizeUsernameKey(loggedUser.username || "") === "admin_dbest";
+    if (typeof loadDeskAdminSession_ === "function") loadDeskAdminSession_();
     if (badge) {
-      badge.textContent = `Peserta: ${loggedUser.nama}`;
+      badge.textContent = isAdminDekM ? `Admin Dek M: ${loggedUser.nama}` : `Peserta: ${loggedUser.nama}`;
       badge.classList.remove("hidden");
     }
     if (logoutBtn) logoutBtn.classList.remove("hidden");
@@ -637,6 +644,7 @@ function applyLoggedUserToUI() {
       loginName.value = loggedUser.username || loggedUser.nama;
     }
   } else {
+    if (typeof loadDeskAdminSession_ === "function") loadDeskAdminSession_();
     if (badge) badge.classList.add("hidden");
     if (logoutBtn) logoutBtn.classList.add("hidden");
     if (formsBox) formsBox.classList.remove("hidden");
@@ -651,6 +659,7 @@ function logoutParticipant() {
   if (!confirm("Keluar dari sesi login saat ini?")) return;
   loggedUser = null;
   localStorage.removeItem(AUTH_STORAGE_KEY);
+  try { localStorage.removeItem("dbest_desk_admin_session_v1"); sessionStorage.removeItem("dbest_desk_admin_session_v1"); } catch (err) {}
   applyLoggedUserToUI();
   renderAttemptHistory();
   renderDashboardUserPreviousExams();
@@ -753,6 +762,10 @@ async function saveParticipantProfile(goToSetupAfterSave = false) {
   const nameErr = validateParticipantNameRules(fullName);
   if (nameErr) {
     showProfileFeedback(nameErr, true);
+    return;
+  }
+  if (isReservedParticipantUsername_(rawUser) && normalizeUsernameKey(loggedUser?.username || "") !== "admin_dbest") {
+    showProfileFeedback("Username itu khusus Admin Dek M dan tidak boleh dipakai peserta.", true);
     return;
   }
   if (!educationVal) {

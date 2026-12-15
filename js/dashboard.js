@@ -3156,10 +3156,36 @@ let deskAdminLoggedIn = false;
 let deskAdminReplyTargetKey = "";
 let deskAdminReplyTargetName = "";
 
+function participantUsernameIsAdminDekM_() {
+  try {
+    if (typeof loggedUser !== "undefined" && loggedUser && String(loggedUser.username || "").trim().toLowerCase() === DESK_ADMIN_CREDENTIALS.username) return true;
+    const raw = localStorage.getItem(typeof AUTH_STORAGE_KEY !== "undefined" ? AUTH_STORAGE_KEY : "cat_skd_logged_user_v1");
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Boolean(parsed && parsed.nama && String(parsed.username || "").trim().toLowerCase() === DESK_ADMIN_CREDENTIALS.username);
+  } catch (err) { return false; }
+}
+
 function hasDeskAdminSession_() {
+  // Ketetapan Bang Best: login peserta username persis admin_dbest
+  // langsung jadi Admin Dek M, tanpa form akses Admin lagi.
+  if (participantUsernameIsAdminDekM_()) {
+    const sessionValue = JSON.stringify({
+      loggedIn: true,
+      username: DESK_ADMIN_CREDENTIALS.username,
+      loginAt: Date.now(),
+      viaParticipantLogin: true
+    });
+    try { localStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
+    try { sessionStorage.setItem(DESK_ADMIN_SESSION_KEY, sessionValue); } catch (err) {}
+    return true;
+  }
   try {
     const raw = (localStorage.getItem(DESK_ADMIN_SESSION_KEY)||sessionStorage.getItem(DESK_ADMIN_SESSION_KEY));
     const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && parsed.viaParticipantLogin && !participantUsernameIsAdminDekM_()) {
+      try { localStorage.removeItem(DESK_ADMIN_SESSION_KEY); sessionStorage.removeItem(DESK_ADMIN_SESSION_KEY); } catch (err) {}
+      return false;
+    }
     return Boolean(parsed && parsed.loggedIn === true && parsed.username === DESK_ADMIN_CREDENTIALS.username);
   } catch (err) { return false; }
 }
@@ -3291,6 +3317,10 @@ async function handleDeskAdminLogin() {
 }
 
 function handleDeskAdminLogout() {
+  if (participantUsernameIsAdminDekM_()) {
+    showDeskAdminFeedback_("Admin aktif dari login peserta admin_dbest. Untuk keluar Admin, keluar dari akun peserta admin_dbest.");
+    return;
+  }
   deskAdminLoggedIn = false;
   deskAdminReplyTargetKey = "";
   deskAdminReplyTargetName = "";
@@ -3472,7 +3502,7 @@ function openDeskAdminFromAvatar() {
     if (typeof refreshSkbAdminPreviewButton === "function") refreshSkbAdminPreviewButton();
     loadChatMessages(true, false).then(() => document.getElementById("deskAdminQueueWrapper")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   } else {
-    showDeskAdminFeedback_("Login Admin sekali saja di perangkat ini. Username sudah admin_dbest, tinggal isi password. Sesudah itu klik avatar Dek M langsung masuk Admin.");
+    showDeskAdminFeedback_("Login peserta dengan username admin_dbest langsung jadi Admin Dek M. Bila belum login peserta, isi password Admin di sini.");
     const passInput = document.getElementById("deskAdminPassInput");
     if (passInput) passInput.focus();
     if (adminPortalBox) adminPortalBox.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3743,7 +3773,7 @@ function openBankBestDeepLink_(forcedTarget) {
           adminPortalBox.dataset.userToggled = "1";
           adminPortalBox.classList.remove("hidden");
         }
-        showDeskAdminFeedback_("SKB masih Coming Soon untuk peserta. Khusus Bang Best: login Admin sekali di sini, username sudah admin_dbest. Sesudah berhasil otomatis masuk Test SKB dan berikutnya langsung Admin.");
+        showDeskAdminFeedback_("SKB masih Coming Soon untuk peserta. Khusus Bang Best: login peserta username admin_dbest langsung jadi Admin dan masuk Test SKB, atau isi password Admin di sini.");
         panel.scrollIntoView({ behavior: "smooth", block: "start" });
         const passInput = document.getElementById("deskAdminPassInput");
         if (passInput) setTimeout(() => passInput.focus({ preventScroll: true }), 350);
