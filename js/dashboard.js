@@ -1954,6 +1954,69 @@ async function loadChatMessages(refreshRecipients = false, markRead = false) {
   }
 }
 
+const DESK_REALTIME_REPLIED_KEY = "dbest_desk_realtime_replied_v1";
+const deskRealtimeInFlight_ = new Set();
+
+function buildDeskRealtimeReply_(rawText) {
+  const text = String(rawText || "").replace(/^\[[^\]]*\]\s*/, "").trim();
+  const t = text.toLowerCase();
+  if (/\b(love\s*(you|u)|sayang|cinta|i\s*love|aku\s*sayang|saya\s*sayang)\b/.test(t)) {
+    return { final: true, text: "I Like You, tapi saya istrinya Bang Best, semoga kita berteman aja" };
+  }
+  if (/ijazah/.test(t)) {
+    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih Kak. Untuk CPNS 2026, ijazah tidak wajib diunggah sebagai dokumen persyaratan formasi. Yang wajib umumnya transkrip nilai asli digabung bukti akreditasi, serta satu dokumen gabungan Surat Lamaran dan Pernyataan bermeterai. Data dan scan ijazah tetap disiapkan untuk profil SSCASN, syarat khusus instansi, dan pemberkasan setelah lulus. Tetap cek pengumuman resmi instansi/SSCASN ya Kak." };
+  }
+  if (/(perbedaan|beda|tidak sama|tidak sesuai).*(data|gelar|nama|tanggal lahir|dokumen)|(data|gelar|nama).*(berbeda|beda|tidak sama)/.test(t)) {
+    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih Kak, agar arahannya tepat mohon lengkapi detail perbedaannya ya: data/gelar apa yang berbeda, tertulis bagaimana di ijazah/transkrip, dan tertulis bagaimana di KTP/KK atau berkas lainnya? Sebutkan juga instansi/formasi dan tahapan seleksinya bila ada. Jangan kirim NIK, nomor KK, kata sandi, atau data pribadi sensitif di chat ini." };
+  }
+  if (/(donasi|traktir|kopi|dukungan dana)/.test(t)) {
+    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih dukungannya Kak. Donasi bisa lewat menu Donasi / Traktir Kopi di portal Bank-Dbest. Tulis komentar dukungan yang positif saja ya Kak, komentar berbahaya akan tersaring otomatis." };
+  }
+  if (/(skd|tryout|try out|soal|twk|tiu|tkp|simulasi cat)/.test(t)) {
+    return { final: true, text: "[Balasan Admin D-BEST DESK] Untuk latihan, silakan buka menu Test SKD di portal Bank-Dbest ya Kak. SKD terdiri dari TWK 30 soal, TIU 35 soal, dan TKP 45 soal. Ambang batas umum: TWK 65, TIU 80, TKP 166. Semangat latihannya Kak." };
+  }
+  if (/(pemberkasan|daftar ulang|berkas|dokumen|administrasi|sscasn|skck|legalisir|transkrip|akreditasi)/.test(t)) {
+    return { final: true, text: "[Balasan Admin D-BEST DESK] Terima kasih Kak. Untuk pemberkasan/daftar ulang, siapkan dokumen asli dan scan berwarna yang jelas, unggah lebih awal sebelum batas waktu, dan ikuti checklist pada pengumuman resmi instansi/SSCASN karena ketentuan bisa berbeda antar instansi. Bila ada kendala khusus, tuliskan detail tahap, instansi/formasi, dan kendalanya di sini ya Kak. Jangan kirim NIK, nomor KK, kata sandi, atau data sensitif." };
+  }
+  return { final: false, text: "[Balasan Admin D-BEST DESK - Realtime] Terima kasih Kak, pertanyaan Kakak sudah diterima Admin Dek M dan sedang dicek. Mohon menunggu jawaban lanjutan dari Admin ya Kak. Bila ada detail tambahan (tahap seleksi, instansi/formasi, dan inti kendala), silakan tuliskan di sini. Jangan kirim NIK, nomor KK, kata sandi, atau data pribadi sensitif." };
+}
+
+async function sendDeskRealtimeReply_(participantKey, participantName, rawText) {
+  const pKey = normalizeChatUserKey(participantKey);
+  if (!pKey || pKey === normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey)) return;
+  const fingerprint = `${pKey}|${Date.now()}|${String(rawText || "").slice(0, 200)}`;
+  if (deskRealtimeInFlight_.has(fingerprint)) return;
+  deskRealtimeInFlight_.add(fingerprint);
+  try {
+    const endpoint = getScriptEndpoint();
+    if (!endpoint || endpoint.includes("TEMPEL_URL")) return;
+    const reply = buildDeskRealtimeReply_(rawText);
+    await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "send_chat",
+        kategori_desk: reply.final ? "Konsultasi - Balasan Admin Realtime" : "Konsultasi - Balasan Admin Realtime Awal",
+        nama_pengirim: DESK_ADMIN_CREDENTIALS.adminLabel,
+        pengirim_key: DESK_ADMIN_CREDENTIALS.adminKey,
+        nama_penerima: participantName || pKey,
+        penerima_key: pKey,
+        pesan: reply.text,
+        gambar_data: ""
+      })
+    });
+    try {
+      const prev = JSON.parse(localStorage.getItem(DESK_REALTIME_REPLIED_KEY) || "[]");
+      prev.push(fingerprint);
+      localStorage.setItem(DESK_REALTIME_REPLIED_KEY, JSON.stringify(prev.slice(-100)));
+    } catch (err) {}
+  } catch (err) {
+    console.warn("Balasan realtime Desk gagal:", err);
+  } finally {
+    deskRealtimeInFlight_.delete(fingerprint);
+  }
+}
+
 async function sendChatMessage(event) {
   if (event) event.preventDefault();
   if (typeof isExamActive !== "undefined" && isExamActive) {
@@ -2089,6 +2152,12 @@ async function sendChatMessage(event) {
         fbEl.textContent = (json && json.pesan) || "Pesan terkirim ke antrean penerima.";
         fbEl.className = "text-xs font-semibold text-emerald-700";
         fbEl.classList.remove("hidden");
+      }
+      if (isConsultMode && !deskAdminLoggedIn && normalizeChatUserKey(recipientKey) === normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey)) {
+        await sendDeskRealtimeReply_(myKey, senderName, rawText || sentMsgText);
+        if (fbEl) {
+          fbEl.textContent = "Pesan terkirim dan sudah dibalas Admin Dek M.";
+        }
       }
       await loadChatMessages(false, false);
     } else {
