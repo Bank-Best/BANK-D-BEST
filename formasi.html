@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formasi SSCASN — Bank-Dbest</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(160deg,#3b0a12,#6d1220 55%,#8a1c2e);min-height:100vh;color:#2b0a0f;padding:22px 14px 90px}
+.wrap{max-width:980px;margin:0 auto}h1{text-align:center;color:#fff;margin:6px 0 4px;font-size:30px}.sub{text-align:center;color:#f3d27a;font-weight:bold;line-height:1.5;margin-bottom:16px}
+.panel{background:rgba(255,247,224,.98);border:2px solid #d4af37;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.note{font-size:14px;line-height:1.6}.note a{color:#8a1c2e;font-weight:bold}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.tab,select,input{font-family:inherit;font-size:15px;border-radius:12px;border:2px solid #d4af37;padding:10px 12px}
+button.tab{background:#fff7e0;color:#6d1220;font-weight:bold;cursor:pointer}button.tab.active{background:#6d1220;color:#f3d27a}
+input{flex:1;min-width:180px}select{background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fffdf4;border:2px solid #e5c15c;border-radius:16px;padding:14px}
+.card h2{margin:0 0 8px;font-size:19px;color:#6d1220}.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:bold;margin-bottom:8px}
+.longgar{background:#d9f2df;color:#14532d}.sedang{background:#fde68a;color:#713f12}.ketat{background:#fecaca;color:#7f1d1d}
+.peluang{background:#14532d;color:#fff}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px dashed #e5c15c;font-size:14px}.row b{text-align:right}
+.back{display:inline-block;color:#f3d27a;font-weight:bold;margin-bottom:8px}
+.dek-m-photo{position:fixed;right:14px;bottom:14px;width:76px;height:76px;border-radius:50%;border:3px solid #d4af37;box-shadow:0 8px 22px rgba(0,0,0,.45);background:#fff7e0;z-index:10;overflow:hidden}
+.dek-m-photo img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:480px){h1{font-size:26px}.dek-m-photo{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="menu.html">← Kembali ke Menu Bank-Dbest</a>
+<h1>📋 Formasi SSCASN</h1>
+<div class="sub">Formasi sepi pelamar &amp; banyak pelamar per instansi<br>Data BKN 14 Desember 2026 pukul 14.30 WIB</div>
+<div class="panel note">
+<b>Total:</b> 1.478.338 pelamar memilih formasi, 736.506 sudah submit, 142.954 kursi di 23 instansi.
+Angka berubah setiap hari sampai pendaftaran ditutup. Ini data <b>per instansi</b>, bukan per jabatan/formasi kosong:
+BKN tidak merilis jumlah pelamar per jabatan selama pendaftaran, jadi jabatan persis, kualifikasi, dan lokasi wajib dicek di SSCASN resmi
+<a href="https://sscasn.bkn.go.id" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.
+Sumber pelamar/submit: infografik resmi BKN (@BKNgoidofficial) 14 Desember 2026 pukul 14.30 WIB, dirangkum
+<a href="https://analitica.id/tools/jumlah-pendaftar-cpns-2026" target="_blank" rel="noopener">Analitica</a>;
+jumlah kursi dari rekap SSCASN/pengumuman instansi.
+</div>
+<div class="panel controls">
+<button class="tab active" data-filter="semua">Semua</button>
+<button class="tab" data-filter="sepi">Sepi / Longgar</button>
+<button class="tab" data-filter="banyak">Banyak / Ketat</button>
+<input id="cari" type="search" placeholder="Cari nama instansi...">
+<select id="urut" aria-label="Urutkan rasio">
+<option value="naik">Rasio terendah dulu</option>
+<option value="turun">Rasio tertinggi dulu</option>
+</select>
+</div>
+<div id="daftar" class="grid"></div>
+<div class="panel note">Cara membaca: <b>pelamar per kursi</b> = pelamar memilih formasi dibagi kursi instansi.
+<b>Submit per kursi</b> = yang sudah menuntaskan pendaftaran dibagi kursi, lebih dekat ke persaingan riil.
+Label Longgar bila pelamar per kursi di bawah 5, Sedang 5–15, Ketat di atas 15.
+Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi tetap menentukan.</div>
+</div>
+<a class="dek-m-photo" href="./#desk" aria-label="Dek M — langsung ke Desk Bank-Dbest" title="Klik foto Dek M, langsung ke Desk"><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
+<script>
+(function(){
+  try{
+    var raw=localStorage.getItem("cat_skd_logged_user_v1");
+    var user=raw?JSON.parse(raw):null;
+    if(!user||!user.nama){window.location.replace("./#formasi");return;}
+  }catch(e){window.location.replace("./#formasi");return;}
+
+  var DATA=[
+    ["Kemenkes — Kementerian Kesehatan",12612,36228,17509],
+    ["Kemenhut — Kementerian Kehutanan",70000,234001,123684],
+    ["Kemdiktisaintek — Kementerian Pendidikan Tinggi, Sains, dan Teknologi",10456,46275,18411],
+    ["Kejaksaan RI — Kejaksaan Republik Indonesia",1660,7366,2254],
+    ["Kemenag — Kementerian Agama",5840,26174,14466],
+    ["MA — Mahkamah Agung RI",4430,61917,18793],
+    ["Kemendukbangga/BKKBN",1049,16963,7496],
+    ["BPS — Badan Pusat Statistik",7285,121824,63441],
+    ["Kemenkeu — Kementerian Keuangan",1915,33126,17106],
+    ["Kemenimipas — Kementerian Imigrasi dan Pemasyarakatan",10629,196070,102614],
+    ["BIN — Badan Intelijen Negara",300,5626,1119],
+    ["Polri — Kepolisian Negara Republik Indonesia",750,14545,5380],
+    ["KKP — Kementerian Kelautan dan Perikanan",2132,42248,22189],
+    ["Kemlu — Kementerian Luar Negeri",285,5681,1937],
+    ["Kemendikdasmen — Kementerian Pendidikan Dasar dan Menengah",3187,66520,25791],
+    ["BPKP — Badan Pengawasan Keuangan dan Pembangunan",2007,62884,33916],
+    ["BGN — Badan Gizi Nasional",1618,56712,24853],
+    ["Kementan — Kementerian Pertanian",2364,84075,43888],
+    ["BPK — Badan Pemeriksa Keuangan",952,41366,18761],
+    ["Kemenkop — Kementerian Koperasi",986,47774,26338],
+    ["BSSN — Badan Siber dan Sandi Negara",200,20811,4143],
+    ["Kemenkum — Kementerian Hukum",1297,141086,80202],
+    ["KemenHAM — Kementerian Hak Asasi Manusia",1000,109066,62215]
+  ].map(function(r){return{nama:r[0],kursi:r[1],pelamar:r[2],submit:r[3],rasio:r[2]/r[1],submitRasio:r[3]/r[1]};});
+
+  var filter="semua";
+  function fmt(n){return n.toLocaleString("id-ID");}
+  function des(n){return n.toFixed(2).replace(".",",");}
+  function label(r){return r<5?"Longgar":(r<=15?"Sedang":"Ketat");}
+  function render(){
+    var q=document.getElementById("cari").value.toLowerCase();
+    var urut=document.getElementById("urut").value;
+    var rows=DATA.filter(function(d){
+      if(q&&d.nama.toLowerCase().indexOf(q)<0)return false;
+      if(filter==="sepi")return d.rasio<5;
+      if(filter==="banyak")return d.rasio>15;
+      return true;
+    }).sort(function(a,b){return urut==="naik"?a.rasio-b.rasio:b.rasio-a.rasio;});
+    document.getElementById("daftar").innerHTML=rows.map(function(d){
+      var lab=label(d.rasio);
+      var peluang=d.submitRasio<1?' <span class="badge peluang">Peluang: submit &lt; kursi</span>':"";
+      return '<article class="card"><h2>'+d.nama+'</h2>'+
+        '<span class="badge '+lab.toLowerCase()+'">'+lab+'</span>'+peluang+
+        '<div class="row"><span>Kursi formasi</span><b>'+fmt(d.kursi)+'</b></div>'+
+        '<div class="row"><span>Pelamar</span><b>'+fmt(d.pelamar)+'</b></div>'+
+        '<div class="row"><span>Sudah submit</span><b>'+fmt(d.submit)+'</b></div>'+
+        '<div class="row"><span>Pelamar per kursi</span><b>'+des(d.rasio)+'</b></div>'+
+        '<div class="row"><span>Submit per kursi</span><b>'+des(d.submitRasio)+'</b></div></article>';
+    }).join("")||'<div class="panel">Tidak ada instansi yang cocok.</div>';
+  }
+  document.querySelectorAll("button.tab").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll("button.tab").forEach(function(x){x.classList.remove("active");});
+      b.classList.add("active");filter=b.dataset.filter;render();
+    });
+  });
+  document.getElementById("cari").addEventListener("input",render);
+  document.getElementById("urut").addEventListener("change",render);
+  render();
+})();
+</script>
+</body>
+</html>

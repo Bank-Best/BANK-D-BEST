@@ -3490,6 +3490,7 @@ function bankBestDeepLinkTarget_() {
     if (hash === "skb" || go === "skb") return "skb";
     if (["desk","dbest-desk","chatpanel"].includes(hash) || go === "desk" || params.has("desk")) return "desk";
     if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
+    if (["formasi","formasi-sscasn","sscasn"].includes(hash) || go === "formasi") return "formasi";
   } catch (err) {}
   return "";
 }
@@ -3514,7 +3515,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Test SKD",skb:"SKB",desk:"Desk Bank-Best",donasi:"Donasi"}[target] || target;
+    const label = {skd:"Test SKD",skb:"SKB",desk:"Desk Bank-Best",donasi:"Donasi",formasi:"Formasi SSCASN"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3539,6 +3540,7 @@ function openBankBestDeepLink_(forcedTarget) {
   const target = forcedTarget || bankBestDeepLinkTarget_();
   if (!target) return;
   if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_(target); return; }
+  if (target === "formasi") { window.location.href = "formasi.html"; return; }
   if (target === "skd") {
     if (typeof closeChatPanel === "function") closeChatPanel();
     if (typeof showScreen === "function") showScreen("setup");
