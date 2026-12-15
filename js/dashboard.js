@@ -3617,7 +3617,7 @@ function bankBestDeepLinkTarget_() {
     if (["donasi","traktir-kopi","kopi"].includes(hash) || go === "donasi") return "donasi";
     if (["formasi-cocok","cocok","lulusan"].includes(hash) || go === "formasi-cocok") return "formasi-cocok";
     if (["formasi","formasi-sscasn","sscasn"].includes(hash) || go === "formasi") return "formasi";
-    if (["tuli","ramah-tuli"].includes(hash) || go === "tuli") return "tuli";
+    if (["tuli","ramah-tuli","buta","ramah-buta","aksesibilitas"].includes(hash) || go === "tuli") return "tuli";
   } catch (err) {}
   return "";
 }
@@ -3642,7 +3642,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli"}[target] || target;
+    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3742,6 +3742,77 @@ function openBankBestDeepLink_(forcedTarget) {
   } catch (err) {}
   panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+/* Suara Tanya Dek M: bicara untuk bertanya + dengarkan jawaban (Ramah Tuli & Buta) */
+function voiceChatStatus_(text) {
+  const el = document.getElementById("voiceChatStatus");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("hidden");
+}
+function voiceAskDekM() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const input = document.getElementById("chatMessageInput");
+  const btn = document.getElementById("voiceAskBtn");
+  if (!SR) {
+    voiceChatStatus_("Maaf, browser ini tidak mendukung bertanya dengan suara. Silakan tulis pertanyaanmu sebagai teks, atau pakai Chrome terbaru dan izinkan mikrofon.");
+    if (input) input.focus();
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "id-ID";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  if (btn) btn.textContent = "🎤 Mendengarkan… silakan bicara";
+  voiceChatStatus_("Mendengarkan… silakan ucapkan pertanyaanmu dalam bahasa Indonesia.");
+  rec.onresult = (e) => {
+    const heard = String(e.results[0][0].transcript || "").trim();
+    if (input && heard) {
+      input.value = heard.slice(0, 400);
+      input.focus();
+    }
+    voiceChatStatus_(heard
+      ? "Terdengar: \u201C" + heard + "\u201D. Periksa tulisannya, lalu tekan Kirim Pesan."
+      : "Suara tidak terdengar jelas. Coba lagi, atau tulis pertanyaanmu sebagai teks.");
+  };
+  rec.onerror = (e) => {
+    voiceChatStatus_(e.error === "not-allowed"
+      ? "Mikrofon belum diizinkan. Izinkan mikrofon di browser, lalu tekan Bicara lagi. Pertanyaan tetap bisa ditulis sebagai teks."
+      : "Suara tidak terdengar jelas. Coba lagi dekat mikrofon, atau tulis pertanyaanmu sebagai teks.");
+  };
+  rec.onend = () => { if (btn) btn.textContent = "🎤 Bicara"; };
+  try { rec.start(); } catch (err) {
+    voiceChatStatus_("Bertanya dengan suara tidak bisa dimulai di browser ini. Silakan tulis pertanyaanmu sebagai teks.");
+  }
+}
+function voiceListenDekM() {
+  if (!("speechSynthesis" in window)) {
+    voiceChatStatus_("Maaf, browser ini tidak mendukung mendengarkan jawaban dengan suara. Jawaban Dek M tetap bisa dibaca sebagai teks di atas.");
+    return;
+  }
+  const adminKey = typeof DESK_ADMIN_CREDENTIALS !== "undefined"
+    ? normalizeChatUserKey(DESK_ADMIN_CREDENTIALS.adminKey) : "admin_dbest";
+  const answers = (Array.isArray(cachedChatMessages) ? cachedChatMessages : [])
+    .filter(m => normalizeChatUserKey(m.pengirim_key || "") === adminKey && String(m.pesan || "").trim());
+  const last = answers.length ? String(answers[answers.length - 1].pesan) : "";
+  const clean = last.replace(/\[Balasan Dek M[^\]]*\]\s*/g, "").replace(/https?:\/\/\S+/g, "tautan di layar").trim();
+  if (!clean) {
+    voiceChatStatus_("Belum ada jawaban Dek M yang bisa didengarkan. Tulis atau ucapkan pertanyaanmu dulu ya.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(clean.slice(0, 1200));
+  utter.lang = "id-ID";
+  utter.rate = 0.95;
+  const voices = window.speechSynthesis.getVoices();
+  const idVoice = voices.find(v => /^id/i.test(v.lang || ""));
+  if (idVoice) utter.voice = idVoice;
+  utter.onstart = () => voiceChatStatus_("🔊 Membacakan jawaban Dek M… tekan Dengarkan Jawaban lagi untuk mengulang dari awal.");
+  utter.onend = () => voiceChatStatus_("Selesai membacakan jawaban Dek M. Teks jawabannya tetap ada di atas.");
+  utter.onerror = () => voiceChatStatus_("Suara tidak bisa diputar di browser ini. Jawaban Dek M tetap bisa dibaca sebagai teks di atas.");
+  window.speechSynthesis.speak(utter);
+}
+
 // Nama lama dipertahankan
 function openDeskFromDeepLink_() { openBankBestDeepLink_(); }
 

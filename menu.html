@@ -36,11 +36,23 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 .menu-tip.show{opacity:1;transform:translateY(0)}
 [data-tip]:focus-visible{outline:3px solid #d4af37;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.menu-tip{transition:none}}
+/* Ramah Buta: garis fokus keyboard terlihat jelas */
+:focus-visible{outline:3px solid #f59e0b !important;outline-offset:3px !important;box-shadow:0 0 0 5px rgba(109,18,32,.55) !important}
+.skip-link{position:absolute;left:12px;top:-80px;z-index:10000;background:#351019;color:#fff8e6;border:2px solid #d4af37;border-radius:12px;padding:12px 16px;font-weight:800;text-decoration:none}
+.skip-link:focus{top:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.voice-box{margin-top:18px;text-align:center;background:rgba(255,250,240,.98);border:1px solid #d4af37;border-radius:20px;padding:16px;box-shadow:0 10px 26px rgba(43,7,14,.25)}
+.voice-btn{font-family:inherit;font-size:18px;font-weight:900;color:#fff;background:linear-gradient(120deg,#6d1220,#8a1c2e);border:2px solid #d4af37;border-radius:16px;padding:14px 22px;cursor:pointer;min-height:56px}
+.voice-btn.listening{background:linear-gradient(120deg,#14532d,#166534)}
+#voiceMenuStatus{color:#351019;font-size:15px;font-weight:700;line-height:1.55;margin:12px 4px 2px}
+
 
 </style>
 </head>
 <body>
-<div class="wrap">
+<a class="skip-link" href="#isiUtama">Lewati ke menu utama Portal Bank Best</a>
+<div class="wrap" id="isiUtama" role="main" tabindex="-1">
 <h1>Portal Bank Best</h1>
 <div class="sub">Bank Digital, Bimbingan, Evaluasi &amp; Simulasi Tes<br>Wajib login peserta</div>
 <div class="menu-grid">
@@ -51,7 +63,11 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 <a class="btn" href="./#formasi-cocok" data-tip="Isi jenjang dan jurusan, Dek M pilihkan jabatan formasi resmi yang cocok untukmu."><b>🧭 Kompas Formasi</b><span>Dek M bantu pilihkan formasi sesuai jurusanmu</span></a>
 <a class="btn" href="./#desk" data-tip="Bertanya lewat teks ke Dek M soal pemberkasan, formasi, dan persiapan tes."><b>💬 Tanya Dek M</b><span>Tempat Bertanya, Dukungan Efektif &amp; Solusi Komprehensif dari Dek M</span></a>
 <a class="btn" href="./#donasi" data-tip="Traktir kopi dan kirim komentar dukungan untuk Bank Best."><b>☕ Support Bank Best</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
-<a class="btn" href="./#tuli" data-tip="Panduan serba teks dan visual tanpa suara, teks besar kontras, dan langkah tertulis."><b>📖 Ramah Tuli</b><span>Panduan serba teks &amp; visual, tanpa suara</span></a>
+<a class="btn" href="./#tuli" data-tip="Panduan aksesibilitas serba teks, visual, suara, dan pembaca layar untuk peserta Tuli dan Buta."><b>📖 Ramah Tuli &amp; Buta</b><span>Panduan teks, visual, suara &amp; pembaca layar</span></a>
+</div>
+<div class="voice-box">
+<button class="voice-btn" type="button" id="voiceMenuBtn" data-tip="Tekan lalu ucapkan nama menu, misalnya Arena SKD atau Tanya Dek M.">🎤 Bicara Pilih Menu</button>
+<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Radar SSCASN, Kompas Formasi, Tanya Dek M, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
 </div>
 </div>
 <a class="dek-m-photo" href="./?v=65#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
@@ -97,6 +113,9 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
   function hide(){ tip.classList.remove('show'); }
   document.querySelectorAll('[data-tip]').forEach(function(el){
     el.setAttribute('aria-describedby','menuTip');
+    var tipText=el.getAttribute('data-tip')||'';
+    var label=el.getAttribute('aria-label')||el.textContent.replace(/\s+/g,' ').trim();
+    if(tipText && label.indexOf(tipText)===-1) el.setAttribute('aria-label',label+'. '+tipText);
     el.addEventListener('mouseenter',function(){show(el);});
     el.addEventListener('mouseleave',hide);
     el.addEventListener('focus',function(){show(el);});
@@ -119,6 +138,62 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
   });
   window.addEventListener('scroll',hide,{passive:true});
   window.addEventListener('resize',hide);
+})();
+</script>
+
+<script>
+/* Perintah suara Portal Bank Best */
+(function(){
+  var btn=document.getElementById('voiceMenuBtn');
+  var status=document.getElementById('voiceMenuStatus');
+  if(!btn||!status) return;
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  function say(text){ status.textContent=text; }
+  if(!SR){
+    btn.addEventListener('click',function(){
+      say('Maaf, browser ini tidak mendukung perintah suara. Silakan tekan menu langsung, atau pakai Chrome terbaru dan izinkan mikrofon.');
+    });
+    return;
+  }
+  var routes=[
+    {keys:['arena skd','skd'],label:'Arena SKD',go:function(){window.location.href='./#skd';}},
+    {keys:['arena skb','skb'],label:'Arena SKB',go:function(){document.getElementById('skbBtn').click();}},
+    {keys:['radar sscasn','radar','sscasn'],label:'Radar SSCASN',go:function(){window.location.href='./#formasi';}},
+    {keys:['kompas formasi','kompas','formasi cocok'],label:'Kompas Formasi',go:function(){window.location.href='./#formasi-cocok';}},
+    {keys:['tanya dek m','tanya','dek m','desk'],label:'Tanya Dek M',go:function(){window.location.href='./#desk';}},
+    {keys:['support bank best','support','donasi','traktir'],label:'Support Bank Best',go:function(){window.location.href='./#donasi';}},
+    {keys:['ramah tuli','ramah buta','tuli','buta','aksesibilitas'],label:'Ramah Tuli & Buta',go:function(){window.location.href='./#tuli';}},
+    {keys:['portal'],label:'Portal',go:function(){window.scrollTo({top:0,behavior:'smooth'});}}
+  ];
+  btn.addEventListener('click',function(){
+    var rec=new SR();
+    rec.lang='id-ID'; rec.interimResults=false; rec.maxAlternatives=3;
+    btn.classList.add('listening'); btn.textContent='🎤 Mendengarkan… ucapkan nama menu';
+    say('Mendengarkan… ucapkan nama menu, misalnya “Arena SKD”.');
+    rec.onresult=function(e){
+      var heard='';
+      for(var i=0;i<e.results[0].length;i++){ heard+=' '+e.results[0][i].transcript; }
+      heard=heard.toLowerCase().trim();
+      var shown=e.results[0][0].transcript;
+      for(var r=0;r<routes.length;r++){
+        for(var k=0;k<routes[r].keys.length;k++){
+          if(heard.indexOf(routes[r].keys[k])!==-1){
+            say('Terdengar: “'+shown+'”. Membuka '+routes[r].label+'…');
+            setTimeout(routes[r].go,650);
+            return;
+          }
+        }
+      }
+      say('Terdengar: “'+shown+'”, tetapi menu tidak dikenali. Ucapkan misalnya “Arena SKD”, “Radar SSCASN”, atau “Tanya Dek M”.');
+    };
+    rec.onerror=function(e){
+      say(e.error==='not-allowed'
+        ? 'Mikrofon belum diizinkan. Izinkan mikrofon di browser, lalu tekan tombol bicara lagi. Menu tetap bisa ditekan langsung.'
+        : 'Suara tidak terdengar jelas. Coba lagi dekat mikrofon, atau tekan menu langsung.');
+    };
+    rec.onend=function(){ btn.classList.remove('listening'); btn.textContent='🎤 Bicara Pilih Menu'; };
+    try{ rec.start(); }catch(err){ say('Perintah suara tidak bisa dimulai di browser ini. Silakan tekan menu langsung.'); }
+  });
 })();
 </script>
 </body>

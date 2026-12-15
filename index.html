@@ -138,9 +138,16 @@
 .menu-tip.show{opacity:1;transform:translateY(0)}
 [data-tip]:focus-visible{outline:3px solid #d4af37;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.menu-tip{transition:none}}
+/* Ramah Buta: garis fokus keyboard terlihat jelas */
+:focus-visible{outline:3px solid #f59e0b !important;outline-offset:3px !important;box-shadow:0 0 0 5px rgba(109,18,32,.55) !important}
+.skip-link{position:absolute;left:12px;top:-80px;z-index:10000;background:#351019;color:#fff8e6;border:2px solid #d4af37;border-radius:12px;padding:12px 16px;font-weight:800;text-decoration:none}
+.skip-link:focus{top:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+  <a class="skip-link" href="#navHeaderControls">Lewati ke menu utama Bank Best</a>
 
   <!-- HEADER UTAMA -->
   <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
@@ -164,7 +171,7 @@
         </div>
       </div>
 
-      <div id="navHeaderControls" class="flex flex-wrap items-center gap-2">
+      <nav id="navHeaderControls" aria-label="Menu utama Bank Best" tabindex="-1" class="flex flex-wrap items-center gap-2">
         <a href="menu.html?v=65" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain." class="bg-[#6d1220] hover:bg-[#8a1c2e] border border-[#d4af37] text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Portal
         </a>
@@ -186,13 +193,13 @@
         <button type="button" onclick="openDonationModal()" data-tip="Traktir kopi dan kirim komentar dukungan untuk Bank Best." class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Support Bank Best
         </button>
-        <button type="button" onclick="openRamahTuli()" data-tip="Panduan serba teks dan visual tanpa suara, teks besar kontras, dan langkah tertulis." class="bg-white hover:bg-amber-50 text-[#6d1220] border border-[#d4af37] text-xs font-extrabold px-3 py-2 rounded-lg transition">
-          📖 Ramah Tuli
+        <button type="button" onclick="openRamahTuli()" data-tip="Panduan aksesibilitas serba teks, visual, suara, dan pembaca layar untuk peserta Tuli dan Buta." class="bg-white hover:bg-amber-50 text-[#6d1220] border border-[#d4af37] text-xs font-extrabold px-3 py-2 rounded-lg transition">
+          📖 Ramah Tuli &amp; Buta
         </button>
         <button type="button" id="logoutBtn" onclick="logoutParticipant()" class="hidden bg-slate-800 hover:bg-rose-600 text-slate-200 text-xs font-semibold px-3 py-2 rounded-lg transition">
           Keluar
         </button>
-      </div>
+      </nav>
 
       <div id="examHeaderControls" class="hidden items-center gap-3">
         <div class="hidden sm:block text-right">
@@ -1520,8 +1527,8 @@
   <section id="tuliScreen" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
     <div class="bg-white rounded-3xl shadow-sm border-2 border-[#d4af37] overflow-hidden">
       <div class="bg-gradient-to-r from-[#6d1220] via-[#8a1c2e] to-[#b97a4b] px-6 py-6 text-white">
-        <h2 class="text-3xl font-extrabold leading-tight">📖 Ramah Tuli</h2>
-        <p class="text-lg font-semibold leading-relaxed mt-2">Semua panduan di Bank Best bisa dibaca sebagai teks dan gambar. Tidak perlu mendengar suara.</p>
+        <h2 class="text-3xl font-extrabold leading-tight">📖 Ramah Tuli &amp; Buta</h2>
+        <p class="text-lg font-semibold leading-relaxed mt-2">Semua panduan di Bank Best bisa dibaca sebagai teks dan gambar, didengar dengan suara, dan dibaca pembaca layar.</p>
       </div>
       <div class="p-6 sm:p-8 space-y-6 text-slate-900">
         <div role="status" class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-5">
@@ -1544,6 +1551,16 @@
           <div class="border-2 border-slate-300 rounded-2xl p-5">
             <h3 class="text-xl font-extrabold">💬 Tanya Dek M Lewat Teks</h3>
             <p class="text-lg leading-relaxed mt-2">Tulis pertanyaanmu, Dek M menjawab dengan teks. Boleh juga kirim gambar dokumen yang ingin ditanyakan.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border-2 border-slate-300 rounded-2xl p-5">
+            <h3 class="text-xl font-extrabold">🦯 Ramah Buta &amp; Pembaca Layar</h3>
+            <p class="text-lg leading-relaxed mt-2">Menu, tombol, dan foto Dek M mempunyai label yang dibaca pembaca layar. Tekan <b>Tab</b> untuk berpindah menu berurutan, <b>Shift + Tab</b> untuk mundur, dan <b>Enter</b> untuk membuka. Garis fokus kuning terlihat jelas. Jawaban Dek M diumumkan pembaca layar.</p>
+          </div>
+          <div class="border-2 border-slate-300 rounded-2xl p-5">
+            <h3 class="text-xl font-extrabold">🎤 Bisa Pakai Suara</h3>
+            <p class="text-lg leading-relaxed mt-2">Di Portal ada tombol <b>Bicara Pilih Menu</b>: ucapkan nama menu untuk membukanya. Di Tanya Dek M ada tombol <b>Bicara</b> untuk bertanya dengan suara dan <b>Dengarkan Jawaban</b> untuk mendengar jawaban Dek M, bila browser mendukung.</p>
           </div>
         </div>
         <div>
@@ -1618,8 +1635,8 @@
         <div id="deskConsultationBox" class="hidden border border-teal-200 bg-teal-50/50 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="assets/dek-m-admin.svg" alt="Dek M" width="56" height="56" title="Klik untuk masuk Dek M"
-                onclick="openDeskAdminFromAvatar()"
+              <img src="assets/dek-m-admin.svg" alt="Foto Dek M, Admin Bank Best. Tekan Enter untuk masuk Dek M" width="56" height="56" tabindex="0" role="button" aria-label="Foto Dek M, Admin Bank Best. Tekan Enter untuk masuk Dek M"
+                onclick="openDeskAdminFromAvatar()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDeskAdminFromAvatar();}"
                 class="w-14 h-14 rounded-full object-cover border-2 border-teal-600 bg-white shadow-sm shrink-0 cursor-pointer" />
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-teal-950">
@@ -1706,8 +1723,8 @@
         <div id="deskAdminPortalBox" class="hidden border border-slate-200 bg-slate-50 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="assets/dek-m-admin.svg" alt="Dek M" width="56" height="56" title="Dek M"
-                onclick="openDeskAdminFromAvatar()"
+              <img src="assets/dek-m-admin.svg" alt="Foto Dek M, Admin Bank Best. Tekan Enter untuk masuk Dek M" width="56" height="56" tabindex="0" role="button" aria-label="Foto Dek M, Admin Bank Best. Tekan Enter untuk masuk Dek M"
+                onclick="openDeskAdminFromAvatar()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDeskAdminFromAvatar();}"
                 class="w-14 h-14 rounded-full object-cover border-2 border-teal-600 bg-white shadow-sm shrink-0 cursor-pointer" />
               <div class="min-w-0">
                 <div id="deskAdminPortalTitle" class="text-xs font-extrabold text-slate-800">Dek M — Admin Aktif</div>
@@ -1746,7 +1763,7 @@
         </div>
 
         <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl px-4 py-3" role="status">
-          <p class="text-base font-extrabold text-slate-900 leading-relaxed">📖 Ramah Tuli: semua pertanyaan dan jawaban di sini berupa teks yang jelas.</p>
+          <p class="text-base font-extrabold text-slate-900 leading-relaxed">📖 Ramah Tuli &amp; Buta: semua pertanyaan dan jawaban di sini berupa teks yang jelas, bisa dibacakan suara, dan diumumkan pembaca layar.</p>
           <p class="text-sm font-semibold text-slate-800 leading-relaxed mt-1">Saat Dek M menyiapkan jawaban, tanda visual <b>“Dek M sedang mengetik…”</b> tampil di bawah. Jawaban baru ditandai tulisan <b>🔔 BARU</b>. Tidak bergantung pada suara.</p>
         </div>
         <div id="deskNewAnswerBanner" class="hidden bg-emerald-100 border-2 border-emerald-600 rounded-2xl px-4 py-3" role="alert" aria-live="assertive">
@@ -1759,7 +1776,7 @@
 
         <div id="deskTypingIndicator" class="hidden" role="status" aria-live="polite" aria-label="Dek M sedang mengetik">
           <div class="desk-typing-indicator">
-            <img src="assets/dek-m-admin.svg" alt="Dek M" width="42" height="42" class="desk-typing-avatar" />
+            <img src="assets/dek-m-admin.svg" alt="Foto Dek M sedang mengetik jawaban" width="42" height="42" class="desk-typing-avatar" />
             <span class="desk-typing-text">Dek M sedang mengetik…<span class="desk-typing-dots" aria-hidden="true"><span></span><span></span><span></span></span></span>
           </div>
         </div>
@@ -1785,10 +1802,17 @@
           </button>
           <input type="text" id="chatMessageInput" maxlength="400" placeholder="Tulis pesan, pertanyaan pemberkasan/daftar ulang, atau keterangan gambar..."
             class="flex-1 px-3.5 py-3 rounded-xl border-2 border-slate-400 text-base focus:ring-2 focus:ring-teal-600 outline-none" />
-          <button type="submit" id="sendChatBtn" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shrink-0 transition">
+          <button type="button" id="voiceAskBtn" onclick="voiceAskDekM()" data-tip="Tekan lalu bicara untuk menulis pertanyaan dengan suara bahasa Indonesia." aria-label="Bicara untuk bertanya dengan suara" class="px-4 py-3 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white border border-[#d4af37] text-sm font-extrabold shrink-0 transition">
+            🎤 Bicara
+          </button>
+          <button type="button" id="voiceListenBtn" onclick="voiceListenDekM()" data-tip="Dengarkan jawaban terakhir Dek M dibacakan dengan suara bahasa Indonesia." aria-label="Dengarkan jawaban Dek M dengan suara" class="px-4 py-3 rounded-xl bg-white hover:bg-amber-50 text-[#6d1220] border-2 border-[#d4af37] text-sm font-extrabold shrink-0 transition">
+            🔊 Dengarkan Jawaban
+          </button>
+          <button type="submit" id="sendChatBtn" class="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shrink-0 transition">
             Kirim Pesan
           </button>
         </form>
+        <p id="voiceChatStatus" role="status" aria-live="polite" class="hidden text-sm font-bold text-slate-900 bg-amber-50 border-2 border-amber-400 rounded-xl px-4 py-3 leading-relaxed"></p>
         <p id="chatFeedbackText" class="hidden text-xs font-semibold"></p>
       </div>
     </div>
@@ -2148,7 +2172,7 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=63"></script>
+  <script src="js/dashboard.js?v=64"></script>
   <script src="js/skb-bank.js?v=2"></script>
   <script src="js/skb.js?v=55"></script>
   <script src="js/exam.js?v=42"></script>
@@ -2183,6 +2207,9 @@ function openRamahTuli(){
   function hide(){ tip.classList.remove('show'); }
   document.querySelectorAll('[data-tip]').forEach(function(el){
     el.setAttribute('aria-describedby','menuTip');
+    var tipText=el.getAttribute('data-tip')||'';
+    var label=el.getAttribute('aria-label')||el.textContent.replace(/\s+/g,' ').trim();
+    if(tipText && label.indexOf(tipText)===-1) el.setAttribute('aria-label',label+'. '+tipText);
     el.addEventListener('mouseenter',function(){show(el);});
     el.addEventListener('mouseleave',hide);
     el.addEventListener('focus',function(){show(el);});
