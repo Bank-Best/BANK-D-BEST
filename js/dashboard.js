@@ -1952,7 +1952,11 @@ function renderFilteredChatMessages() {
     visibleMsgs.forEach((msg, idx) => {
       const sender = normalizeChatUserKey(msg.pengirim_key || "");
       const recipient = normalizeChatUserKey(msg.penerima_key || "");
-      const text = String(msg.pesan || "").trim();
+      const text = String(msg.pesan || "")
+        .trim()
+        .replace(/^(?:\[[^\]]+\]\s*)+/, "")
+        .replace(/\s+/g, " ")
+        .trim();
       const isClosingDisclaimer = /^Dek M hanya istri Bang Best, tidak luput dari kesalahan\. Jadikan ini hanya rekomendasi, bukan acuan mutlak\. Sumber Dek M Insya Allah resmi, tapi kebenaran hanya milik Allah\.$/i.test(text);
       // Survei hanya muncul di bawah pesan penutup terakhir:
       // jawaban final -> diam 10 menit -> "Apakah ada lagi...?" ->
