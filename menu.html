@@ -66,10 +66,11 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 <a class="btn" href="./#saran" data-tip="Kirim saran dan masukan untuk menu atau layanan Bank Best. Wajib login peserta."><b>💡 Saran</b><span>Saran &amp; masukan untuk Bank Best</span></a>
 <a class="btn" href="./#donasi" data-tip="Traktir kopi dan kirim komentar dukungan untuk Bank Best."><b>☕ Support Bank Best</b><span>Traktir Kopi &amp; komentar dukungan</span></a>
 <a class="btn" href="./#tuli" data-tip="Panduan aksesibilitas serba teks, visual, suara, dan pembaca layar untuk peserta Tuli dan Buta."><b>📖 Ramah Tuli &amp; Buta</b><span>Panduan teks, visual, suara &amp; pembaca layar</span></a>
+<a class="btn" href="https://best-invitation.github.io/Best-Invite/" data-tip="Buat undangan digital semua pesta: pernikahan, ulang tahun, khitanan, aqiqah, lamaran, syukuran, dan acara lainnya. 30 undangan pertama gratis."><b>💌 Best Invitation</b><span>Undangan digital semua pesta • 30 pertama gratis</span></a>
 </div>
 <div class="voice-box">
 <button class="voice-btn" type="button" id="voiceMenuBtn" data-tip="Tekan lalu ucapkan nama menu, misalnya Arena SKD atau Tanya Dek M.">🎤 Bicara Pilih Menu</button>
-<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Radar SSCASN, Kompas Formasi, Tanya Dek M, Survei Kepuasan, Saran, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
+<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Radar SSCASN, Kompas Formasi, Tanya Dek M, Survei Kepuasan, Saran, Support Bank Best, Ramah Tuli dan Buta, Best Invitation, atau Portal.</p>
 </div>
 </div>
 <a class="dek-m-photo" href="./?v=69#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
@@ -167,6 +168,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
     {keys:['saran','masukan','usulan'],label:'Saran',go:function(){window.location.href='./#saran';}},
     {keys:['support bank best','support','donasi','traktir'],label:'Support Bank Best',go:function(){window.location.href='./#donasi';}},
     {keys:['ramah tuli','ramah buta','tuli','buta','aksesibilitas'],label:'Ramah Tuli & Buta',go:function(){window.location.href='./#tuli';}},
+    {keys:['best invitation','undangan','invitation','pesta'],label:'Best Invitation',go:function(){window.location.href='https://best-invitation.github.io/Best-Invite/';}},
     {keys:['portal'],label:'Portal',go:function(){window.scrollTo({top:0,behavior:'smooth'});}}
   ];
   btn.addEventListener('click',function(){
