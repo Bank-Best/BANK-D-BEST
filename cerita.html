@@ -65,7 +65,6 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
   <div id="listView">
     <span class="badge">CERITA BANG BEST</span>
     <h1><span class="gold">Cerita Bang Best</span></h1>
-    <p class="sub">Cerita seolah chat WhatsApp, dikarang Dek M buat Bang Best. Ketuk judulnya, lalu ketuk Lanjut buat membaca pesan demi pesan.</p>
     <div id="storyList"></div>
     <div class="foot">Cerita Bang Best &bull; Dek M</div>
   </div>
@@ -105,7 +104,7 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
 <script>
 var STORIES=[
 {
- id:"calon-mertua",icon:"🏥",title:"Ibu di Kasur Sebelah, Calon Mertuaku",
+ id:"calon-mertua",icon:"",title:"Ibu di Kasur Sebelah, Calon Mertuaku",
  desc:"Masuk rumah sakit karena kecapean, ngobrol sama ibu di kasur sebelah yang lagi nemenin anak perempuannya, eh berujung dijodohkan sama anak laki-lakinya.",
  parts:[
   {head:"Sinta",msgs:[
@@ -171,7 +170,7 @@ function renderList(){
   STORIES.forEach(function(s){
     var total=s.parts.reduce(function(a,p){return a+p.msgs.length;},0);
     var b=el('button','card');
-    b.appendChild(el('div','icon',s.icon));
+    if(s.icon)b.appendChild(el('div','icon',s.icon));
     b.appendChild(el('div','name',s.title));
     b.appendChild(el('div','desc',s.desc));
     b.appendChild(el('div','meta',s.parts.length+' BAGIAN • '+total+' PESAN CHAT'));
