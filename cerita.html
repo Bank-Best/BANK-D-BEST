@@ -33,6 +33,10 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
 .wa-name{font-weight:bold;font-size:18px}
 .wa-on{color:#777;font-size:13px}
 .wa-body{padding:18px 14px 8px;min-height:420px}
+.wa-body.slide-next{animation:slideNext .3s ease}
+.wa-body.slide-prev{animation:slidePrev .3s ease}
+@keyframes slideNext{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+@keyframes slidePrev{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
 .pill{text-align:center;margin:4px auto 16px;background:rgba(255,255,255,.9);color:#666;font-size:12.5px;
  border-radius:10px;padding:5px 14px;width:fit-content;max-width:90%}
 .msg{max-width:82%;padding:10px 13px 7px;border-radius:14px;margin-bottom:10px;font-size:16.5px;line-height:1.45;
@@ -86,12 +90,12 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
     <div class="progress"><i id="progBar"></i></div>
     <div class="count" id="countText"></div>
     <div class="controls">
-      <button class="btn btn-soft" id="btnBack">← Daftar Cerita</button>
-      <button class="btn btn-main" id="btnNext">Lanjut ›</button>
+      <button class="btn btn-soft" id="btnPrev">← Kembali</button>
+      <button class="btn btn-main" id="btnNext">Lanjut →</button>
     </div>
     <div class="controls">
+      <button class="btn btn-soft" id="btnBack">← Daftar Cerita</button>
       <button class="btn btn-soft" id="btnRestart">↺ Baca dari Awal</button>
-      <button class="btn btn-soft" id="btnAll">Tampilkan Semua</button>
     </div>
     <div class="request">
       <h2>💬 Mau cerita ini dilanjutkan?</h2>
@@ -170,7 +174,7 @@ var STORIES=[
 }
 ];
 
-var cur=null,flat=[],shown=0;
+var cur=null,partIdx=0;
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
 function renderList(){
   var box=document.getElementById('storyList');box.innerHTML='';
@@ -186,63 +190,81 @@ function renderList(){
   });
 }
 function openStory(s){
-  cur=s;flat=[];
-  s.parts.forEach(function(p,pi){
-    flat.push({pill:'Bagian '+(pi+1)+' dari '+s.parts.length,head:p.head});
-    p.msgs.forEach(function(m){flat.push({who:m[0],text:m[1],time:m[2],head:p.head});});
-  });
-  shown=0;
+  cur=s;partIdx=0;
   document.getElementById('listView').classList.add('hidden');
   document.getElementById('readView').classList.remove('hidden');
   document.getElementById('readTitle').textContent=s.title;
   document.getElementById('readSub').textContent=s.desc;
-  document.getElementById('waBody').innerHTML='';
   window.scrollTo(0,0);
-  next();next();
+  showPart(0);
 }
 function setHead(name){
   document.getElementById('waName').textContent=name;
   document.getElementById('waAva').textContent=name.replace('Mas ','').charAt(0);
 }
-function addItem(it){
+function addMsg(m,head){
   var body=document.getElementById('waBody');
-  if(it.pill){body.appendChild(el('div','pill',it.pill));setHead(it.head);return;}
-  setHead(it.head);
-  if(it.who==='photo'){
+  if(m[0]==='photo'){
     var pm=el('div','msg me photo');
-    var img=document.createElement('img');img.src=it.text;img.alt=it.time;
+    var img=document.createElement('img');img.src=m[1];img.alt=m[2];
     pm.appendChild(img);
-    pm.appendChild(el('div','cap',it.time));
+    pm.appendChild(el('div','cap',m[2]));
     body.appendChild(pm);return;
   }
-  var m=el('div','msg '+it.who,it.text);
-  var t=el('span','time',it.time+' ');
-  if(it.who==='me'){var tick=el('span','tick','✓✓');t.appendChild(tick);}
-  m.appendChild(t);body.appendChild(m);
+  var msg=el('div','msg '+m[0],m[1]);
+  var t=el('span','time',m[2]+' ');
+  if(m[0]==='me'){t.appendChild(el('span','tick','✓✓'));}
+  msg.appendChild(t);body.appendChild(msg);
 }
-function update(){
-  var total=flat.length;
-  document.getElementById('progBar').style.width=(total?Math.round(shown/total*100):0)+'%';
-  document.getElementById('countText').textContent=shown>=total?'Cerita selesai. Makasih sudah membaca 🤍':('Pesan '+shown+' dari '+total);
-  document.getElementById('btnNext').textContent=shown>=total?'Selesai 🤍':'Lanjut ›';
-}
-function next(){
-  if(shown>=flat.length){update();return;}
-  addItem(flat[shown]);shown++;
-  /* pill langsung diikuti pesan pertama bagian itu */
-  if(shown<flat.length&&flat[shown-1].pill){addItem(flat[shown]);shown++;}
-  update();
+function showPart(dir){
+  if(!cur)return;
+  var part=cur.parts[partIdx];
   var body=document.getElementById('waBody');
-  body.lastChild&&body.lastChild.scrollIntoView({behavior:'smooth',block:'nearest'});
+  body.innerHTML='';
+  body.classList.remove('slide-next','slide-prev');
+  void body.offsetWidth;
+  if(dir>0)body.classList.add('slide-next');
+  if(dir<0)body.classList.add('slide-prev');
+  setHead(part.head);
+  body.appendChild(el('div','pill','Bagian '+(partIdx+1)+' dari '+cur.parts.length));
+  part.msgs.forEach(function(m){addMsg(m,part.head);});
+  var total=cur.parts.length;
+  document.getElementById('progBar').style.width=Math.round((partIdx+1)/total*100)+'%';
+  document.getElementById('countText').textContent='Bagian '+(partIdx+1)+' dari '+total+(partIdx>=total-1?' • Cerita selesai. Makasih sudah membaca 🤍':'');
+  document.getElementById('btnPrev').disabled=partIdx<=0;
+  document.getElementById('btnPrev').style.opacity=partIdx<=0?'.45':'1';
+  document.getElementById('btnNext').textContent=partIdx>=total-1?'Selesai 🤍':'Lanjut →';
 }
-document.getElementById('btnNext').onclick=next;
-document.getElementById('btnAll').onclick=function(){while(shown<flat.length){addItem(flat[shown]);shown++;}update();};
+function nextPart(){
+  if(!cur||partIdx>=cur.parts.length-1)return;
+  partIdx++;showPart(1);
+}
+function prevPart(){
+  if(!cur||partIdx<=0)return;
+  partIdx--;showPart(-1);
+}
+document.getElementById('btnNext').onclick=nextPart;
+document.getElementById('btnPrev').onclick=prevPart;
 document.getElementById('btnRestart').onclick=function(){if(cur)openStory(cur);};
 document.getElementById('btnBack').onclick=function(){
   document.getElementById('readView').classList.add('hidden');
   document.getElementById('listView').classList.remove('hidden');
   window.scrollTo(0,0);
 };
+/* geser kesamping di HP */
+var touchX=null;
+document.getElementById('waBody').addEventListener('touchstart',function(e){touchX=e.changedTouches[0].clientX;},{passive:true});
+document.getElementById('waBody').addEventListener('touchend',function(e){
+  if(touchX===null)return;
+  var dx=e.changedTouches[0].clientX-touchX;touchX=null;
+  if(dx<-45)nextPart();
+  if(dx>45)prevPart();
+},{passive:true});
+document.addEventListener('keydown',function(e){
+  if(document.getElementById('readView').classList.contains('hidden'))return;
+  if(e.key==='ArrowRight')nextPart();
+  if(e.key==='ArrowLeft')prevPart();
+});
 var SCRIPT_URL='https://script.google.com/macros/s/AKfycbzvDI6t1NAxrGYeNTFYsagVJi6CHtzT-dtycq-lTjxdF2AXmM8iQ2T8NcWaswxqKeb9/exec';
 function savedUser(){
   try{return JSON.parse(localStorage.getItem('cat_skd_logged_user_v1')||'null');}catch(e){return null;}
