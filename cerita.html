@@ -50,6 +50,13 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#f3d27a);width:0;transition:width .25s}
 .count{text-align:center;color:#f6e3e3;font-size:13px}
 .foot{text-align:center;color:#eecfcf;font-size:12.5px;margin-top:26px;line-height:1.6}
+.request{margin-top:22px;background:linear-gradient(145deg,#fff,#fff6e8);color:#3a0a12;border:2px solid rgba(243,210,122,.85);border-radius:20px;padding:20px 18px;box-shadow:0 10px 28px rgba(0,0,0,.32)}
+.request h2{font-size:20px;margin-bottom:6px}
+.request p{font-size:14.5px;color:#7a4a52;line-height:1.55;margin-bottom:14px}
+.request input,.request textarea{width:100%;font-family:inherit;font-size:16px;border:1.5px solid #d9c8a8;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;color:#222}
+.request textarea{min-height:84px;resize:vertical}
+.request .btn{width:100%}
+.req-status{font-size:14px;font-weight:bold;margin-top:10px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -83,6 +90,14 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
     <div class="controls">
       <button class="btn btn-soft" id="btnRestart">↺ Baca dari Awal</button>
       <button class="btn btn-soft" id="btnAll">Tampilkan Semua</button>
+    </div>
+    <div class="request">
+      <h2>💬 Mau cerita ini dilanjutkan?</h2>
+      <p>Tulis komentar minta lanjut di bawah. <b>Kalau komentar minta lanjut sampai 100, ceritanya dilanjutkan Bang Best dan Dek M.</b> Satu orang satu komentar ya.</p>
+      <input id="reqName" type="text" maxlength="60" placeholder="Nama kamu">
+      <textarea id="reqText" maxlength="500" placeholder="Contoh: Lanjut dong, penasaran sama Mas Rizal dan Ibu di kasur sebelah!"></textarea>
+      <button class="btn btn-main" id="btnRequest" type="button">Kirim Komentar Minta Lanjut</button>
+      <div class="req-status" id="reqStatus" role="status" aria-live="polite"></div>
     </div>
   </div>
 </div>
@@ -247,6 +262,51 @@ document.getElementById('btnBack').onclick=function(){
   document.getElementById('readView').classList.add('hidden');
   document.getElementById('listView').classList.remove('hidden');
   window.scrollTo(0,0);
+};
+var SCRIPT_URL='https://script.google.com/macros/s/AKfycbzvDI6t1NAxrGYeNTFYsagVJi6CHtzT-dtycq-lTjxdF2AXmM8iQ2T8NcWaswxqKeb9/exec';
+function savedUser(){
+  try{return JSON.parse(localStorage.getItem('cat_skd_logged_user_v1')||'null');}catch(e){return null;}
+}
+document.getElementById('btnRequest').onclick=async function(){
+  var status=document.getElementById('reqStatus');
+  var name=document.getElementById('reqName').value.trim();
+  var text=document.getElementById('reqText').value.trim();
+  var user=savedUser();
+  if(!name&&user)name=user.nama||user.username||'';
+  if(!name){status.textContent='Tulis nama kamu dulu ya.';return;}
+  if(text.length<4){status.textContent='Tulis komentarnya dulu ya, minimal 4 huruf.';return;}
+  if(!cur){status.textContent='Pilih ceritanya dulu ya.';return;}
+  var key='cerita_lanjut_'+cur.id;
+  try{
+    if(localStorage.getItem(key)){status.textContent='Kamu sudah komentar minta lanjut untuk cerita ini. Makasih ya 🤍';return;}
+  }catch(e){}
+  var btn=document.getElementById('btnRequest');
+  btn.disabled=true;btn.textContent='Mengirim...';
+  var senderKey=((user&&(user.username||user.nama))||name).toLowerCase().replace(/[^a-z0-9]+/g,'_');
+  try{
+    var res=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({
+      action:'send_chat',
+      kategori_desk:'Cerita Bang Best - '+cur.title,
+      nama_pengirim:name,
+      pengirim_key:senderKey,
+      nama_penerima:'Dek M',
+      penerima_key:'admin_dbest',
+      pesan:'[CERITA - MINTA LANJUT] '+cur.title+' :: '+text,
+      gambar_data:''
+    })});
+    var json=await res.json();
+    if(json&&json.status==='sukses'){
+      try{localStorage.setItem(key,'1');}catch(e){}
+      document.getElementById('reqText').value='';
+      status.textContent='Makasih, komentarmu sudah masuk 🤍 Kalau sampai 100 komentar, ceritanya dilanjutkan.';
+    }else{
+      status.textContent='Komentar belum terkirim, coba lagi ya.';
+    }
+  }catch(e){
+    status.textContent='Komentar belum terkirim. Periksa koneksi internet kamu.';
+  }finally{
+    btn.disabled=false;btn.textContent='Kirim Komentar Minta Lanjut';
+  }
 };
 renderList();
 </script>
