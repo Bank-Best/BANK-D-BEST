@@ -23,6 +23,7 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
 .card .icon{font-size:30px}
 .card .name{font-size:20px;font-weight:bold;margin:8px 0 4px}
 .card .desc{font-size:14px;color:#7a4a52;line-height:1.5}
+.card .credit{font-size:12.5px;color:#9a6a72;line-height:1.5;font-style:italic;margin-top:8px}
 .card .meta{font-size:12px;color:#b8860b;font-weight:bold;letter-spacing:1px;margin-top:10px}
 .back{display:inline-block;color:#f3d27a;text-decoration:none;font-weight:bold;margin-bottom:16px}
 .hidden{display:none!important}
@@ -72,7 +73,6 @@ h1 .gold{background:linear-gradient(90deg,#f6d67c,#fff3c4,#d9a441);-webkit-backg
   <div id="listView">
     <span class="badge">CERITA BANG BEST</span>
     <h1><span class="gold">Cerita Bang Best</span></h1>
-    <p class="sub">Sebagian cerita diambil dari Threads Harilibuuur, lalu dikembangkan oleh Dek M.</p>
     <div id="storyList"></div>
     <div class="foot">Cerita Bang Best &bull; Dek M</div>
   </div>
@@ -895,6 +895,7 @@ function renderList(){
   var b=el('button','card');
   b.appendChild(el('div','name',STORY_GROUP.title));
   b.appendChild(el('div','desc',STORY_GROUP.desc));
+  b.appendChild(el('div','credit','Sebagian cerita diambil dari Threads Harilibuuur, lalu dikembangkan oleh Dek M.'));
   b.appendChild(el('div','meta','2 CERITA • '+totalParts+' BAGIAN'));
   b.onclick=function(){renderChoices();};
   box.appendChild(b);
