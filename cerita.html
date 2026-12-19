@@ -870,20 +870,45 @@ var STORIES=[
 }
 ];
 
-var cur=null,partIdx=0;
+var cur=null,partIdx=0,groupOpen=false;
+var STORY_GROUP={
+  title:'Ibu di Kasur Sebelah, Calon Mertuaku',
+  desc:'Satu judul, dua sudut pandang. Ketuk dulu, lalu pilih cerita utamanya atau POV Rizal.',
+  labels:{'calon-mertua':'Ibu di Kasur Sebelah, Calon Mertuaku','pov-rizal':'POV Rizal: Ibu di Kasur Sebelah'}
+};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+function storyCard(s,label){
+  var total=s.parts.reduce(function(a,p){return a+p.msgs.length;},0);
+  var b=el('button','card');
+  if(s.icon)b.appendChild(el('div','icon',s.icon));
+  b.appendChild(el('div','name',label||s.title));
+  b.appendChild(el('div','desc',s.desc));
+  b.appendChild(el('div','meta',s.parts.length+' BAGIAN • '+total+' PESAN CHAT'));
+  b.onclick=function(){openStory(s);};
+  return b;
+}
 function renderList(){
+  groupOpen=false;
   var box=document.getElementById('storyList');box.innerHTML='';
+  var totalParts=STORIES.reduce(function(a,s){return a+s.parts.length;},0);
+  var b=el('button','card');
+  b.appendChild(el('div','name',STORY_GROUP.title));
+  b.appendChild(el('div','desc',STORY_GROUP.desc));
+  b.appendChild(el('div','meta','2 CERITA • '+totalParts+' BAGIAN'));
+  b.onclick=function(){renderChoices();};
+  box.appendChild(b);
+}
+function renderChoices(){
+  groupOpen=true;
+  var box=document.getElementById('storyList');box.innerHTML='';
+  var back=el('button','btn btn-soft','← Semua Cerita');
+  back.style.marginBottom='16px';
+  back.onclick=function(){renderList();window.scrollTo(0,0);};
+  box.appendChild(back);
   STORIES.forEach(function(s){
-    var total=s.parts.reduce(function(a,p){return a+p.msgs.length;},0);
-    var b=el('button','card');
-    if(s.icon)b.appendChild(el('div','icon',s.icon));
-    b.appendChild(el('div','name',s.title));
-    b.appendChild(el('div','desc',s.desc));
-    b.appendChild(el('div','meta',s.parts.length+' BAGIAN • '+total+' PESAN CHAT'));
-    b.onclick=function(){openStory(s);};
-    box.appendChild(b);
+    box.appendChild(storyCard(s,STORY_GROUP.labels[s.id]||s.title));
   });
+  window.scrollTo(0,0);
 }
 function openStory(s){
   cur=s;partIdx=0;
@@ -945,7 +970,7 @@ document.getElementById('btnRestart').onclick=function(){if(cur)openStory(cur);}
 document.getElementById('btnBack').onclick=function(){
   document.getElementById('readView').classList.add('hidden');
   document.getElementById('listView').classList.remove('hidden');
-  window.scrollTo(0,0);
+  renderChoices();
 };
 /* geser kesamping di HP */
 var touchX=null;
