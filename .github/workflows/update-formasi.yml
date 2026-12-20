@@ -1,0 +1,47 @@
+name: Update snapshot formasi SSCASN
+
+# Sistem memperbarui snapshot daftar formasi sendiri tiap 6 jam, tanpa
+# token Muse dan tanpa kartu persetujuan. Rekap pelamar per instansi
+# tidak termasuk (sumbernya infografik Instagram BKN, tetap manual).
+on:
+  schedule:
+    # Menit 17 tiap 6 jam UTC (00.17, 06.17, 12.17, 18.17 UTC =
+    # 07.17, 13.17, 19.17, 01.17 WIB). Menit tidak di awal jam agar
+    # tidak menumpuk dengan cron lain; GitHub tetap bisa terlambat.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-formasi
+  cancel-in-progress: false
+
+jobs:
+  update-formasi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ambil dan bandingkan snapshot formasi BKN
+        run: python3 tools/update-formasi.py
+
+      - name: Commit dan push hanya bila ada perubahan
+        run: |
+          if git diff --quiet -- formasi-sscasn.json formasi.html; then
+            echo "Tidak ada perubahan snapshot; tidak commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add formasi-sscasn.json formasi.html
+          git commit -m "Update snapshot formasi SSCASN otomatis dari API BKN"
+          git push
