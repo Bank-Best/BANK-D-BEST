@@ -402,7 +402,7 @@
   // jabatan dominan perhitungan 80 soal, tidak dominan perhitungan 100 soal,
   // 90 menit (120 menit disabilitas sensorik netra kebutuhan khusus),
   // benar 5, salah/kosong 0, nilai maksimal 400/500.
-  const CALCULATION_FIELDS = { KEUANGAN: true };
+  const CALCULATION_FIELDS = { KEUANGAN: true, STATISTIK: true };
   function skbRule(key) {
     const calc = Boolean(CALCULATION_FIELDS[key]);
     const questions = calc ? 80 : 100;
