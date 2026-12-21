@@ -1,6 +1,6 @@
 /* Test SKB Bank-Dbest — model CAT seperti SKD.
    Arena SKB resmi dibuka 21 Desember 2026 atas keputusan Bang Best,
-   khusus peserta yang lulus SKD dan disetujui Bang Best. Peserta
+   khusus peserta yang lulus SKD dan disetujui Dek M. Peserta
    mengunggah bukti nilai SKD asli BKN, Dek M meneruskan ke Bang Best,
    Bang Best bilang yes/no. Admin admin_dbest langsung masuk. */
 (function () {
@@ -137,9 +137,9 @@
     return status === "approved";
   }
   function gateStatusMessage(status) {
-    if (status === "pending") return "⏳ Pengajuanmu sudah diterima Dek M dan diteruskan ke Bang Best. Menunggu Bang Best bilang yes/no ya. Arena SKB terbuka sesudah disetujui.";
-    if (status === "rejected") return "Pengajuan akses SKB kamu belum disetujui Bang Best. Periksa lagi bukti nilai SKD asli dari BKN dan nilai yang kamu isi, lalu kirim pengajuan baru bila ada perbaikan. Sambil menunggu, latihan di Arena SKD ya.";
-    if (status === "approved") return "✅ Akses SKB kamu sudah disetujui Bang Best. Selamat latihan Arena SKB!";
+    if (status === "pending") return "⏳ Pengajuanmu sudah diterima dan sedang diperiksa Dek M. Arena SKB terbuka sesudah disetujui Dek M ya.";
+    if (status === "rejected") return "Pengajuan akses SKB kamu belum disetujui Dek M. Periksa lagi bukti nilai SKD asli dari BKN dan nilai yang kamu isi, lalu kirim pengajuan baru bila ada perbaikan. Sambil menunggu, latihan di Arena SKD ya.";
+    if (status === "approved") return "✅ Akses SKB kamu sudah disetujui Dek M. Selamat latihan Arena SKB!";
     return "";
   }
   function refreshSkbGate() {
@@ -272,7 +272,7 @@
           pengirim_key: myKey(),
           nama_penerima: "Dek M",
           penerima_key: "admin_dbest",
-          pesan: "[PENGAJUAN SKB] Mohon persetujuan Bang Best untuk membuka Arena SKB.\n" +
+          pesan: "[PENGAJUAN SKB] Mohon persetujuan Dek M untuk membuka Arena SKB.\n" +
             "Nama: " + (user.nama || "-") + "\nUsername: " + (user.username || myKey()) + "\n" +
             "Nilai SKD BKN: TWK " + scores.twk + " • TIU " + scores.tiu + " • TKP " + scores.tkp + " • Total " + scores.total + "\n" +
             "Bukti nilai SKD asli BKN terlampir pada gambar pengajuan ini.",
@@ -282,11 +282,11 @@
       const json = await res.json();
       if (!json || json.status !== "sukses") throw new Error((json && json.pesan) || "Pengajuan gagal terkirim.");
       setAccessStatus("pending");
-      if (status) { status.textContent = "✅ Pengajuan terkirim. Dek M meneruskannya ke Bang Best untuk yes/no. Arena SKB terbuka sesudah Bang Best bilang yes."; status.className = "font-bold text-emerald-700"; status.classList.remove("hidden"); }
+      if (status) { status.textContent = "✅ Pengajuan terkirim. Dek M memeriksa bukti dan nilaimu. Arena SKB terbuka sesudah disetujui Dek M."; status.className = "font-bold text-emerald-700"; status.classList.remove("hidden"); }
     } catch (err) {
       fail(err.message || "Pengajuan gagal terkirim. Periksa koneksi lalu coba lagi.");
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Kirim Pengajuan ke Bang Best"; }
+      if (btn) { btn.disabled = false; btn.textContent = "Kirim Pengajuan ke Dek M"; }
     }
   }
   function parsePengajuan(m) {
@@ -314,8 +314,8 @@
         nama_penerima: participantName || participantKey,
         penerima_key: participantKey,
         pesan: approved
-          ? "[SKB-DISETUJUI] Selamat Kak, pengajuan Arena SKB Kakak sudah disetujui Bang Best. Silakan buka Arena SKB dan mulai latihan SKB ya. Semangat!"
-          : "[SKB-DITOLAK] Mohon maaf Kak, pengajuan Arena SKB Kakak belum disetujui Bang Best. Periksa lagi bukti nilai SKD asli dari BKN dan nilai yang Kakak isi, lalu kirim pengajuan baru bila ada perbaikan ya.",
+          ? "[SKB-DISETUJUI] Selamat Kak, pengajuan Arena SKB Kakak sudah disetujui Dek M. Silakan buka Arena SKB dan mulai latihan SKB ya. Semangat!"
+          : "[SKB-DITOLAK] Mohon maaf Kak, pengajuan Arena SKB Kakak belum disetujui Dek M. Periksa lagi bukti nilai SKD asli dari BKN dan nilai yang Kakak isi, lalu kirim pengajuan baru bila ada perbaikan ya.",
         gambar_data: ""
       })
     });
@@ -364,7 +364,7 @@
       items.forEach(function (item) {
         const card = document.createElement("div");
         card.className = "bg-white border " + (item.status === "pending" ? "border-2 border-[#d4af37]" : "border-slate-300") + " rounded-lg p-3 space-y-2 select-text";
-        const badge = item.status === "approved" ? "✅ Disetujui Bang Best" : item.status === "rejected" ? "❌ Belum disetujui" : "⏳ Menunggu yes/no Bang Best";
+        const badge = item.status === "approved" ? "✅ Disetujui Dek M" : item.status === "rejected" ? "❌ Belum disetujui" : "⏳ Menunggu pemeriksaan Dek M";
         card.innerHTML =
           '<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-slate-900">' + esc(item.data.nama) + " (@" + esc(item.data.username) + ')</strong>' +
           '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">' + badge + "</span></div>" +
@@ -477,7 +477,7 @@
   function start() {
     if (!canEnterSkb()) {
       refreshSkbGate();
-      alert("Arena SKB terbuka bila kamu lulus tryout SKD Paket Lengkap di Bank Best (TWK \u2265 65, TIU \u2265 80, TKP \u2265 166), atau bukti nilai SKD BKN kamu disetujui Bang Best.");
+      alert("Arena SKB terbuka bila kamu lulus tryout SKD Paket Lengkap di Bank Best (TWK \u2265 65, TIU \u2265 80, TKP \u2265 166), atau bukti nilai SKD BKN kamu disetujui Dek M.");
       const gate = el("skbGateBox");
       if (gate) gate.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
