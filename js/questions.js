@@ -645,6 +645,27 @@ function updateQuestionStatsUI(sourceLabel) {
   if (sourceLabel && statusEl) statusEl.textContent = sourceLabel;
 }
 
+function parseTkpScores(value) {
+  let values = null;
+  if (Array.isArray(value)) {
+    values = value;
+  } else if (typeof value === "string") {
+    const text = value.trim();
+    if (!text) return null;
+    try {
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) values = parsed;
+    } catch (err) {
+      values = text.split(/[,;\s]+/).filter(Boolean);
+    }
+  }
+  if (!values || values.length < 5) return null;
+  const scores = values.slice(0, 5).map(Number);
+  return scores.every(score => Number.isInteger(score) && score >= 1 && score <= 5)
+    ? scores
+    : null;
+}
+
 async function muatBankSoalDariSheet() {
   const badge = document.getElementById("scriptConfigBadge");
   const statusEl = document.getElementById("bankLoadStatus");
@@ -687,16 +708,10 @@ async function muatBankSoalDariSheet() {
         };
 
         if (subtest === "TKP") {
-          if (Array.isArray(item.scores) && item.scores.length >= 5) {
-            normalized.scores = item.scores.map(Number);
-          } else if (item.keyRaw) {
-            const parsedScores = String(item.keyRaw)
-              .split(",")
-              .map(s => Number(s.trim()) || 0);
-            normalized.scores = parsedScores.length >= 5 ? parsedScores : [1, 2, 3, 4, 5];
-          } else {
-            normalized.scores = [1, 2, 3, 4, 5];
-          }
+          normalized.scores =
+            parseTkpScores(item.scores) ||
+            parseTkpScores(item.keyRaw) ||
+            [1, 2, 3, 4, 5];
         } else {
           if (typeof item.answer === "number") {
             normalized.answer = item.answer;
