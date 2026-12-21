@@ -2647,6 +2647,12 @@ function isSuggestionMessage_(msg) {
   return catDesk.startsWith("saran") || /^\[saran\b/i.test(txt);
 }
 
+function isSkbQuestionRequestMessage_(msg) {
+  const catDesk = String(msg?.kategori_desk || "").trim().toLowerCase();
+  const txt = String(msg?.pesan || "");
+  return catDesk.startsWith("request soal skb") || txt.includes("[REQUEST SOAL SKB]");
+}
+
 function isSkbAccessMessage_(msg) {
   const catDesk = String(msg?.kategori_desk || "").trim().toLowerCase();
   const txt = String(msg?.pesan || "");
@@ -3571,7 +3577,7 @@ function renderDeskAdminConsultationQueue_() {
       return at === bt ? b.index - a.index : bt - at;
     })
     .map(({ m }) => m);
-  const participantQuestions = consultMsgs.filter(m => normalizeChatUserKey(m.pengirim_key || "") !== adminKey && !isSuggestionMessage_(m) && !isSkbAccessMessage_(m));
+  const participantQuestions = consultMsgs.filter(m => normalizeChatUserKey(m.pengirim_key || "") !== adminKey && !isSuggestionMessage_(m) && !isSkbAccessMessage_(m) && !isSkbQuestionRequestMessage_(m));
   const suggestionMsgs = consultMsgs.filter(m => isSuggestionMessage_(m));
   const waitingQuestions = participantQuestions.filter(q => {
     const qKey = normalizeChatUserKey(q.pengirim_key || "");
@@ -3597,7 +3603,7 @@ function renderDeskAdminConsultationQueue_() {
     return;
   }
 
-  consultMsgs.filter(m => !isSkbAccessMessage_(m)).forEach(m => {
+  consultMsgs.filter(m => !isSkbAccessMessage_(m) && !isSkbQuestionRequestMessage_(m)).forEach(m => {
     const senderKey = normalizeChatUserKey(m.pengirim_key || "");
     const senderName = displayDeskName_(m.nama_pengirim, senderKey) || senderKey || "Peserta";
     const isFromAdmin = senderKey === DESK_ADMIN_CREDENTIALS.adminKey;
@@ -3887,6 +3893,7 @@ function bankBestDeepLinkTarget_() {
     const go = String(params.get("go") || "").toLowerCase();
     if (["skd","test-skd","tes-skd"].includes(hash) || go === "skd") return "skd";
     if (hash === "skb-admin" || go === "skb-admin") return "skb-admin";
+    if (["request-skb","request-soal-skb","minta-soal-skb"].includes(hash) || go === "request-skb") return "request-skb";
     if (hash === "skb" || go === "skb") return "skb";
     if (["desk","dbest-desk","chatpanel"].includes(hash) || go === "desk" || params.has("desk")) return "desk";
     if (["survei","survey","survei-kepuasan","skm"].includes(hash) || go === "survei") return "survei";
@@ -3919,7 +3926,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Arena SKD",skb:"Arena SKB",desk:"Tanya Dek M",survei:"Survei Kepuasan",saran:"Saran",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
+    const label = {skd:"Arena SKD",skb:"Arena SKB","request-skb":"Request Soal SKB Disini",desk:"Tanya Dek M",survei:"Survei Kepuasan",saran:"Saran",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3956,6 +3963,11 @@ function openBankBestDeepLink_(forcedTarget) {
     if (typeof openSkbFromHeader === "function") openSkbFromHeader();
     const sec = document.getElementById("skbDashboardScreen");
     if (sec && !sec.classList.contains("hidden")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  if (target === "request-skb") {
+    if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_("request-skb"); return; }
+    if (typeof openSkbQuestionRequest === "function") openSkbQuestionRequest();
     return;
   }
   if (target === "tuli") {

@@ -1470,6 +1470,42 @@
     </div>
   </section>
 
+  <!-- HALAMAN: REQUEST SOAL SKB -->
+  <section id="requestSkbScreen" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-[#3b0a12] via-[#6d1220] to-[#8a1c2e] p-6 sm:p-7 text-white flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold">📝 Request Soal SKB Disini</h2>
+          <p class="text-xs text-amber-100 mt-1">Bidang atau jabatan SKB yang kamu butuhkan belum ada di Bank Best? Minta di sini, Dek M yang siapkan soalnya.</p>
+        </div>
+        <a href="menu.html?v=79" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">← Kembali ke Portal</a>
+      </div>
+      <form class="p-6 space-y-4 text-xs" onsubmit="submitSkbQuestionRequest(event)">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="skbRequestName" class="block text-[11px] font-bold text-slate-700 mb-1">Nama peserta</label>
+          <input id="skbRequestName" readonly class="w-full px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs font-extrabold text-[#6d1220] outline-none" placeholder="Otomatis dari login" /></div>
+          <div><label for="skbRequestUsername" class="block text-[11px] font-bold text-slate-700 mb-1">Username</label>
+          <input id="skbRequestUsername" readonly class="w-full px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs font-extrabold text-[#6d1220] outline-none" placeholder="Otomatis dari login" /></div>
+        </div>
+        <div><label for="skbRequestField" class="block text-[11px] font-bold text-slate-700 mb-1">Bidang / jabatan soal SKB yang diminta *</label>
+        <input id="skbRequestField" required maxlength="120" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-[#6d1220] outline-none" placeholder="Contoh: Analis Kebijakan, Pranata Laboratorium, Penyuluh Pertanian" /></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="skbRequestAgency" class="block text-[11px] font-bold text-slate-700 mb-1">Instansi tujuan</label>
+          <input id="skbRequestAgency" maxlength="120" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-[#6d1220] outline-none" placeholder="Contoh: Kementerian Pertanian" /></div>
+          <div><label for="skbRequestCount" class="block text-[11px] font-bold text-slate-700 mb-1">Jumlah soal yang diharapkan</label>
+          <select id="skbRequestCount" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold focus:ring-2 focus:ring-[#6d1220] outline-none">
+            <option value="50">50 soal</option><option value="100" selected>100 soal</option><option value="200">200 soal (satu bidang penuh)</option>
+          </select></div>
+        </div>
+        <div><label for="skbRequestNote" class="block text-[11px] font-bold text-slate-700 mb-1">Catatan untuk Dek M</label>
+        <textarea id="skbRequestNote" rows="4" maxlength="600" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-[#6d1220] outline-none" placeholder="Topik yang paling dibutuhkan, contoh materi, atau keterangan lain. Jangan tulis NIK/data sensitif ya."></textarea></div>
+        <p class="font-semibold text-slate-600 leading-relaxed">Request hanya dibaca Dek M dan Bang Best, tidak tampil ke peserta lain. Dek M menyiapkan soal orisinal sesuai bidang/jabatanmu, lalu mengabari lewat Tanya Dek M bila sudah ditambah ke Arena SKB.</p>
+        <p id="skbRequestStatus" role="status" aria-live="polite" class="hidden font-bold"></p>
+        <button type="submit" id="skbRequestSubmitBtn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-sm font-extrabold border border-[#d4af37] transition">Kirim Request ke Dek M</button>
+      </form>
+    </div>
+  </section>
+
   <!-- HALAMAN 5: PROFIL PESERTA -->
   <section id="profileScreen" class="hidden flex-1 max-w-4xl w-full mx-auto px-4 py-8 space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
@@ -1844,6 +1880,17 @@
               </button>
             </div>
             <div id="skbAdminQueue" class="space-y-2 max-h-[34rem] overflow-y-auto custom-scroll pr-1 text-xs"></div>
+          </div>
+
+          <div id="skbRequestAdminQueueWrapper" class="hidden space-y-2 pt-2 border-t border-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-slate-900">📝 Request Soal SKB — Antrean Dek M</div>
+                <div id="skbRequestAdminQueueSummary" class="text-[11px] font-semibold text-slate-600">Memuat request soal SKB…</div>
+              </div>
+              <button type="button" onclick="loadSkbAdminQueue()" class="px-3 py-2 rounded-lg bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-[11px] font-extrabold shadow-sm transition">↻ Muat Ulang Request</button>
+            </div>
+            <div id="skbRequestAdminQueue" class="space-y-2 max-h-[34rem] overflow-y-auto custom-scroll pr-1 text-xs"></div>
           </div>
 
           <div id="deskAdminQueueWrapper" class="hidden space-y-2 pt-2 border-t border-slate-200">
@@ -2295,9 +2342,9 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=73"></script>
+  <script src="js/dashboard.js?v=74"></script>
   <script src="js/skb-bank.js?v=3"></script>
-  <script src="js/skb.js?v=60"></script>
+  <script src="js/skb.js?v=61"></script>
   <script src="js/exam.js?v=44"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script>
 <script>

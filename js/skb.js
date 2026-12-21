@@ -267,7 +267,7 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "send_chat",
-          kategori_desk: "Pengajuan SKB - Menunggu Persetujuan Bang Best",
+          kategori_desk: "Pengajuan SKB - Menunggu Persetujuan Dek M",
           nama_pengirim: user.nama || user.username,
           pengirim_key: myKey(),
           nama_penerima: "Dek M",
@@ -289,6 +289,133 @@
       if (btn) { btn.disabled = false; btn.textContent = "Kirim Pengajuan ke Dek M"; }
     }
   }
+
+  // Request Soal SKB: peserta minta bidang/jabatan yang belum ada.
+  // Masuk kanal chat Admin kategori "Request Soal SKB", antrean Admin
+  // terpisah, tidak tampil ke peserta lain/publik.
+  function openRequestForm() {
+    if (typeof showScreen === "function") showScreen("request-skb");
+    ["setupScreen", "examScreen", "resultScreen", "dashboardScreen", "profileScreen", "reviewSection", "skbDashboardScreen", "requestSkbScreen"].forEach(function (id) {
+      const sec = el(id); if (sec) sec.classList.add("hidden");
+    });
+    const panel = el("chatPanel"); if (panel) panel.classList.add("hidden");
+    const user = participant();
+    const nameEl = el("skbRequestName"); if (nameEl) nameEl.value = user ? (user.nama || "") : "";
+    const userEl = el("skbRequestUsername"); if (userEl) userEl.value = user ? (user.username || myKey()) : "";
+    const sec = el("requestSkbScreen");
+    if (sec) { sec.classList.remove("hidden"); sec.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    const field = el("skbRequestField"); if (field) setTimeout(function () { field.focus({ preventScroll: true }); }, 250);
+  }
+  async function submitQuestionRequest(event) {
+    if (event) event.preventDefault();
+    const status = el("skbRequestStatus");
+    const btn = el("skbRequestSubmitBtn");
+    function fail(msg) {
+      if (status) { status.textContent = msg; status.className = "font-bold text-rose-700"; status.classList.remove("hidden"); }
+    }
+    const user = participant();
+    if (!user) { fail("Login peserta dulu ya, lalu kirim request soal SKB."); return; }
+    const field = String(el("skbRequestField")?.value || "").trim();
+    const agency = String(el("skbRequestAgency")?.value || "").trim();
+    const count = String(el("skbRequestCount")?.value || "100").trim();
+    const note = String(el("skbRequestNote")?.value || "").trim();
+    if (field.length < 3) { fail("Tulis bidang/jabatan soal SKB yang kamu minta ya."); return; }
+    const url = endpoint();
+    if (!url) { fail("Backend Bank Best belum terhubung. Coba lagi nanti ya."); return; }
+    if (btn) { btn.disabled = true; btn.textContent = "Mengirim request…"; }
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "send_chat",
+          kategori_desk: "Request Soal SKB",
+          nama_pengirim: user.nama || user.username,
+          pengirim_key: myKey(),
+          nama_penerima: "Dek M",
+          penerima_key: "admin_dbest",
+          pesan: "[REQUEST SOAL SKB] Mohon ditambahkan soal SKB bidang/jabatan berikut.\n" +
+            "Nama: " + (user.nama || "-") + "\nUsername: " + (user.username || myKey()) + "\n" +
+            "Bidang/Jabatan: " + field + "\nInstansi Tujuan: " + (agency || "-") + "\n" +
+            "Jumlah Soal Diharapkan: " + count + " soal\nCatatan: " + (note || "-"),
+          gambar_data: ""
+        })
+      });
+      const json = await res.json();
+      if (!json || json.status !== "sukses") throw new Error((json && json.pesan) || "Request gagal terkirim.");
+      if (status) {
+        status.textContent = "✅ Request terkirim, terima kasih Kak. Dek M mencatat dan menyiapkan soal " + field + "; bila sudah ditambah ke Arena SKB, Dek M kabari lewat Tanya Dek M ya.";
+        status.className = "font-bold text-emerald-700"; status.classList.remove("hidden");
+      }
+      ["skbRequestField", "skbRequestAgency", "skbRequestNote"].forEach(function (id) { const f = el(id); if (f) f.value = ""; });
+    } catch (err) {
+      fail(err.message || "Request gagal terkirim. Periksa koneksi lalu coba lagi.");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Kirim Request ke Dek M"; }
+    }
+  }
+  function parseQuestionRequest(m) {
+    const text = String(m.pesan || "");
+    const grab = function (re) { const hit = text.match(re); return hit ? hit[1].trim() : ""; };
+    return {
+      nama: grab(/Nama:\s*(.+)/) || m.nama_pengirim || "-",
+      username: grab(/Username:\s*(.+)/) || m.pengirim_key || "-",
+      bidang: grab(/Bidang\/Jabatan:\s*(.+)/) || "-",
+      instansi: grab(/Instansi Tujuan:\s*(.+)/) || "-",
+      jumlah: grab(/Jumlah Soal Diharapkan:\s*(.+)/) || "-",
+      catatan: grab(/Catatan:\s*([\s\S]+)/) || "-",
+      waktu: m.waktu || ""
+    };
+  }
+  function renderRequestQueue(messages) {
+    const wrap = el("skbRequestAdminQueueWrapper");
+    const list = el("skbRequestAdminQueue");
+    const summary = el("skbRequestAdminQueueSummary");
+    if (!wrap || !list) return;
+    if (!isAdmin()) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    const doneKeys = {};
+    (messages || []).forEach(function (m) {
+      const from = String(m.pengirim_key || "").trim().replace(/\s+/g, "").toLowerCase();
+      const text = String(m.pesan || "");
+      if (from === "admin_dbest" && text.indexOf("[REQUEST SOAL SKB - SELESAI]") !== -1) {
+        const hit = text.match(/Request:\s*(.+)/);
+        if (hit) doneKeys[hit[1].trim().toLowerCase()] = true;
+      }
+    });
+    const items = (messages || []).map(function (m, index) { return { msg: m, t: msgTime(m, index) }; })
+      .filter(function (item) {
+        const from = String(item.msg.pengirim_key || "").trim().replace(/\s+/g, "").toLowerCase();
+        const to = String(item.msg.penerima_key || "").trim().replace(/\s+/g, "").toLowerCase();
+        const cat = String(item.msg.kategori_desk || "").trim().toLowerCase();
+        return to === "admin_dbest" && from !== "admin_dbest" &&
+          (cat.startsWith("request soal skb") || String(item.msg.pesan || "").indexOf("[REQUEST SOAL SKB]") !== -1);
+      })
+      .map(function (item) { item.data = parseQuestionRequest(item.msg); return item; })
+      .sort(function (a, b) { return b.t - a.t; });
+    const waiting = items.filter(function (i) { return !doneKeys[(i.data.username + "|" + i.data.bidang).toLowerCase()]; }).length;
+    if (summary) summary.textContent = items.length + " request soal SKB • " + waiting + " menunggu disiapkan Dek M • terbaru paling atas";
+    list.replaceChildren();
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "bg-white border border-slate-200 rounded-lg p-3 text-slate-600 text-center";
+      empty.textContent = "Belum ada request soal SKB dari peserta.";
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (item) {
+      const done = Boolean(doneKeys[(item.data.username + "|" + item.data.bidang).toLowerCase()]);
+      const card = document.createElement("div");
+      card.className = "bg-white border " + (done ? "border-slate-300" : "border-2 border-[#d4af37]") + " rounded-lg p-3 space-y-1.5 select-text";
+      card.innerHTML =
+        '<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-slate-900">📝 ' + esc(item.data.bidang) + '</strong>' +
+        '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ' + (done ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-900") + '">' + (done ? "✅ Soal sudah ditambah" : "⏳ Menunggu disiapkan Dek M") + "</span></div>" +
+        '<div class="font-semibold text-slate-700">' + esc(item.data.nama) + " (@" + esc(item.data.username) + ") • " + esc(item.data.instansi) + " • minta " + esc(item.data.jumlah) + "</div>" +
+        '<div class="text-slate-600">Catatan: ' + esc(item.data.catatan) + "</div>" +
+        '<div class="text-[11px] text-slate-500">' + esc(item.data.waktu) + "</div>";
+      list.appendChild(card);
+    });
+  }
   function parsePengajuan(m) {
     const text = String(m.pesan || "");
     const grab = function (re) { const hit = text.match(re); return hit ? hit[1].trim() : ""; };
@@ -308,7 +435,7 @@
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({
         action: "send_chat",
-        kategori_desk: "Pengajuan SKB - Keputusan Bang Best",
+        kategori_desk: "Pengajuan SKB - Keputusan Dek M",
         nama_pengirim: "Dek M",
         pengirim_key: "admin_dbest",
         nama_penerima: participantName || participantKey,
@@ -336,6 +463,7 @@
       const res = await fetch(url + "?mode=chat&user=admin_dbest&t=" + Date.now());
       const json = await res.json();
       const messages = json && Array.isArray(json.chat) ? json.chat : [];
+      renderRequestQueue(messages);
       const latestByUser = {};
       messages.forEach(function (m, index) {
         const from = String(m.pengirim_key || "").trim().replace(/\s+/g, "").toLowerCase();
@@ -352,7 +480,7 @@
         return item;
       }).sort(function (a, b) { return b.t - a.t; });
       const pending = items.filter(function (i) { return i.status === "pending"; }).length;
-      if (summary) summary.textContent = items.length + " pengajuan SKB • " + pending + " menunggu yes/no Bang Best • terbaru paling atas";
+      if (summary) summary.textContent = items.length + " pengajuan SKB • " + pending + " menunggu pemeriksaan Dek M • terbaru paling atas";
       list.replaceChildren();
       if (!items.length) {
         const empty = document.createElement("div");
@@ -671,6 +799,8 @@
   window.handleSkbProofChange = handleProofChange;
   window.updateSkbScoreTotal = updateScoreTotal;
   window.loadSkbAdminQueue = loadAdminQueue;
+  window.openSkbQuestionRequest = openRequestForm;
+  window.submitSkbQuestionRequest = submitQuestionRequest;
   window.fetchSkbAccessStatus = fetchSkbAccessStatus;
   window.refreshSkbGate = refreshSkbGate;
   window.startSkbExam = start;

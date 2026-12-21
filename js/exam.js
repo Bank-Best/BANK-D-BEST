@@ -616,8 +616,8 @@ function finishExam(isAutoTimeout = false) {
       if (bukti) bukti.classList.add("hidden");
     } else {
       if (t) t.textContent = "Belum lulus ambang batas SKD, tetap semangat ya 💪";
-      if (tx) tx.textContent = "Arena SKB terbuka bila kamu lulus tryout SKD Paket Lengkap 110 soal di Bank Best (TWK \u2265 65, TIU \u2265 80, TKP \u2265 166), atau bukti nilai SKD asli BKN kamu disetujui Bang Best.";
-      if (note) note.textContent = "Latihan lagi di Arena SKD, atau unggah bukti SKD BKN di gerbang Arena SKB untuk diteruskan Dek M ke Bang Best.";
+      if (tx) tx.textContent = "Arena SKB terbuka bila kamu lulus tryout SKD Paket Lengkap 110 soal di Bank Best (TWK \u2265 65, TIU \u2265 80, TKP \u2265 166), atau bukti nilai SKD asli BKN kamu disetujui Dek M.";
+      if (note) note.textContent = "Latihan lagi di Arena SKD, atau unggah bukti SKD BKN di gerbang Arena SKB untuk diperiksa Dek M.";
       if (lanjut) lanjut.classList.add("hidden");
       if (nanti) nanti.classList.add("hidden");
       if (lagi) lagi.classList.remove("hidden");

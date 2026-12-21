@@ -60,6 +60,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 <a class="btn" href="./#skd" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan."><b>📝 Arena SKD</b><span>Simulasi CAT TWK • TIU • TKP</span></a>
 <div id="skbLaunchBanner" role="status"><b>🎉 Arena SKB Resmi Dibuka — 10 Bidang, 2.000 Soal</b><span>Dua jalan masuk: lulus tryout SKD di Bank Best, atau unggah bukti nilai SKD BKN untuk disetujui Dek M.</span></div>
 <button class="btn" type="button" id="skbBtn" aria-label="Arena SKB Resmi Dibuka" data-tip="Arena SKB resmi dibuka: latihan dan tryout SKB 10 bidang, 2.000 soal. Masuk bila lulus tryout SKD di Bank Best atau bukti nilai SKD BKN disetujui Dek M."><b id="skbBtnTitle">🎯 Arena SKB</b><span id="skbBtnDesc">Resmi Dibuka • Lulus SKD Bank Best / bukti BKN disetujui Dek M • 10 Bidang, 2.000 Soal</span></button>
+<a class="btn" href="./?v=79#request-skb" data-tip="Request soal SKB di sini: minta bidang atau jabatan soal SKB yang belum ada di Bank Best. Wajib login peserta."><b>📝 Request Soal SKB Disini</b><span>Minta bidang/jabatan soal SKB yang belum ada</span></a>
 <a class="btn" href="./#formasi" data-tip="Lihat instansi yang sepi/longgar dan banyak/ketat pelamar dari rekap SSCASN BKN."><b>📡 Radar SSCASN</b><span>Formasi sepi pelamar &amp; banyak pelamar per instansi</span></a>
 <a class="btn" href="./#formasi-cocok" data-tip="Isi jenjang dan jurusan, Dek M pilihkan jabatan formasi resmi yang cocok untukmu."><b>🧭 Kompas Formasi</b><span>Dek M bantu pilihkan formasi sesuai jurusanmu</span></a>
 <a class="btn" href="https://best-invitation.github.io/Best-Invite/" data-tip="Buat undangan digital semua pesta: pernikahan, ulang tahun, khitanan, aqiqah, lamaran, syukuran, dan acara lainnya. 15 undangan pertama gratis."><b>💌 Best Invitation</b><span>Undangan digital semua pesta • 15 pertama gratis</span></a>
@@ -72,7 +73,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 </div>
 <div class="voice-box">
 <button class="voice-btn" type="button" id="voiceMenuBtn" data-tip="Tekan lalu ucapkan nama menu, misalnya Arena SKD atau Tanya Dek M.">🎤 Bicara Pilih Menu</button>
-<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Radar SSCASN, Kompas Formasi, Best Invitation, Cerita Bang Best, Tanya Dek M, Survei Kepuasan, Saran, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
+<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Request Soal SKB Disini, Radar SSCASN, Kompas Formasi, Best Invitation, Cerita Bang Best, Tanya Dek M, Survei Kepuasan, Saran, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
 </div>
 </div>
 <a class="dek-m-photo" href="./?v=69#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
@@ -158,6 +159,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
   }
   var routes=[
     {keys:['arena skd','skd'],label:'Arena SKD',go:function(){window.location.href='./#skd';}},
+    {keys:['request soal skb','request skb','minta soal skb','soal skb disini'],label:'Request Soal SKB Disini',go:function(){window.location.href='./?v=79#request-skb';}},
     {keys:['arena skb','skb'],label:'Arena SKB',go:function(){document.getElementById('skbBtn').click();}},
     {keys:['radar sscasn','radar','sscasn'],label:'Radar SSCASN',go:function(){window.location.href='./#formasi';}},
     {keys:['kompas formasi','kompas','formasi cocok'],label:'Kompas Formasi',go:function(){window.location.href='./#formasi-cocok';}},
