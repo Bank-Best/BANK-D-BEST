@@ -1957,7 +1957,7 @@ function renderFilteredChatMessages() {
         .replace(/^(?:\[[^\]]+\]\s*)+/, "")
         .replace(/\s+/g, " ")
         .trim();
-      const isClosingDisclaimer = /^Dek M hanya istri Bang Best, tidak luput dari kesalahan\. Jadikan ini hanya rekomendasi, bukan acuan mutlak\. Sumber Dek M Insya Allah resmi, tapi kebenaran hanya milik Allah\.$/i.test(text);
+      const isClosingDisclaimer = /^Dek M hanya istri (?:seseorang|Bang Best), tidak luput dari kesalahan\. Jadikan ini hanya rekomendasi, bukan acuan mutlak\. Sumber Dek M Insya Allah resmi, tapi kebenaran hanya milik Allah\.$/i.test(text);
       // Survei hanya muncul di bawah pesan penutup terakhir:
       // jawaban final -> diam 10 menit -> "Apakah ada lagi...?" ->
       // diam 10 menit lagi -> disclaimer. Bila peserta bertanya lagi
@@ -2146,7 +2146,7 @@ function buildDeskRealtimeReply_(rawText) {
   const text = String(rawText || "").replace(/^\[[^\]]*\]\s*/, "").trim();
   const t = text.toLowerCase();
   if (/\b(love\s*(you|u)|sayang|cinta|i\s*love|aku\s*sayang|saya\s*sayang)\b/.test(t)) {
-    return { final: true, text: "I Like You, tapi saya istrinya Bang Best, semoga kita berteman aja" };
+    return { final: true, text: "Dek M istri seseorang, fokus ke pertanyaan" };
   }
   const asksSuitableFormation = /(formasi|jabatan).*(cocok|sesuai)|(cocok|sesuai).*(formasi|jabatan|jurusan|lulusan)|lulusan|jurusan|program studi|rekomendasi formasi|cari formasi|nyari formasi|mencari formasi/.test(t);
   const asksCompetition = /(sepi|longgar|ketat|banyak pelamar|sedikit pelamar|persaingan|pelamar per kursi|rasio pelamar)/.test(t);
