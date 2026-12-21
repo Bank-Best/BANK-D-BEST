@@ -1,7 +1,8 @@
 /* Test SKB Bank-Dbest — model CAT seperti SKD.
-   PENTING: SKB masih Coming Soon untuk peserta. Modul ini hanya pratinjau
-   Admin Dek M sesudah login admin (klik avatar + login admin Bang Best),
-   sampai Bang Best mengizinkan dibuka untuk peserta. */
+   Arena SKB resmi dibuka 21 Desember 2026 atas keputusan Bang Best,
+   khusus peserta yang lulus SKD dan disetujui Bang Best. Peserta
+   mengunggah bukti nilai SKD asli BKN, Dek M meneruskan ke Bang Best,
+   Bang Best bilang yes/no. Admin admin_dbest langsung masuk. */
 (function () {
   "use strict";
   const BANK = window.SKB_BANK || {};
@@ -21,6 +22,374 @@
       const parsed = raw ? JSON.parse(raw) : null;
       return Boolean(parsed && parsed.loggedIn === true && parsed.username === "admin_dbest" && !parsed.viaParticipantLogin);
     } catch (e) { return false; }
+  }
+  function participant() {
+    try {
+      const raw = localStorage.getItem("cat_skd_logged_user_v1");
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && parsed.nama ? parsed : null;
+    } catch (e) { return null; }
+  }
+  // Gerbang persetujuan SKB: peserta mengajukan bukti nilai SKD asli BKN,
+  // Dek M meneruskan ke Bang Best, Bang Best bilang yes/no. Pengajuan dan
+  // keputusan disimpan lewat kanal chat Admin yang sudah ada (PesanChat),
+  // jadi bukti hanya terlihat peserta pengaju dan Admin, bukan publik.
+  let skbAccessStatus = "unknown"; // unknown|none|pending|approved|rejected
+  let skbProofData = "";
+  function myKey() {
+    const user = participant();
+    return user ? String(user.username || user.nama || "").trim().replace(/\s+/g, "").toLowerCase() : "";
+  }
+  function statusCacheKey() {
+    const key = myKey();
+    return key ? "bankdbest_skb_access_status_v1_" + key : "";
+  }
+  function cachedAccessStatus() {
+    const key = statusCacheKey();
+    if (!key) return "unknown";
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || "null");
+      return parsed && ["none", "pending", "approved", "rejected"].includes(parsed.status) ? parsed.status : "unknown";
+    } catch (e) { return "unknown"; }
+  }
+  function setAccessStatus(status) {
+    skbAccessStatus = status;
+    const key = statusCacheKey();
+    if (key) {
+      try { localStorage.setItem(key, JSON.stringify({ status: status, dicekPada: new Date().toISOString() })); } catch (e) {}
+    }
+    refreshSkbGate();
+  }
+  // Jalan 1: lulus tryout SKD Paket Lengkap 110 soal di Bank Best,
+  // nilai ambang batas aplikasi TWK >= 65, TIU >= 80, TKP >= 166.
+  const SKD_PG = { twk: 65, tiu: 80, tkp: 166 };
+  let skbTryoutPass = null; // {twk,tiu,tkp,total,sumber}
+  function isPassingRecord(rec) {
+    if (!rec) return false;
+    const full = (Array.isArray(rec.questions) && rec.questions.length >= 110) ||
+      /paket lengkap/i.test(String(rec.mode || ""));
+    return full && Number(rec.twk || 0) >= SKD_PG.twk &&
+      Number(rec.tiu || 0) >= SKD_PG.tiu && Number(rec.tkp || 0) >= SKD_PG.tkp;
+  }
+  function recordSummary(rec, sumber) {
+    return { twk: Number(rec.twk || 0), tiu: Number(rec.tiu || 0), tkp: Number(rec.tkp || 0),
+      total: Number(rec.total || 0) || Number(rec.twk || 0) + Number(rec.tiu || 0) + Number(rec.tkp || 0), sumber: sumber };
+  }
+  function checkLocalTryoutPass() {
+    const key = myKey();
+    if (!key) return null;
+    try {
+      const flag = JSON.parse(localStorage.getItem("bankdbest_skb_lulus_tryout_v1_" + key) || "null");
+      if (flag && flag.twk >= SKD_PG.twk && flag.tiu >= SKD_PG.tiu && flag.tkp >= SKD_PG.tkp) {
+        return recordSummary(flag, "tryout Bank Best");
+      }
+    } catch (e) {}
+    const user = participant();
+    for (const storeKey of ["cat_skd_exam_history_v1", "cat_skd_exam_history_backup_v1"]) {
+      try {
+        const history = JSON.parse(localStorage.getItem(storeKey) || "[]");
+        if (!Array.isArray(history)) continue;
+        const mine = history.filter(function (rec) {
+          const recKey = String(rec.username || "").trim().replace(/\s+/g, "").toLowerCase();
+          return recKey ? recKey === key : String(rec.nama || "").trim().toLowerCase() === String(user && user.nama || "").trim().toLowerCase();
+        });
+        const passing = mine.filter(isPassingRecord)
+          .sort(function (a, b) { return Number(b.total || 0) - Number(a.total || 0); })[0];
+        if (passing) return recordSummary(passing, "tryout Bank Best");
+        if (mine.length && !skbTryoutBest) {
+          const best = mine.slice().sort(function (a, b) { return Number(b.total || 0) - Number(a.total || 0); })[0];
+          if (best) skbTryoutBest = recordSummary(best, "tryout Bank Best");
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+  let skbTryoutBest = null;
+  async function checkRekapTryoutPass() {
+    const key = myKey();
+    const user = participant();
+    const url = endpoint();
+    if (!key || !url) return null;
+    try {
+      const res = await fetch(url + "?mode=rekap&t=" + Date.now());
+      const json = await res.json();
+      const rows = json && Array.isArray(json.rekap) ? json.rekap : [];
+      const mine = rows.filter(function (rec) {
+        const recKey = String(rec.username || "").trim().replace(/\s+/g, "").toLowerCase();
+        return recKey ? recKey === key
+          : String(rec.nama || "").trim().toLowerCase() === String(user && user.nama || "").trim().toLowerCase();
+      });
+      const passing = mine.filter(isPassingRecord)
+        .sort(function (a, b) { return Number(b.total || 0) - Number(a.total || 0); })[0];
+      if (passing) return recordSummary(passing, "tryout Bank Best (rekap)");
+      if (mine.length && !skbTryoutBest) {
+        const best = mine.slice().sort(function (a, b) { return Number(b.total || 0) - Number(a.total || 0); })[0];
+        if (best) skbTryoutBest = recordSummary(best, "tryout Bank Best (rekap)");
+      }
+    } catch (e) {}
+    return null;
+  }
+  function canEnterSkb() {
+    if (isAdmin()) return true;
+    if (!skbTryoutPass) skbTryoutPass = checkLocalTryoutPass();
+    if (skbTryoutPass) return true;
+    const status = skbAccessStatus !== "unknown" ? skbAccessStatus : cachedAccessStatus();
+    return status === "approved";
+  }
+  function gateStatusMessage(status) {
+    if (status === "pending") return "⏳ Pengajuanmu sudah diterima Dek M dan diteruskan ke Bang Best. Menunggu Bang Best bilang yes/no ya. Arena SKB terbuka sesudah disetujui.";
+    if (status === "rejected") return "Pengajuan akses SKB kamu belum disetujui Bang Best. Periksa lagi bukti nilai SKD asli dari BKN dan nilai yang kamu isi, lalu kirim pengajuan baru bila ada perbaikan. Sambil menunggu, latihan di Arena SKD ya.";
+    if (status === "approved") return "✅ Akses SKB kamu sudah disetujui Bang Best. Selamat latihan Arena SKB!";
+    return "";
+  }
+  function refreshSkbGate() {
+    const gate = el("skbGateBox");
+    const body = el("skbWorkspaceBody");
+    const open = canEnterSkb();
+    if (gate) gate.classList.toggle("hidden", open);
+    if (body) body.classList.toggle("hidden", !open);
+    const tryoutEl = el("skbTryoutStatusText");
+    if (tryoutEl) {
+      if (skbTryoutPass) {
+        tryoutEl.textContent = "✅ Kamu lulus tryout SKD Bank Best (TWK " + skbTryoutPass.twk + " • TIU " + skbTryoutPass.tiu + " • TKP " + skbTryoutPass.tkp + " • Total " + skbTryoutPass.total + "). Arena SKB terbuka.";
+      } else if (skbTryoutBest) {
+        tryoutEl.textContent = "Hasil tryout terbaikmu: TWK " + skbTryoutBest.twk + " • TIU " + skbTryoutBest.tiu + " • TKP " + skbTryoutBest.tkp + " • Total " + skbTryoutBest.total + ". Belum memenuhi ambang batas, semangat latihan lagi ya.";
+      } else {
+        tryoutEl.textContent = "Belum ada hasil tryout Paket Lengkap yang memenuhi ambang batas untuk akunmu.";
+      }
+    }
+    const statusEl = el("skbAccessStatusText");
+    if (statusEl) {
+      const status = skbAccessStatus !== "unknown" ? skbAccessStatus : cachedAccessStatus();
+      const msg = gateStatusMessage(status);
+      statusEl.textContent = msg;
+      statusEl.className = "rounded-xl border p-3 font-bold " + (status === "approved"
+        ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+        : status === "rejected"
+          ? "bg-rose-50 border-rose-200 text-rose-900"
+          : "bg-amber-50 border-amber-200 text-amber-950");
+      statusEl.classList.toggle("hidden", !msg);
+    }
+    return open;
+  }
+  function endpoint() {
+    return typeof GOOGLE_SCRIPT_URL !== "undefined" ? String(GOOGLE_SCRIPT_URL || "").trim() : "";
+  }
+  function msgTime(m, index) {
+    const t = Date.parse(m && m.waktu || "");
+    return Number.isFinite(t) ? t : index;
+  }
+  function deriveAccessStatus(messages, key) {
+    let latest = null;
+    (messages || []).forEach(function (m, index) {
+      const from = String(m.pengirim_key || "").trim().replace(/\s+/g, "").toLowerCase();
+      const to = String(m.penerima_key || "").trim().replace(/\s+/g, "").toLowerCase();
+      const text = String(m.pesan || "");
+      let status = "";
+      if (from === key && to === "admin_dbest" && text.indexOf("[PENGAJUAN SKB]") !== -1) status = "pending";
+      else if (from === "admin_dbest" && to === key && text.indexOf("[SKB-DISETUJUI]") !== -1) status = "approved";
+      else if (from === "admin_dbest" && to === key && text.indexOf("[SKB-DITOLAK]") !== -1) status = "rejected";
+      if (!status) return;
+      const t = msgTime(m, index);
+      if (!latest || t >= latest.t) latest = { status: status, t: t };
+    });
+    return latest ? latest.status : "none";
+  }
+  async function fetchSkbAccessStatus() {
+    if (isAdmin()) { refreshSkbGate(); return "approved"; }
+    if (!skbTryoutPass) skbTryoutPass = checkLocalTryoutPass();
+    if (!skbTryoutPass) {
+      const fromRekap = await checkRekapTryoutPass();
+      if (fromRekap) skbTryoutPass = fromRekap;
+    }
+    if (skbTryoutPass) { refreshSkbGate(); return "approved"; }
+    const key = myKey();
+    const url = endpoint();
+    if (!key || !url) { refreshSkbGate(); return skbAccessStatus; }
+    try {
+      const res = await fetch(url + "?mode=chat&user=" + encodeURIComponent(key) + "&t=" + Date.now());
+      const json = await res.json();
+      if (json && json.status === "sukses" && Array.isArray(json.chat)) {
+        setAccessStatus(deriveAccessStatus(json.chat, key));
+      }
+    } catch (e) { refreshSkbGate(); }
+    return skbAccessStatus;
+  }
+  function updateScoreTotal() {
+    const twk = Number(el("skbScoreTwk")?.value || 0);
+    const tiu = Number(el("skbScoreTiu")?.value || 0);
+    const tkp = Number(el("skbScoreTkp")?.value || 0);
+    const total = el("skbScoreTotal");
+    if (total) total.value = String(twk + tiu + tkp);
+    return { twk: twk, tiu: tiu, tkp: tkp, total: twk + tiu + tkp };
+  }
+  async function handleProofChange(event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    const status = el("skbGateStatus");
+    skbProofData = "";
+    const preview = el("skbProofPreview");
+    if (preview) preview.classList.add("hidden");
+    if (!file) return;
+    if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+      if (status) { status.textContent = "Bukti harus gambar JPG, PNG, atau WEBP."; status.className = "font-bold text-rose-700"; status.classList.remove("hidden"); }
+      return;
+    }
+    try {
+      if (typeof compressChatImageFile_ !== "function") throw new Error("Kompres gambar tidak tersedia di browser ini.");
+      const compressed = await compressChatImageFile_(file);
+      skbProofData = compressed.dataUrl;
+      if (preview) { preview.src = skbProofData; preview.classList.remove("hidden"); }
+      if (status) { status.textContent = "Bukti siap dikirim (" + compressed.width + "×" + compressed.height + "px, sudah dikompres)."; status.className = "font-bold text-emerald-700"; status.classList.remove("hidden"); }
+    } catch (err) {
+      if (status) { status.textContent = err.message || "Gagal memproses gambar bukti."; status.className = "font-bold text-rose-700"; status.classList.remove("hidden"); }
+    }
+  }
+  async function submitAccessRequest() {
+    const status = el("skbGateStatus");
+    const btn = el("skbSubmitAccessBtn");
+    function fail(msg) {
+      if (status) { status.textContent = msg; status.className = "font-bold text-rose-700"; status.classList.remove("hidden"); }
+    }
+    const user = participant();
+    if (!user || isAdmin()) { fail("Login peserta dulu ya, lalu kirim pengajuan akses SKB."); return; }
+    const scores = updateScoreTotal();
+    if (!(scores.twk >= 0 && scores.twk <= 150 && scores.tiu >= 0 && scores.tiu <= 175 && scores.tkp >= 0 && scores.tkp <= 225) || scores.total <= 0) {
+      fail("Isi nilai TWK (0–150), TIU (0–175), dan TKP (0–225) sesuai bukti nilai SKD BKN ya.");
+      return;
+    }
+    if (!skbProofData) { fail("Unggah dulu bukti nilai SKD asli dari BKN (foto/screenshot)."); return; }
+    const url = endpoint();
+    if (!url) { fail("Backend Bank Best belum terhubung. Coba lagi nanti ya."); return; }
+    if (btn) { btn.disabled = true; btn.textContent = "Mengirim pengajuan…"; }
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "send_chat",
+          kategori_desk: "Pengajuan SKB - Menunggu Persetujuan Bang Best",
+          nama_pengirim: user.nama || user.username,
+          pengirim_key: myKey(),
+          nama_penerima: "Dek M",
+          penerima_key: "admin_dbest",
+          pesan: "[PENGAJUAN SKB] Mohon persetujuan Bang Best untuk membuka Arena SKB.\n" +
+            "Nama: " + (user.nama || "-") + "\nUsername: " + (user.username || myKey()) + "\n" +
+            "Nilai SKD BKN: TWK " + scores.twk + " • TIU " + scores.tiu + " • TKP " + scores.tkp + " • Total " + scores.total + "\n" +
+            "Bukti nilai SKD asli BKN terlampir pada gambar pengajuan ini.",
+          gambar_data: skbProofData
+        })
+      });
+      const json = await res.json();
+      if (!json || json.status !== "sukses") throw new Error((json && json.pesan) || "Pengajuan gagal terkirim.");
+      setAccessStatus("pending");
+      if (status) { status.textContent = "✅ Pengajuan terkirim. Dek M meneruskannya ke Bang Best untuk yes/no. Arena SKB terbuka sesudah Bang Best bilang yes."; status.className = "font-bold text-emerald-700"; status.classList.remove("hidden"); }
+    } catch (err) {
+      fail(err.message || "Pengajuan gagal terkirim. Periksa koneksi lalu coba lagi.");
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Kirim Pengajuan ke Bang Best"; }
+    }
+  }
+  function parsePengajuan(m) {
+    const text = String(m.pesan || "");
+    const grab = function (re) { const hit = text.match(re); return hit ? hit[1].trim() : ""; };
+    return {
+      nama: grab(/Nama:\s*(.+)/) || m.nama_pengirim || "-",
+      username: grab(/Username:\s*(.+)/) || m.pengirim_key || "-",
+      nilai: grab(/Nilai SKD BKN:\s*(.+)/) || "-",
+      waktu: m.waktu || "",
+      gambar: /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(String(m.gambar_data || "")) ? m.gambar_data : ""
+    };
+  }
+  async function decideAccess(participantKey, participantName, approved) {
+    const url = endpoint();
+    if (!url || !isAdmin()) return;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "send_chat",
+        kategori_desk: "Pengajuan SKB - Keputusan Bang Best",
+        nama_pengirim: "Dek M",
+        pengirim_key: "admin_dbest",
+        nama_penerima: participantName || participantKey,
+        penerima_key: participantKey,
+        pesan: approved
+          ? "[SKB-DISETUJUI] Selamat Kak, pengajuan Arena SKB Kakak sudah disetujui Bang Best. Silakan buka Arena SKB dan mulai latihan SKB ya. Semangat!"
+          : "[SKB-DITOLAK] Mohon maaf Kak, pengajuan Arena SKB Kakak belum disetujui Bang Best. Periksa lagi bukti nilai SKD asli dari BKN dan nilai yang Kakak isi, lalu kirim pengajuan baru bila ada perbaikan ya.",
+        gambar_data: ""
+      })
+    });
+    const json = await res.json();
+    if (!json || json.status !== "sukses") throw new Error((json && json.pesan) || "Keputusan gagal terkirim.");
+    await loadAdminQueue();
+  }
+  async function loadAdminQueue() {
+    const wrap = el("skbAdminQueueWrapper");
+    const list = el("skbAdminQueue");
+    const summary = el("skbAdminQueueSummary");
+    if (!wrap || !list) return;
+    if (!isAdmin()) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    const url = endpoint();
+    if (!url) { if (summary) summary.textContent = "Backend belum terhubung."; return; }
+    try {
+      const res = await fetch(url + "?mode=chat&user=admin_dbest&t=" + Date.now());
+      const json = await res.json();
+      const messages = json && Array.isArray(json.chat) ? json.chat : [];
+      const latestByUser = {};
+      messages.forEach(function (m, index) {
+        const from = String(m.pengirim_key || "").trim().replace(/\s+/g, "").toLowerCase();
+        const to = String(m.penerima_key || "").trim().replace(/\s+/g, "").toLowerCase();
+        const text = String(m.pesan || "");
+        if (to === "admin_dbest" && from !== "admin_dbest" && text.indexOf("[PENGAJUAN SKB]") !== -1) {
+          const t = msgTime(m, index);
+          if (!latestByUser[from] || t >= latestByUser[from].t) latestByUser[from] = { msg: m, t: t, key: from };
+        }
+      });
+      const items = Object.values(latestByUser).map(function (item) {
+        item.status = deriveAccessStatus(messages, item.key);
+        item.data = parsePengajuan(item.msg);
+        return item;
+      }).sort(function (a, b) { return b.t - a.t; });
+      const pending = items.filter(function (i) { return i.status === "pending"; }).length;
+      if (summary) summary.textContent = items.length + " pengajuan SKB • " + pending + " menunggu yes/no Bang Best • terbaru paling atas";
+      list.replaceChildren();
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "bg-white border border-slate-200 rounded-lg p-3 text-slate-600 text-center";
+        empty.textContent = "Belum ada pengajuan akses SKB dari peserta.";
+        list.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item) {
+        const card = document.createElement("div");
+        card.className = "bg-white border " + (item.status === "pending" ? "border-2 border-[#d4af37]" : "border-slate-300") + " rounded-lg p-3 space-y-2 select-text";
+        const badge = item.status === "approved" ? "✅ Disetujui Bang Best" : item.status === "rejected" ? "❌ Belum disetujui" : "⏳ Menunggu yes/no Bang Best";
+        card.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-slate-900">' + esc(item.data.nama) + " (@" + esc(item.data.username) + ')</strong>' +
+          '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">' + badge + "</span></div>" +
+          '<div class="font-semibold text-slate-700">Nilai SKD BKN: ' + esc(item.data.nilai) + "</div>" +
+          '<div class="text-[11px] text-slate-500">' + esc(item.data.waktu) + "</div>" +
+          (item.data.gambar ? '<img src="' + item.data.gambar + '" alt="Bukti nilai SKD ' + esc(item.data.nama) + '" class="max-h-80 w-auto rounded-xl border border-slate-300" />' : '<div class="font-bold text-rose-700">Bukti gambar tidak terlampir.</div>');
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap gap-2";
+        const yesBtn = document.createElement("button");
+        yesBtn.type = "button";
+        yesBtn.className = "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition";
+        yesBtn.textContent = "✅ Yes — Buka SKB";
+        yesBtn.onclick = async function () { yesBtn.disabled = true; try { await decideAccess(item.key, item.data.nama, true); } catch (e) { alert(e.message); yesBtn.disabled = false; } };
+        const noBtn = document.createElement("button");
+        noBtn.type = "button";
+        noBtn.className = "px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition";
+        noBtn.textContent = "❌ No — Tetap Terkunci";
+        noBtn.onclick = async function () { noBtn.disabled = true; try { await decideAccess(item.key, item.data.nama, false); } catch (e) { alert(e.message); noBtn.disabled = false; } };
+        row.append(yesBtn, noBtn);
+        card.appendChild(row);
+        list.appendChild(card);
+      });
+    } catch (e) {
+      if (summary) summary.textContent = "Gagal memuat pengajuan SKB. Tekan Muat Ulang Pengajuan.";
+    }
   }
   function el(id) { return document.getElementById(id); }
   function esc(s) {
@@ -106,7 +475,13 @@
   }
 
   function start() {
-    if (!isAdmin()) { alert("Arena SKB masih Coming Soon untuk peserta. Pratinjau ini hanya untuk Admin Dek M sesudah login admin."); return; }
+    if (!canEnterSkb()) {
+      refreshSkbGate();
+      alert("Arena SKB terbuka bila kamu lulus tryout SKD Paket Lengkap di Bank Best (TWK \u2265 65, TIU \u2265 80, TKP \u2265 166), atau bukti nilai SKD BKN kamu disetujui Bang Best.");
+      const gate = el("skbGateBox");
+      if (gate) gate.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     syncTrackOptions();
     const key = el("skbTrackSelect").value;
     const mode = el("skbModeSelect").value;
@@ -192,7 +567,12 @@
     session.doubtful[q.id] = !session.doubtful[q.id];
     renderQuestion();
   }
-  function historyKey() { return "bankdbest_skb_history_admin_v1"; }
+  function historyKey() {
+    if (isAdmin()) return "bankdbest_skb_history_admin_v1";
+    const user = participant();
+    const name = user ? String(user.username || user.nama || "").trim().toLowerCase() : "peserta";
+    return "bankdbest_skb_history_v1_" + name;
+  }
   function loadHistory() {
     try { return JSON.parse(localStorage.getItem(historyKey()) || "[]"); } catch (e) { return []; }
   }
@@ -260,12 +640,6 @@
       "</strong>/100 • Estimasi nilai akhir (" + wSkd + "% SKD + " + wSkb + '% SKB): <span class="text-[#6d1220] font-extrabold text-sm">' + finalScore.toFixed(2) + "</span>";
   }
   function openPreview() {
-    if (!isAdmin()) {
-      try { sessionStorage.setItem("bankbest_pending_admin_target", "skb"); } catch (e) {}
-      if (window.location.hash.toLowerCase() !== "#skb-admin") window.location.hash = "skb-admin";
-      else if (typeof openBankBestDeepLink_ === "function") openBankBestDeepLink_("skb-admin");
-      return;
-    }
     if (typeof showScreen === "function") showScreen("skb");
     ["setupScreen", "examScreen", "resultScreen", "dashboardScreen", "profileScreen", "reviewSection"].forEach(function (id) {
       const s = el(id); if (s) s.classList.add("hidden");
@@ -273,6 +647,8 @@
     const panel = el("chatPanel"); if (panel) panel.classList.add("hidden");
     const sec = el("skbDashboardScreen");
     if (sec) { sec.classList.remove("hidden"); sec.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    refreshSkbGate();
+    if (isAdmin()) loadAdminQueue(); else fetchSkbAccessStatus();
     syncTrackOptions();
     calculate();
     renderHistory();
@@ -283,15 +659,20 @@
     if (btn) btn.classList.toggle("hidden", !admin);
     const headerBtn = el("skbHeaderBtn");
     if (headerBtn) {
-      headerBtn.textContent = admin ? "🎯 Arena SKB (Pratinjau Admin)" : "Arena SKB • Coming Soon";
-      headerBtn.classList.toggle("border", admin);
-      headerBtn.classList.toggle("border-[#d4af37]", admin);
-      headerBtn.classList.toggle("font-extrabold", admin);
+      headerBtn.textContent = "🎯 Arena SKB • Resmi Dibuka";
+      headerBtn.classList.add("border", "border-[#d4af37]", "font-extrabold");
     }
+    refreshSkbGate();
   }
 
   window.openSkbAdminPreview = openPreview;
   window.openSkbFromHeader = openPreview;
+  window.submitSkbAccessRequest = submitAccessRequest;
+  window.handleSkbProofChange = handleProofChange;
+  window.updateSkbScoreTotal = updateScoreTotal;
+  window.loadSkbAdminQueue = loadAdminQueue;
+  window.fetchSkbAccessStatus = fetchSkbAccessStatus;
+  window.refreshSkbGate = refreshSkbGate;
   window.startSkbExam = start;
   window.skbPrevQuestion = function () { move(-1); };
   window.skbNextQuestion = function () { move(1); };
@@ -307,6 +688,8 @@
     syncTrackOptions();
     renderHistory();
     refreshAdminButton();
+    refreshSkbGate();
+    if (isAdmin()) loadAdminQueue(); else if (participant()) fetchSkbAccessStatus();
     setInterval(refreshAdminButton, 1000);
     const sel = el("skbTrackSelect");
     if (sel) sel.addEventListener("change", updateSetupInfo);

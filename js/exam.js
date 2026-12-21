@@ -498,6 +498,7 @@ function finishExam(isAutoTimeout = false) {
 
   lastExamPayload = {
     nama: participantName,
+    username: loggedUser?.username || "",
     pendidikan_terakhir: participantEducation || "-",
     formasi: appliedFormation || "-",
     instansi: appliedInstitution || "-",
@@ -538,8 +539,18 @@ function finishExam(isAutoTimeout = false) {
   if (totalEl) totalEl.textContent = String(scoreRes.total);
 
   const isPass = scoreRes.statusPg === "LULUS PG";
+  const isFullPass = isPass && examQuestions.length >= 110 &&
+    scoreRes.twk >= 65 && scoreRes.tiu >= 80 && scoreRes.tkp >= 166;
+  if (isFullPass && loggedUser?.username) {
+    try {
+      localStorage.setItem(
+        "bankdbest_skb_lulus_tryout_v1_" + String(loggedUser.username).trim().replace(/\s+/g, "").toLowerCase(),
+        JSON.stringify({ twk: scoreRes.twk, tiu: scoreRes.tiu, tkp: scoreRes.tkp, total: scoreRes.total, waktu: nowIso })
+      );
+    } catch (err) {}
+  }
   if (badgeEl) {
-    badgeEl.textContent = scoreRes.statusPg;
+    badgeEl.textContent = isFullPass ? scoreRes.statusPg + " • Arena SKB Terbuka 🎯" : scoreRes.statusPg;
     badgeEl.className = isPass
       ? "inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-emerald-500 text-white"
       : "inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-rose-500 text-white";
@@ -585,6 +596,32 @@ function finishExam(isAutoTimeout = false) {
       postSurveyCard.classList.add("hidden");
     } else {
       postSurveyCard.classList.remove("hidden");
+    }
+  }
+
+  const skbCard = document.getElementById("skbNextStepCard");
+  if (skbCard) {
+    skbCard.classList.remove("hidden");
+    const t = document.getElementById("skbNextStepTitle");
+    const tx = document.getElementById("skbNextStepText");
+    const note = document.getElementById("skbNextStepNote");
+    const lanjut = document.getElementById("skbLanjutBtn");
+    const nanti = document.getElementById("skbNantiBtn");
+    const lagi = document.getElementById("skbLatihanLagiBtn");
+    const bukti = document.getElementById("skbBuktiBknBtn");
+    if (isFullPass) {
+      if (lanjut) lanjut.classList.remove("hidden");
+      if (nanti) nanti.classList.remove("hidden");
+      if (lagi) lagi.classList.add("hidden");
+      if (bukti) bukti.classList.add("hidden");
+    } else {
+      if (t) t.textContent = "Belum lulus ambang batas SKD, tetap semangat ya 💪";
+      if (tx) tx.textContent = "Arena SKB terbuka bila kamu lulus tryout SKD Paket Lengkap 110 soal di Bank Best (TWK \u2265 65, TIU \u2265 80, TKP \u2265 166), atau bukti nilai SKD asli BKN kamu disetujui Bang Best.";
+      if (note) note.textContent = "Latihan lagi di Arena SKD, atau unggah bukti SKD BKN di gerbang Arena SKB untuk diteruskan Dek M ke Bang Best.";
+      if (lanjut) lanjut.classList.add("hidden");
+      if (nanti) nanti.classList.add("hidden");
+      if (lagi) lagi.classList.remove("hidden");
+      if (bukti) bukti.classList.remove("hidden");
     }
   }
 

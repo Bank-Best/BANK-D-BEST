@@ -19,7 +19,7 @@
     if(el.closest('#suaraMenuBtn'))return hidup()?'suara-menu-hidup':'suara-menu-mati';
     if(el.closest('#suaraMenuStatus'))return hidup()?'status-suara-hidup':'status-suara-mati';
     if(el.closest('.sub'))return 'portal';
-    if(el.closest('#comingSoon'))return 'arena-skb';
+    if(el.closest('#skbLaunchBanner'))return 'arena-skb';
     var card=el.closest('a.btn,button.btn,.dek-m-photo,h1');
     if(!card)return '';
     if(card.classList&&card.classList.contains('dek-m-photo'))return 'tanya-dek-m';

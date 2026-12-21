@@ -17,8 +17,9 @@ a.btn:hover,button.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px r
 a.btn:active,button.btn:active{transform:translateY(0)}
 a.btn b,button.btn b{font-size:clamp(20px,2.4vw,24px);line-height:1.2;display:block}
 a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
-#comingSoon{display:none;grid-column:1/-1;text-align:center;background:rgba(255,250,240,.98);color:#711826;border:1px solid #d4af37;border-radius:20px;padding:18px 14px;font-size:26px;font-weight:900;letter-spacing:.5px;box-shadow:0 10px 26px rgba(43,7,14,.25)}
-#comingSoon.show{display:block}
+#skbLaunchBanner{grid-column:1/-1;text-align:center;background:linear-gradient(120deg,#fffaf0,#f7e3ae);color:#711826;border:2px solid #d4af37;border-radius:20px;padding:16px 14px;box-shadow:0 10px 26px rgba(43,7,14,.25)}
+#skbLaunchBanner b{display:block;font-size:clamp(19px,3vw,26px);font-weight:900;letter-spacing:.3px}
+#skbLaunchBanner span{display:block;margin-top:4px;font-size:14px;font-weight:700;color:#65303c;line-height:1.5}
 .dek-m-photo{position:fixed;right:18px;bottom:18px;width:82px;height:82px;border-radius:50%;border:3px solid #e5c15c;box-shadow:0 10px 26px rgba(0,0,0,.38);background:#fff7e0;z-index:10;display:block;overflow:hidden;cursor:pointer}
 .dek-m-photo img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 @media(max-width:680px){
@@ -57,8 +58,8 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 <div class="sub">Bank Digital, Bimbingan, Evaluasi &amp; Simulasi Tes<br>Wajib login peserta</div>
 <div class="menu-grid">
 <a class="btn" href="./#skd" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan."><b>📝 Arena SKD</b><span>Simulasi CAT TWK • TIU • TKP</span></a>
-<button class="btn" type="button" id="skbBtn" aria-label="Arena SKB Coming Soon" data-tip="Latihan dan tryout SKB sesuai bidang jabatan. Untuk peserta masih Coming Soon."><b id="skbBtnTitle">🎯 Arena SKB</b><span id="skbBtnDesc">Coming Soon</span></button>
-<div id="comingSoon" role="status" aria-live="polite">Coming Soon</div>
+<div id="skbLaunchBanner" role="status"><b>🎉 Arena SKB Resmi Dibuka — 6 Bidang, 1.200 Soal</b><span>Dua jalan masuk: lulus tryout SKD di Bank Best, atau unggah bukti nilai SKD BKN untuk disetujui Bang Best.</span></div>
+<button class="btn" type="button" id="skbBtn" aria-label="Arena SKB Resmi Dibuka" data-tip="Arena SKB resmi dibuka: latihan dan tryout SKB 6 bidang, 1.200 soal. Masuk bila lulus tryout SKD di Bank Best atau bukti nilai SKD BKN disetujui Bang Best."><b id="skbBtnTitle">🎯 Arena SKB</b><span id="skbBtnDesc">Resmi Dibuka • Lulus SKD Bank Best / bukti BKN disetujui Bang Best • 6 Bidang, 1.200 Soal</span></button>
 <a class="btn" href="./#formasi" data-tip="Lihat instansi yang sepi/longgar dan banyak/ketat pelamar dari rekap SSCASN BKN."><b>📡 Radar SSCASN</b><span>Formasi sepi pelamar &amp; banyak pelamar per instansi</span></a>
 <a class="btn" href="./#formasi-cocok" data-tip="Isi jenjang dan jurusan, Dek M pilihkan jabatan formasi resmi yang cocok untukmu."><b>🧭 Kompas Formasi</b><span>Dek M bantu pilihkan formasi sesuai jurusanmu</span></a>
 <a class="btn" href="https://best-invitation.github.io/Best-Invite/" data-tip="Buat undangan digital semua pesta: pernikahan, ulang tahun, khitanan, aqiqah, lamaran, syukuran, dan acara lainnya. 15 undangan pertama gratis."><b>💌 Best Invitation</b><span>Undangan digital semua pesta • 15 pertama gratis</span></a>
@@ -86,14 +87,10 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
   }catch(e){}
   var btn=document.getElementById('skbBtn');
   if(admin){
-    document.getElementById('skbBtnTitle').textContent='🎯 Arena SKB (Pratinjau Admin)';
-    document.getElementById('skbBtnDesc').textContent='';
-    btn.setAttribute('aria-label','Arena SKB Pratinjau Admin');
+    document.getElementById('skbBtnDesc').textContent='Resmi Dibuka • Admin langsung masuk • 6 Bidang, 1.200 Soal';
   }
   btn.addEventListener('click',function(){
-    if(admin){ window.location.href='./?v=69#skb'; return; }
-    var box=document.getElementById('comingSoon');
-    box.classList.add('show');
+    window.location.href='./?v=77#skb';
   });
 })();
 </script>
@@ -465,6 +462,6 @@ header.header-ringkas h1 span:last-child{display:none !important}
   document.addEventListener('keydown',buka);
 })();
 </script>
-<script src="js/dek-m-voice.js?v=76"></script>
+<script src="js/dek-m-voice.js?v=77"></script>
 </body>
 </html>

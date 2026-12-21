@@ -193,8 +193,8 @@
         <button type="button" onclick="openSuggestionMenu()" data-tip="Kirim saran dan masukan untuk menu atau layanan Bank Best. Wajib login peserta." aria-label="Saran. Kirim saran dan masukan untuk menu atau layanan Bank Best. Wajib login peserta." class="bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-extrabold px-3 py-2 rounded-lg transition">
           💡 Saran
         </button>
-        <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" data-tip="Latihan dan tryout SKB sesuai bidang jabatan. Untuk peserta masih Coming Soon." class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
-          Arena SKB • Coming Soon
+        <button type="button" id="skbHeaderBtn" onclick="openSkbFromHeader()" data-tip="Arena SKB resmi dibuka: latihan dan tryout SKB 6 bidang, 1.200 soal, khusus peserta yang lulus SKD." class="bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-xs font-extrabold px-3 py-2 rounded-lg border border-[#d4af37] transition">
+          🎯 Arena SKB • Resmi Dibuka
         </button>
         <button type="button" onclick="openDonationModal()" data-tip="Traktir kopi dan kirim komentar dukungan untuk Bank Best." class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-lg transition">
           Support Bank Best
@@ -646,6 +646,18 @@
       <div id="sheetSyncStatus" class="px-6 py-3 bg-blue-50 border-b border-blue-100 text-xs font-medium text-blue-800 flex items-center justify-between gap-3">
         <span id="sheetSyncText">Menyiapkan pengiriman hasil ke Google Sheets...</span>
         <button type="button" onclick="retrySendToSheet()" id="retrySyncBtn" class="no-print hidden underline font-bold shrink-0">Kirim Ulang</button>
+      </div>
+
+      <div id="skbNextStepCard" class="hidden mx-6 mt-4 p-4 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-[#4a0d16] to-[#7a1f2b] text-white no-print">
+        <div id="skbNextStepTitle" class="font-extrabold text-base sm:text-lg">🎉 Selamat, kamu lulus SKD di Bank Best!</div>
+        <p id="skbNextStepText" class="text-xs sm:text-sm font-semibold text-amber-100 mt-1 leading-relaxed">Nilai ambang batas terpenuhi (TWK ≥ 65, TIU ≥ 80, TKP ≥ 166), jadi Arena SKB akunmu sudah terbuka otomatis. Mau langsung lanjut, atau nanti aja?</p>
+        <div class="flex flex-wrap gap-2.5 mt-3">
+          <button type="button" id="skbLanjutBtn" onclick="openSkbFromHeader()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#4a0d16] text-sm font-extrabold shadow transition">🎯 Lanjut SKB</button>
+          <button type="button" id="skbNantiBtn" onclick="window.location.href='menu.html?v=77'" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-200/60 text-white text-sm font-extrabold transition">Nanti Aja</button>
+          <button type="button" id="skbLatihanLagiBtn" onclick="showScreen('setup')" class="hidden px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#4a0d16] text-sm font-extrabold shadow transition">Latihan SKD Lagi</button>
+          <button type="button" id="skbBuktiBknBtn" onclick="openSkbFromHeader()" class="hidden px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-amber-200/60 text-white text-sm font-extrabold transition">Unggah Bukti SKD BKN</button>
+        </div>
+        <p id="skbNextStepNote" class="text-[11px] font-semibold text-amber-100/90 mt-2">Pilih Nanti Aja pun aman: akses SKB akunmu tetap terbuka, tinggal masuk Arena SKB dari Portal kapan pun.</p>
       </div>
 
       <div id="userAnomalyAlert" class="hidden mx-6 mt-4 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs sm:text-sm space-y-1">
@@ -1262,7 +1274,7 @@
         <div>
           <h2 class="text-2xl font-extrabold">Arena SKB</h2>
           <p class="text-xs text-amber-100 mt-1">
-            Pratinjau khusus Admin — untuk peserta masih Coming Soon. SKB CAT sesuai KepmenPANRB 674/2026: dominan perhitungan 80 soal, tidak dominan perhitungan 100 soal, 90 menit, benar 5, salah/kosong 0.
+            Resmi dibuka khusus peserta lulus SKD — 6 bidang, 1.200 soal. SKB CAT sesuai KepmenPANRB 674/2026: dominan perhitungan 80 soal, tidak dominan perhitungan 100 soal, 90 menit, benar 5, salah/kosong 0.
           </p>
         </div>
         <button type="button" onclick="showScreen('setup')" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
@@ -1270,7 +1282,71 @@
         </button>
       </div>
 
-      <div id="skbWorkspaceBody" class="p-6 space-y-5 text-xs">
+      <div class="p-6 pb-0 space-y-4 text-xs">
+        <div class="rounded-2xl border-2 border-[#d4af37] bg-gradient-to-r from-amber-50 to-[#fffaf0] p-4 sm:p-5">
+          <div class="text-base sm:text-lg font-black text-[#6d1220]">🎉 Arena SKB Resmi Dibuka — 6 Bidang, 1.200 Soal</div>
+          <p class="mt-1 font-semibold text-slate-700 leading-relaxed">Khusus peserta yang <strong>lulus SKD</strong>: lulus tryout SKD di Bank Best, atau bukti nilai SKD BKN disetujui Bang Best. Hukum, Kesehatan, Pendidikan, Administrasi/Pemerintahan, Teknologi Informasi, dan Keuangan/Akuntansi — masing-masing 200 soal.</p>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-2">
+          <div class="font-extrabold text-slate-800 text-sm">Aturan Terbaru SKB CPNS 2026</div>
+          <ul class="list-disc pl-5 space-y-1.5 font-semibold text-slate-700 leading-relaxed">
+            <li><strong>SKB CAT 30 Maret–6 April 2027</strong>: 80 soal untuk jabatan dominan perhitungan, 100 soal untuk jabatan lainnya. Waktu 90 menit (120 menit bagi disabilitas sensorik netra kebutuhan khusus), jawaban benar 5, salah/kosong 0.</li>
+            <li><strong>Nilai akhir: SKD 40% + SKB 60%.</strong></li>
+            <li><strong>SKB tambahan non-CAT 3–12 April 2027</strong>: instansi pusat paling banyak 3 jenis tes dengan bobot paling tinggi 50% dari nilai SKB (wawancara paling tinggi 10%); pemerintah daerah paling banyak 1 jenis tes teknis, tanpa wawancara.</li>
+            <li><strong>Bonus 10% nilai maksimal SKB</strong> bagi peserta seleksi SDM Koperasi Desa/Kelurahan Merah Putih dan Kampung Nelayan Merah Putih yang memiliki nilai Tes Potensi Kognitif (TPK) minimal 120.</li>
+            <li>Materi SKB resmi disusun per jabatan oleh instansi pembina. Latihan di Bank Best ini per bidang umum, untuk persiapan — bukan soal resmi BKN.</li>
+          </ul>
+          <p class="text-[11px] font-semibold text-slate-500">Sumber: PermenPANRB Nomor 18 Tahun 2026 dan KepmenPANRB Nomor 674 Tahun 2026. Jadwal dan ketentuan tiap instansi tetap mengikuti pengumuman resmi instansi/SSCASN.</p>
+        </div>
+        <div id="skbGateBox" class="rounded-2xl border-2 border-[#6d1220] bg-white p-4 sm:p-5 space-y-3">
+          <div class="font-extrabold text-slate-800 text-sm">🔐 Khusus Peserta Lulus SKD — Pengajuan Akses SKB</div>
+          <p class="font-semibold text-slate-700 leading-relaxed">Ada <strong>dua jalan</strong> membuka Arena SKB:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-1.5">
+              <div class="font-extrabold text-emerald-900">Jalan 1 — Lulus SKD di Bank Best ✅</div>
+              <p class="font-semibold text-slate-700 leading-relaxed">Selesaikan tryout SKD <strong>Paket Lengkap 110 soal</strong> di Arena SKD dan penuhi nilai ambang batas: <strong>TWK ≥ 65, TIU ≥ 80, TKP ≥ 166</strong>. Akses SKB akunmu langsung terbuka otomatis.</p>
+              <p id="skbTryoutStatusText" class="font-bold text-slate-600">Hasil tryout terbaikmu sedang dicek…</p>
+              <button type="button" onclick="showScreen('setup')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">Latihan Arena SKD</button>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-1.5">
+              <div class="font-extrabold text-amber-950">Jalan 2 — Bukti SKD BKN Disetujui Bang Best 📸</div>
+              <p class="font-semibold text-slate-700 leading-relaxed">Unggah bukti nilai SKD asli dari BKN dan isi nilaimu di formulir bawah ini. Dek M meneruskannya ke Bang Best; sesudah Bang Best bilang <strong>yes</strong>, akses SKB akunmu dibuka. Selama menunggu, Arena SKB tetap terkunci.</p>
+            </div>
+          </div>
+          <p id="skbAccessStatusText" role="status" aria-live="polite" class="hidden rounded-xl border p-3 font-bold"></p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label for="skbScoreTwk" class="block text-[11px] font-bold text-slate-700 mb-1">Nilai TWK</label>
+              <input type="number" id="skbScoreTwk" min="0" max="150" inputmode="numeric" oninput="updateSkbScoreTotal()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-[#6d1220] outline-none" placeholder="0–150" />
+            </div>
+            <div>
+              <label for="skbScoreTiu" class="block text-[11px] font-bold text-slate-700 mb-1">Nilai TIU</label>
+              <input type="number" id="skbScoreTiu" min="0" max="175" inputmode="numeric" oninput="updateSkbScoreTotal()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-[#6d1220] outline-none" placeholder="0–175" />
+            </div>
+            <div>
+              <label for="skbScoreTkp" class="block text-[11px] font-bold text-slate-700 mb-1">Nilai TKP</label>
+              <input type="number" id="skbScoreTkp" min="0" max="225" inputmode="numeric" oninput="updateSkbScoreTotal()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold focus:ring-2 focus:ring-[#6d1220] outline-none" placeholder="0–225" />
+            </div>
+            <div>
+              <label for="skbScoreTotal" class="block text-[11px] font-bold text-slate-700 mb-1">Total SKD</label>
+              <input type="number" id="skbScoreTotal" readonly class="w-full px-3 py-2.5 rounded-xl border border-amber-300 bg-amber-50 text-xs font-extrabold text-[#6d1220] outline-none" placeholder="0" />
+            </div>
+          </div>
+          <div>
+            <label for="skbProofInput" class="block text-[11px] font-bold text-slate-700 mb-1">Bukti Nilai SKD Asli dari BKN (foto/screenshot JPG, PNG, atau WEBP)</label>
+            <input type="file" id="skbProofInput" accept="image/jpeg,image/png,image/webp" onchange="handleSkbProofChange(event)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:ring-2 focus:ring-[#6d1220] outline-none" />
+            <p class="mt-1 text-[11px] font-semibold text-slate-500">Bukti hanya dilihat Dek M dan Bang Best untuk persetujuan, tidak ditampilkan ke peserta lain. Tutup/potong NIK dan data sensitif lain pada gambar; yang perlu terlihat nama dan nilai SKD. Gambar dikompres otomatis di browser.</p>
+            <img id="skbProofPreview" alt="Pratinjau bukti nilai SKD" class="hidden mt-2 max-h-64 w-auto rounded-xl border border-slate-300" />
+          </div>
+          <p id="skbGateStatus" role="status" aria-live="polite" class="hidden font-bold"></p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="skbSubmitAccessBtn" onclick="submitSkbAccessRequest()" class="px-5 py-2.5 rounded-xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-xs font-extrabold border border-[#d4af37] transition">Kirim Pengajuan ke Bang Best</button>
+            <button type="button" onclick="showScreen('setup')" class="px-5 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-[#6d1220] text-xs font-extrabold border border-[#d4af37] transition">Belum lulus? Latihan Arena SKD</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="skbWorkspaceBody" class="hidden p-6 space-y-5 text-xs">
         <!-- Ringkasan SKB -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
@@ -1325,7 +1401,7 @@
           </div>
         </div>
 
-        <!-- 2. Test SKB model CAT seperti SKD (pratinjau Admin Dek M) -->
+        <!-- 2. Test SKB model CAT seperti SKD (peserta lulus SKD / Admin) -->
         <div id="skbSetupBox" class="bg-white border border-amber-300 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-extrabold text-slate-800 text-sm">🎯 Arena SKB — Pilih Bidang</div>
@@ -1748,10 +1824,24 @@
 
           <button type="button" id="skbAdminPreviewBtn" onclick="openSkbAdminPreview()"
             class="hidden w-full px-5 py-4 rounded-2xl bg-[#6d1220] hover:bg-[#8a1c2e] text-white border-2 border-[#d4af37] text-base sm:text-lg font-black shadow-lg transition">
-            🎯 Arena SKB (Pratinjau Admin) — Klik untuk Cek SKB
+            🎯 Arena SKB — Klik untuk Masuk SKB
           </button>
 
           <p id="deskAdminFeedbackText" class="hidden text-xs font-semibold"></p>
+
+          <div id="skbAdminQueueWrapper" class="hidden space-y-2 pt-2 border-t border-slate-200">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-slate-900">🎯 Pengajuan SKB — Menunggu Yes/No Bang Best</div>
+                <div id="skbAdminQueueSummary" class="text-[11px] font-semibold text-slate-600">Memuat pengajuan akses SKB…</div>
+              </div>
+              <button type="button" onclick="loadSkbAdminQueue()"
+                class="px-3 py-2 rounded-lg bg-[#6d1220] hover:bg-[#8a1c2e] text-white text-[11px] font-extrabold shadow-sm transition">
+                ↻ Muat Ulang Pengajuan
+              </button>
+            </div>
+            <div id="skbAdminQueue" class="space-y-2 max-h-[34rem] overflow-y-auto custom-scroll pr-1 text-xs"></div>
+          </div>
 
           <div id="deskAdminQueueWrapper" class="hidden space-y-2 pt-2 border-t border-slate-200">
             <div class="flex items-center justify-between gap-2">
@@ -2202,10 +2292,10 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=71"></script>
+  <script src="js/dashboard.js?v=73"></script>
   <script src="js/skb-bank.js?v=2"></script>
-  <script src="js/skb.js?v=55"></script>
-  <script src="js/exam.js?v=43"></script>
+  <script src="js/skb.js?v=58"></script>
+  <script src="js/exam.js?v=44"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script>
 <script>
 function openRamahTuli(){

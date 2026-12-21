@@ -2124,6 +2124,7 @@ async function loadChatMessages(refreshRecipients = false, markRead = false) {
       }
       if (deskAdminLoggedIn) {
         renderDeskAdminConsultationQueue_();
+        if (typeof loadSkbAdminQueue === "function") loadSkbAdminQueue();
       }
       if (fbEl) fbEl.classList.add("hidden");
 
@@ -2644,6 +2645,12 @@ function isSuggestionMessage_(msg) {
   const catDesk = String(msg?.kategori_desk || "").trim().toLowerCase();
   const txt = String(msg?.pesan || "").trim();
   return catDesk.startsWith("saran") || /^\[saran\b/i.test(txt);
+}
+
+function isSkbAccessMessage_(msg) {
+  const catDesk = String(msg?.kategori_desk || "").trim().toLowerCase();
+  const txt = String(msg?.pesan || "");
+  return catDesk.startsWith("pengajuan skb") || txt.includes("[PENGAJUAN SKB]") || txt.includes("[SKB-DISETUJUI]") || txt.includes("[SKB-DITOLAK]");
 }
 
 function isCurrentUserAdmin_() {
@@ -3564,7 +3571,7 @@ function renderDeskAdminConsultationQueue_() {
       return at === bt ? b.index - a.index : bt - at;
     })
     .map(({ m }) => m);
-  const participantQuestions = consultMsgs.filter(m => normalizeChatUserKey(m.pengirim_key || "") !== adminKey && !isSuggestionMessage_(m));
+  const participantQuestions = consultMsgs.filter(m => normalizeChatUserKey(m.pengirim_key || "") !== adminKey && !isSuggestionMessage_(m) && !isSkbAccessMessage_(m));
   const suggestionMsgs = consultMsgs.filter(m => isSuggestionMessage_(m));
   const waitingQuestions = participantQuestions.filter(q => {
     const qKey = normalizeChatUserKey(q.pengirim_key || "");
@@ -3590,7 +3597,7 @@ function renderDeskAdminConsultationQueue_() {
     return;
   }
 
-  consultMsgs.forEach(m => {
+  consultMsgs.filter(m => !isSkbAccessMessage_(m)).forEach(m => {
     const senderKey = normalizeChatUserKey(m.pengirim_key || "");
     const senderName = displayDeskName_(m.nama_pengirim, senderKey) || senderKey || "Peserta";
     const isFromAdmin = senderKey === DESK_ADMIN_CREDENTIALS.adminKey;
@@ -3938,19 +3945,15 @@ function openBankBestDeepLink_(forcedTarget) {
   if (!target) return;
   loadDeskAdminSession_();
   if (target === "skb" || target === "skb-admin") {
-    if (!deskAdminLoggedIn) {
-      // SKB Coming Soon untuk peserta. Tidak ada form akses Admin:
-      // login peserta admin_dbest langsung Admin dan masuk Test SKB.
-      try { sessionStorage.setItem("bankbest_pending_admin_target", "skb"); } catch (err) {}
-      if (!isParticipantLoggedIn_()) {
-        requireParticipantLoginForDeepLink_("skb");
-      } else if (typeof showAuthFeedback === "function") {
-        showAuthFeedback("SKB masih Coming Soon untuk peserta.");
-      }
+    // Arena SKB resmi dibuka 21 Des 2026 khusus peserta lulus SKD.
+    // Wajib login peserta dulu; gerbang pernyataan lulus SKD ada di panel SKB.
+    // Admin admin_dbest langsung masuk tanpa gerbang.
+    if (!deskAdminLoggedIn && !isParticipantLoggedIn_()) {
+      requireParticipantLoginForDeepLink_("skb");
       return;
     }
     try { sessionStorage.removeItem("bankbest_pending_admin_target"); } catch (err) {}
-    if (typeof openSkbAdminPreview === "function") openSkbAdminPreview();
+    if (typeof openSkbFromHeader === "function") openSkbFromHeader();
     const sec = document.getElementById("skbDashboardScreen");
     if (sec && !sec.classList.contains("hidden")) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
