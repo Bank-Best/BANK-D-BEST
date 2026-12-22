@@ -6,13 +6,13 @@ Bank Digital, Bimbingan, Evaluasi & Simulasi Tes.
 
 Bank Soal SKB terpisah dari Bank Soal SKD, ada di `js/skb-bank.js`, per bidang:
 Hukum, Kesehatan, Pendidikan, Administrasi/Pemerintahan, Teknologi Informasi,
-dan Keuangan/Akuntansi. Jumlah soal saat ini **200 per bidang (total 1.200
-soal)**, diperbarui 15 Desember 2026.
+Keuangan/Akuntansi, Kehutanan & Lingkungan, Keamanan & Intelijen, Imigrasi &
+Pemasyarakatan, dan Statistik & Data. Jumlah soal saat ini **200 per bidang
+(total 2.000 soal)**, diperbarui 21 Desember 2026.
 
-Status saat ini: **SKB masih Coming Soon untuk peserta.** Test SKB hanya bisa
-diakses sebagai pratinjau Admin Dek M sesudah login admin (klik avatar Dek M di
-Desk, login admin, lalu tombol "Test SKB (Pratinjau Admin)"). Jangan dibuka
-untuk peserta sampai Bang Best mengizinkan.
+Status saat ini: **Arena SKB resmi dibuka untuk peserta** sejak 21 Desember
+2026 (10 bidang, 2.000 soal). Peserta masuk bila lulus tryout SKD di Bank Best
+atau bukti nilai SKD BKN-nya disetujui Dek M.
 
 Format tambah soal — tambahkan satu baris ke bidang yang sesuai di `js/skb-bank.js`:
 
