@@ -497,6 +497,16 @@
             </div>
           </div>
 
+          <div id="tryoutAkbarCard" class="rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-[#4a101b] via-[#711826] to-[#8a3040] text-white p-5 sm:p-6 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">🏆 Tryout Akbar SKD</h3>
+              <span id="tryoutAkbarBadge" class="text-xs font-extrabold uppercase tracking-wider bg-amber-400 text-[#351019] px-3 py-1 rounded-full">Segera Hadir</span>
+            </div>
+            <p class="text-sm text-amber-100 mt-2 leading-relaxed">110 soal paket khusus yang sama untuk semua peserta: TWK 30 • TIU 35 • TKP 45, waktu 100 menit, satu kali pengerjaan per akun. Peringkat tampil di Dashboard, dan yang lulus passing grade TWK ≥65, TIU ≥80, TKP ≥166 bisa lanjut Arena SKB.</p>
+            <p id="tryoutAkbarDesc" class="text-sm font-semibold text-white mt-2 leading-relaxed">Segera Hadir — Tryout Akbar SKD sedang disiapkan Dek M. Jadwalnya belum diumumkan, latihan reguler di Arena SKD tetap bisa dipakai.</p>
+            <button type="button" id="tryoutAkbarBtn" onclick="startTryoutAkbar()" disabled class="w-full bg-slate-200 text-slate-500 font-extrabold py-3 px-6 rounded-xl text-base cursor-not-allowed mt-4">Segera Hadir</button>
+          </div>
+
           <div class="pt-2 space-y-4">
             <button type="button" id="startExamBtn" onclick="startExam()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md hover:shadow-lg transition text-base">
               Mulai Ujian Simulasi CAT Sekarang
@@ -1158,6 +1168,7 @@
             class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-blue-600 outline-none">
             <option value="ALL">Semua Mode Ujian</option>
             <option value="FULL">Paket Lengkap</option>
+            <option value="AKBAR">Tryout Akbar SKD</option>
             <option value="FOCUS">Fokus Subtes</option>
           </select>
 
@@ -2342,10 +2353,11 @@
   <script src="js/questions-tambahan-5soal.js?v=42"></script>
   <script src="js/questions-aturan-2026.js?v=42"></script>
   <script src="js/auth.js?v=43"></script>
-  <script src="js/dashboard.js?v=75"></script>
+  <script src="js/dashboard.js?v=76"></script>
   <script src="js/skb-bank.js?v=3"></script>
   <script src="js/skb.js?v=61"></script>
-  <script src="js/exam.js?v=44"></script>
+  <script src="js/exam.js?v=45"></script>
+  <script src="js/tryout-akbar.js?v=1"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script>
 <script>
 function openRamahTuli(){

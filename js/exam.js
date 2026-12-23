@@ -496,6 +496,14 @@ function finishExam(isAutoTimeout = false) {
     saveAttemptToHistory(attemptRecord);
   }
 
+  if (String(examModeLabel || "").indexOf("Tryout Akbar SKD") === 0 &&
+      typeof tryoutAkbarDoneKey_ === "function" && loggedUser?.username) {
+    try {
+      localStorage.setItem(tryoutAkbarDoneKey_(loggedUser.username),
+        JSON.stringify({ total: scoreRes.total, waktu: nowIso }));
+    } catch (err) {}
+  }
+
   lastExamPayload = {
     nama: participantName,
     username: loggedUser?.username || "",
@@ -710,7 +718,11 @@ function startExam() {
     return;
   }
 
-  const built = buildExamQuestionSet(focusVal, orderVal);
+  const akbarPending = (typeof window !== "undefined" && window.__tryoutAkbarPending &&
+    Array.isArray(window.__tryoutAkbarPending.questions) &&
+    window.__tryoutAkbarPending.questions.length === 110)
+    ? window.__tryoutAkbarPending : null;
+  const built = akbarPending ? akbarPending.questions : buildExamQuestionSet(focusVal, orderVal);
   if (!built.length) {
     alert("Bank soal belum tersedia. Silakan muat ulang halaman.");
     return;
@@ -723,7 +735,9 @@ function startExam() {
 
   const focusLabel = focusVal === "ALL" ? "Paket Lengkap" : `Fokus ${focusVal}`;
   const pathLabel = durMinutes === 130 ? "Netra" : "Reguler";
-  examModeLabel = `${pathLabel} • ${focusLabel} (${durMinutes} Menit)`;
+  examModeLabel = akbarPending ? akbarPending.label : `${pathLabel} • ${focusLabel} (${durMinutes} Menit)`;
+  const effectiveDurMinutes = akbarPending ? akbarPending.durationMinutes : durMinutes;
+  if (akbarPending) window.__tryoutAkbarPending = null;
 
   examQuestions = built;
   userAnswers = new Array(examQuestions.length).fill(null);
@@ -732,7 +746,7 @@ function startExam() {
   currentIndex = 0;
   examActiveFilter = "ALL";
   examStartedAt = Date.now();
-  remainingSeconds = durMinutes * 60;
+  remainingSeconds = effectiveDurMinutes * 60;
   examEndTime = examStartedAt + remainingSeconds * 1000;
   isExamActive = true;
 
