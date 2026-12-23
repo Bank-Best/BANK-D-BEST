@@ -59,6 +59,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 <div class="menu-grid">
 <a class="btn" href="./#skd" data-tip="Latihan dan tryout SKD model CAT: TWK, TIU, dan TKP, lengkap skor dan pembahasan."><b>📝 Arena SKD</b><span>Simulasi CAT TWK • TIU • TKP</span></a>
 <a class="btn" href="./#tryout-akbar" data-tip="Tryout Akbar SKD segera hadir: seratus sepuluh soal paket khusus, seratus menit, peringkat di Dashboard. Jadwalnya belum diumumkan."><b>🏆 Tryout Akbar SKD</b><span>Segera Hadir • 110 Soal Paket Khusus • 100 Menit</span></a>
+<a class="btn" href="pembahasan-skd.html" data-tip="Pembahasan Soal SKD: telusuri soal TWK, TIU, dan TKP, cari kata kunci, lihat kunci jawaban dan pembahasannya."><b>📚 Pembahasan Soal SKD</b><span>TWK • TIU • TKP • Kunci &amp; Pembahasan 1.067 Soal</span></a>
 <div id="skbLaunchBanner" role="status"><b>🎉 Arena SKB Resmi Dibuka — 10 Bidang, 2.000 Soal</b><span>Dua jalan masuk: lulus tryout SKD di Bank Best, atau unggah bukti nilai SKD BKN untuk disetujui Dek M.</span></div>
 <button class="btn" type="button" id="skbBtn" aria-label="Arena SKB Resmi Dibuka" data-tip="Arena SKB resmi dibuka: latihan dan tryout SKB 10 bidang, 2.000 soal. Masuk bila lulus tryout SKD di Bank Best atau bukti nilai SKD BKN disetujui Dek M."><b id="skbBtnTitle">🎯 Arena SKB</b><span id="skbBtnDesc">Resmi Dibuka • Lulus SKD Bank Best / bukti BKN disetujui Dek M • 10 Bidang, 2.000 Soal</span></button>
 <a class="btn" href="./?v=79#request-skb" data-tip="Request soal SKB di sini: minta bidang atau jabatan soal SKB yang belum ada di Bank Best. Wajib login peserta."><b>📝 Request Soal SKB Disini</b><span>Minta bidang/jabatan soal SKB yang belum ada</span></a>
@@ -74,7 +75,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
 </div>
 <div class="voice-box">
 <button class="voice-btn" type="button" id="voiceMenuBtn" data-tip="Tekan lalu ucapkan nama menu, misalnya Arena SKD atau Tanya Dek M.">🎤 Bicara Pilih Menu</button>
-<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Arena SKB, Request Soal SKB Disini, Radar SSCASN, Kompas Formasi, Best Invitation, Cerita Bang Best, Tanya Dek M, Survei Kepuasan, Saran, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
+<p id="voiceMenuStatus" role="status" aria-live="polite">Tekan tombol bicara, lalu ucapkan: Arena SKD, Tryout Akbar SKD, Pembahasan Soal SKD, Arena SKB, Request Soal SKB Disini, Radar SSCASN, Kompas Formasi, Best Invitation, Cerita Bang Best, Tanya Dek M, Survei Kepuasan, Saran, Support Bank Best, Ramah Tuli dan Buta, atau Portal.</p>
 </div>
 </div>
 <a class="dek-m-photo" href="./?v=69#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg" alt="Dek M"></a>
@@ -160,6 +161,7 @@ a.btn span,button.btn span{font-size:14px;line-height:1.45;color:#65303c}
   }
   var routes=[
     {keys:['tryout akbar','akbar'],label:'Tryout Akbar SKD',go:function(){window.location.href='./#tryout-akbar';}},
+    {keys:['pembahasan soal skd','pembahasan soal','pembahasan'],label:'Pembahasan Soal SKD',go:function(){window.location.href='pembahasan-skd.html';}},
     {keys:['arena skd','skd'],label:'Arena SKD',go:function(){window.location.href='./#skd';}},
     {keys:['request soal skb','request skb','minta soal skb','soal skb disini'],label:'Request Soal SKB Disini',go:function(){window.location.href='./?v=79#request-skb';}},
     {keys:['arena skb','skb'],label:'Arena SKB',go:function(){document.getElementById('skbBtn').click();}},
@@ -466,6 +468,6 @@ header.header-ringkas h1 span:last-child{display:none !important}
   document.addEventListener('keydown',buka);
 })();
 </script>
-<script src="js/dek-m-voice.js?v=81"></script>
+<script src="js/dek-m-voice.js?v=82"></script>
 </body>
 </html>

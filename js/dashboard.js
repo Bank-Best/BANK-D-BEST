@@ -3893,6 +3893,7 @@ function bankBestDeepLinkTarget_() {
     const params = new URLSearchParams(window.location.search || "");
     const go = String(params.get("go") || "").toLowerCase();
     if (["tryout-akbar","tryout-akbar-skd"].includes(hash) || go === "tryout-akbar") return "tryout-akbar";
+    if (["pembahasan-skd","pembahasan-soal-skd","pembahasan"].includes(hash) || go === "pembahasan-skd") return "pembahasan-skd";
     if (["skd","test-skd","tes-skd"].includes(hash) || go === "skd") return "skd";
     if (hash === "skb-admin" || go === "skb-admin") return "skb-admin";
     if (["request-skb","request-soal-skb","minta-soal-skb"].includes(hash) || go === "request-skb") return "request-skb";
@@ -3928,7 +3929,7 @@ function requireParticipantLoginForDeepLink_(target) {
   if (typeof showScreen === "function") showScreen("setup");
   if (typeof switchAuthMode === "function") switchAuthMode("login");
   if (typeof showAuthFeedback === "function") {
-    const label = {skd:"Arena SKD","tryout-akbar":"Tryout Akbar SKD",skb:"Arena SKB","request-skb":"Request Soal SKB Disini",desk:"Tanya Dek M",survei:"Survei Kepuasan",saran:"Saran",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
+    const label = {skd:"Arena SKD","tryout-akbar":"Tryout Akbar SKD","pembahasan-skd":"Pembahasan Soal SKD",skb:"Arena SKB","request-skb":"Request Soal SKB Disini",desk:"Tanya Dek M",survei:"Survei Kepuasan",saran:"Saran",donasi:"Support Bank Best",formasi:"Radar SSCASN","formasi-cocok":"Kompas Formasi",tuli:"Ramah Tuli & Buta"}[target] || target;
     showAuthFeedback("Silakan login peserta dulu ya. Sesudah login berhasil, Anda otomatis lanjut ke " + label + ".");
   }
   const forms = document.getElementById("authFormsContainer");
@@ -3978,6 +3979,7 @@ function openBankBestDeepLink_(forcedTarget) {
     return;
   }
   if (!isParticipantLoggedIn_()) { requireParticipantLoginForDeepLink_(target); return; }
+  if (target === "pembahasan-skd") { window.location.href = "pembahasan-skd.html"; return; }
   if (target === "formasi") { window.location.href = "formasi.html"; return; }
   if (target === "formasi-cocok") { window.location.href = "formasi.html#cocok"; return; }
   if (target === "tryout-akbar") {
