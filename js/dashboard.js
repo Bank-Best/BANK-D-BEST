@@ -2020,7 +2020,7 @@ function renderFilteredChatMessages() {
       const identity = document.createElement("span");
       identity.className = "inline-flex items-center gap-2 min-w-0";
       const avatar = document.createElement("img");
-      avatar.src = "assets/dek-m-admin.svg";
+      avatar.src = "assets/dek-m-admin.svg?v=83-korpri";
       avatar.alt = "Dek M";
       avatar.width = 32;
       avatar.height = 32;
@@ -3663,7 +3663,7 @@ function renderDeskAdminConsultationQueue_() {
       const identity = document.createElement("span");
       identity.className = "inline-flex items-center gap-2 min-w-0";
       const avatar = document.createElement("img");
-      avatar.src = "assets/dek-m-admin.svg";
+      avatar.src = "assets/dek-m-admin.svg?v=83-korpri";
       avatar.alt = "Dek M";
       avatar.width = 32;
       avatar.height = 32;
