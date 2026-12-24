@@ -15,12 +15,19 @@
       if (typeof deskAdminLoggedIn !== "undefined" && deskAdminLoggedIn) return true;
     } catch (e) {}
     try {
+      // Akun pemilik/Admin dikenal aplikasi: admin_dbest, best_d, admin,
+      // serta nama Best D Pamungkas. Normalisasi kapital/spasi/simbol agar
+      // sesi tersimpan Bang Best tetap dikenali. Peserta biasa tetap gerbang.
+      const norm = function (v) { return String(v || "").trim().toLowerCase().replace(/[^a-z0-9]/g, ""); };
+      const bypassUsernames = ["admindbest", "bestd", "admin", "bangbest"];
       const participantRaw = localStorage.getItem("cat_skd_logged_user_v1");
       const participant = participantRaw ? JSON.parse(participantRaw) : null;
-      if (participant && participant.nama && String(participant.username || "").trim().toLowerCase() === "admin_dbest") return true;
+      if (participant && participant.nama &&
+          (bypassUsernames.includes(norm(participant.username)) ||
+           norm(participant.nama) === "bestdpamungkas")) return true;
       const raw = localStorage.getItem("dbest_desk_admin_session_v1") || sessionStorage.getItem("dbest_desk_admin_session_v1");
       const parsed = raw ? JSON.parse(raw) : null;
-      return Boolean(parsed && parsed.loggedIn === true && parsed.username === "admin_dbest" && !parsed.viaParticipantLogin);
+      return Boolean(parsed && parsed.loggedIn === true && norm(parsed.username) === "admindbest");
     } catch (e) { return false; }
   }
   function participant() {
