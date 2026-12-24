@@ -64,8 +64,9 @@
       putar('silakan-ucapkan',function(){lewatiBicara=true;btn.click();setTimeout(function(){lewatiBicara=false;},300);});return;
     }
     var key=kunci(e.target);if(!key||!hidup())return;
-    e.stopPropagation();
     var card=e.target.closest('a.btn,button.btn,.dek-m-photo');
+    if(card&&card.id==='skbBtn')return; /* Arena SKB: tautan langsung, jangan ditelan suara (v85) */
+    if(card&&card.tagName==='A')e.stopPropagation();
     var baru=key===lastKey&&Date.now()-lastAt<6000;
     if(card&&card.tagName==='A'&&card.getAttribute('href')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
       if(baru)return;
