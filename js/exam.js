@@ -559,31 +559,41 @@ function finishExam(isAutoTimeout = false) {
   }
   if (badgeEl) {
     badgeEl.textContent = isFullPass ? scoreRes.statusPg + " • Arena SKB Terbuka 🎯" : scoreRes.statusPg;
-    badgeEl.className = isPass
-      ? "inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-emerald-500 text-white"
-      : "inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-rose-500 text-white";
   }
-  if (bannerEl) {
-    bannerEl.className = isPass
-      ? "p-6 sm:p-8 text-white bg-gradient-to-r from-emerald-900 via-slate-900 to-slate-900 flex flex-wrap items-center justify-between gap-4"
-      : "p-6 sm:p-8 text-white bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 flex flex-wrap items-center justify-between gap-4";
+  const heroTitleEl = document.getElementById("resultHeroTitle");
+  if (heroTitleEl) {
+    heroTitleEl.textContent = examQuestions.length >= 110
+      ? (isPass ? "LOLOS SKD" : "BELUM LOLOS SKD")
+      : "HASIL LATIHAN SKD";
   }
+  const heroMsgEl = document.getElementById("resultHeroMessage");
+  if (heroMsgEl) {
+    heroMsgEl.textContent = isPass
+      ? "Skor Anda sudah menembus ambang batas. Pertahankan dan latih terus subtes yang paling lemah sampai hari tes."
+      : "Skor Anda belum menembus semua ambang batas. Fokus latih subtes yang belum memenuhi, lalu coba lagi sampai lolos.";
+  }
+  const heroReviewEl = document.getElementById("heroReviewText");
+  if (heroReviewEl) {
+    heroReviewEl.textContent = "Pembahasan lengkap " + examQuestions.length + " soal";
+  }
+  window.__bankBestResultShareText =
+    (examQuestions.length >= 110 ? (isPass ? "LOLOS SKD" : "BELUM LOLOS SKD") : "HASIL LATIHAN SKD") +
+    " di Bank D-BEST: total " + scoreRes.total + "/550 (TWK " + scoreRes.twk + "/150, TIU " +
+    scoreRes.tiu + "/175, TKP " + scoreRes.tkp + "/225). Berani tantang skor saya? Latihan SKD di Portal Bank Best.";
 
-  const setSubtestScoreUI = (valId, badgeId, scoreVal, passed) => {
+  const setSubtestScoreUI = (valId, badgeId, scoreVal, passed, pg) => {
     const vEl = document.getElementById(valId);
     const bEl = document.getElementById(badgeId);
     if (vEl) vEl.textContent = String(scoreVal);
     if (bEl) {
-      bEl.textContent = passed ? "MEMENUHI PG" : "BELUM MEMENUHI PG";
-      bEl.className = passed
-        ? "text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800"
-        : "text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800";
+      bEl.textContent = (passed ? "Memenuhi" : "Belum") + " (\u2265" + pg + ")";
+      bEl.className = "text-xs sm:text-sm font-bold " + (passed ? "text-white" : "text-amber-200");
     }
   };
 
-  setSubtestScoreUI("twkScoreVal", "twkPassBadge", scoreRes.twk, scoreRes.passTwk);
-  setSubtestScoreUI("tiuScoreVal", "tiuPassBadge", scoreRes.tiu, scoreRes.passTiu);
-  setSubtestScoreUI("tkpScoreVal", "tkpPassBadge", scoreRes.tkp, scoreRes.passTkp);
+  setSubtestScoreUI("twkScoreVal", "twkPassBadge", scoreRes.twk, scoreRes.passTwk, 65);
+  setSubtestScoreUI("tiuScoreVal", "tiuPassBadge", scoreRes.tiu, scoreRes.passTiu, 80);
+  setSubtestScoreUI("tkpScoreVal", "tkpPassBadge", scoreRes.tkp, scoreRes.passTkp, 166);
 
   if (anonAlert && anonDetail) {
     if (anomalies.length > 0) {
@@ -897,6 +907,27 @@ function toggleReviewWeakOnly() {
 
 function toggleReviewFavoriteOnly() {
   alert("Filter favorit belum diaktifkan pada sesi ini.");
+}
+
+async function tantangTemanHasil() {
+  const text = window.__bankBestResultShareText ||
+    "Latihan SKD di Bank D-BEST, Portal Bank Best. Berani coba?";
+  const url = "https://bank-best.github.io/BANK-D-BEST/";
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "Hasil Simulasi SKD Bank D-BEST", text: text, url: url });
+      return;
+    }
+    throw new Error("share tidak tersedia");
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    try {
+      await navigator.clipboard.writeText(text + " " + url);
+      alert("Teks tantangan tersalin. Tempel dan kirim ke temanmu ya.");
+    } catch (err2) {
+      prompt("Salin teks tantangan ini:", text + " " + url);
+    }
+  }
 }
 
 function toggleReviewSection() {

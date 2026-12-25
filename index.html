@@ -635,22 +635,47 @@
   <!-- HALAMAN 3: HASIL UJIAN, RIWAYAT SEBELUM/SESUDAH & PEMBAHASAN -->
   <section id="resultScreen" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div id="resultBanner" class="p-6 sm:p-8 text-white bg-slate-900 flex flex-wrap items-center justify-between gap-4">
-        <div class="max-w-2xl">
-          <span id="resultStatusBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2 bg-emerald-500 text-white">
-            MEMENUHI PASSING GRADE
-          </span>
-          <h2 id="resultParticipantTitle" class="text-2xl font-extrabold">Hasil Simulasi Bank D-BEST</h2>
-          <p id="resultFormationInfo" class="text-xs sm:text-sm text-amber-300 font-semibold mt-1"></p>
-          <p id="resultMetaInfo" class="text-xs text-slate-400 mt-1.5"></p>
-          <p id="resultFocusTargetNote" class="hidden text-xs text-emerald-300 font-semibold mt-1"></p>
-          <p id="resultComparisonNote" class="hidden text-xs text-sky-300 font-semibold mt-1"></p>
+      <div class="p-4 sm:p-6 bg-[#fff8f3]">
+        <div id="resultBanner" class="rounded-[28px] text-white shadow-lg overflow-hidden" style="background:linear-gradient(135deg,#d90429 0%,#b3001b 55%,#8f0016 100%)">
+          <div class="px-5 py-7 sm:px-10 sm:py-9 text-center">
+            <span id="resultStatusBadge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider mb-3 bg-white/20 text-white">MEMENUHI PASSING GRADE</span>
+            <div id="resultHeroTitle" class="text-4xl sm:text-5xl font-black tracking-wide">LOLOS SKD</div>
+            <div class="mt-3 text-3xl sm:text-4xl font-extrabold"><span id="totalScoreDisplay">0</span> <span class="text-white/85">/ 550</span></div>
+            <div class="mt-7 space-y-3 text-left max-w-xl mx-auto text-sm sm:text-base font-semibold">
+              <div class="grid grid-cols-[52px_1fr_auto] items-center gap-2">
+                <span class="font-extrabold">TWK</span>
+                <span class="text-center"><span id="twkScoreVal">0</span> <span class="text-white/80">/ 150</span></span>
+                <span id="twkPassBadge" class="text-xs sm:text-sm font-bold">Memenuhi (≥65)</span>
+              </div>
+              <div class="grid grid-cols-[52px_1fr_auto] items-center gap-2">
+                <span class="font-extrabold">TIU</span>
+                <span class="text-center"><span id="tiuScoreVal">0</span> <span class="text-white/80">/ 175</span></span>
+                <span id="tiuPassBadge" class="text-xs sm:text-sm font-bold">Memenuhi (≥80)</span>
+              </div>
+              <div class="grid grid-cols-[52px_1fr_auto] items-center gap-2">
+                <span class="font-extrabold">TKP</span>
+                <span class="text-center"><span id="tkpScoreVal">0</span> <span class="text-white/80">/ 225</span></span>
+                <span id="tkpPassBadge" class="text-xs sm:text-sm font-bold">Memenuhi (≥166)</span>
+              </div>
+            </div>
+            <p class="mt-6 text-[11px] sm:text-xs text-white/70">Ambang batas formasi umum · Simulasi CAT SKD · CPNS 2026 · Bank D-BEST</p>
+          </div>
         </div>
-        <div class="bg-white/10 backdrop-blur px-6 py-4 rounded-2xl text-center border border-white/15">
-          <div class="text-xs uppercase tracking-wider text-slate-300">Total Skor SKD</div>
-          <div id="totalScoreDisplay" class="text-4xl font-extrabold text-amber-400 mt-0.5">0</div>
-          <div class="text-[11px] text-slate-300">Maksimal 550</div>
+        <h2 id="resultParticipantTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-5 text-center">Hasil Simulasi Bank D-BEST</h2>
+        <p id="resultFormationInfo" class="text-xs sm:text-sm text-slate-600 font-semibold mt-1 text-center"></p>
+        <p id="resultMetaInfo" class="text-xs text-slate-500 mt-1 text-center"></p>
+        <p id="resultFocusTargetNote" class="hidden text-xs text-emerald-700 font-semibold mt-1 text-center"></p>
+        <p id="resultComparisonNote" class="hidden text-xs text-sky-700 font-semibold mt-1 text-center"></p>
+        <p id="resultHeroMessage" class="mt-4 text-center text-slate-800 leading-relaxed max-w-2xl mx-auto">Skor Anda sudah menembus ambang batas. Pertahankan dan latih terus subtes yang paling lemah sampai hari tes.</p>
+        <div class="mt-5 grid grid-cols-2 gap-3 max-w-2xl mx-auto no-print">
+          <button type="button" onclick="tantangTemanHasil()" class="min-h-[52px] rounded-full border-2 border-rose-200 bg-white text-rose-700 font-extrabold text-sm sm:text-base hover:bg-rose-50 transition">🔗 Tantang Teman</button>
+          <button type="button" onclick="resetAndRestartFromSetup()" class="min-h-[52px] rounded-full bg-[#d90429] hover:bg-[#b3001b] text-white font-extrabold text-sm sm:text-base shadow transition">↻ Ulangi</button>
         </div>
+        <button type="button" onclick="toggleReviewSection()" class="mt-4 w-full max-w-2xl mx-auto flex items-center gap-3 rounded-2xl bg-rose-50 border border-rose-100 px-4 py-4 text-left hover:bg-rose-100/70 transition no-print">
+          <span class="text-2xl" aria-hidden="true">📖</span>
+          <span id="heroReviewText" class="flex-1 font-semibold text-slate-800">Pembahasan lengkap 110 soal</span>
+          <span class="text-slate-500 font-extrabold" aria-hidden="true">›</span>
+        </button>
       </div>
 
       <div id="sheetSyncStatus" class="px-6 py-3 bg-blue-50 border-b border-blue-100 text-xs font-medium text-blue-800 flex items-center justify-between gap-3">
@@ -675,35 +700,6 @@
           <span>⚠️ Peringatan Sistem Pemantauan (Anomali Terdeteksi)</span>
         </div>
         <p id="userAnomalyDetail" class="text-xs text-amber-800 leading-relaxed"></p>
-      </div>
-
-      <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="border border-slate-200 rounded-xl p-4">
-          <div class="flex justify-between items-center mb-1">
-            <span class="font-bold text-sm text-slate-700">Tes Wawasan Kebangsaan (TWK)</span>
-            <span id="twkPassBadge" class="text-xs font-bold px-2 py-0.5 rounded"></span>
-          </div>
-          <div class="text-3xl font-extrabold text-slate-900 my-1" id="twkScoreVal">0</div>
-          <div class="text-xs text-slate-500">Ambang Batas (PG): <strong>65</strong> / 150</div>
-        </div>
-
-        <div class="border border-slate-200 rounded-xl p-4">
-          <div class="flex justify-between items-center mb-1">
-            <span class="font-bold text-sm text-slate-700">Tes Intelegensia Umum (TIU)</span>
-            <span id="tiuPassBadge" class="text-xs font-bold px-2 py-0.5 rounded"></span>
-          </div>
-          <div class="text-3xl font-extrabold text-slate-900 my-1" id="tiuScoreVal">0</div>
-          <div class="text-xs text-slate-500">Ambang Batas (PG): <strong>80</strong> / 175</div>
-        </div>
-
-        <div class="border border-slate-200 rounded-xl p-4">
-          <div class="flex justify-between items-center mb-1">
-            <span class="font-bold text-sm text-slate-700">Tes Karakteristik Pribadi (TKP)</span>
-            <span id="tkpPassBadge" class="text-xs font-bold px-2 py-0.5 rounded"></span>
-          </div>
-          <div class="text-3xl font-extrabold text-slate-900 my-1" id="tkpScoreVal">0</div>
-          <div class="text-xs text-slate-500">Ambang Batas (PG): <strong>166</strong> / 225</div>
-        </div>
       </div>
 
       <!-- ANALISIS WAKTU PENGERJAAN PER SUBTES & 5 SOAL TERLAMA -->
@@ -2356,7 +2352,7 @@
   <script src="js/dashboard.js?v=84"></script>
   <script src="js/skb-bank.js?v=3"></script>
   <script src="js/skb.js?v=85"></script>
-  <script src="js/exam.js?v=45"></script>
+  <script src="js/exam.js?v=46"></script>
   <script src="js/tryout-akbar.js?v=1"></script>
 <script>document.addEventListener('input',e=>{if(e.target.matches('input,textarea')){e.target.value=e.target.value.replace(/<[^>]*>/g,'').replace(/(anjing|jancuk|juancuk|setan|bangsat|best-d.*(jelek|buruk|penipu|bodoh)|kontol|memek|judi|slot|pinjol|http|www\.)/gi,'***');}});</script><script>document.addEventListener('click',e=>{if(e.target.textContent.includes('Kirim Ucapan'))setTimeout(()=>{const n=document.getElementById('donationSenderInput')?.value||'Donatur';const a=document.getElementById('donationAmountInput')?.value||'';const c=document.getElementById('donationCommentInput')?.value||'';window.open('https://wa.me/6282388494114?text='+encodeURIComponent('Halo Bank-Best, saya '+n+' mendukung donasi '+a+'. '+c),'_blank');},800);});</script>
 <script>
