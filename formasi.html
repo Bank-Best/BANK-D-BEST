@@ -43,14 +43,14 @@ input{flex:1;min-width:180px}select{background:#fff}
 <div class="wrap" id="isiUtama" role="main" tabindex="-1">
 <div class="top-links"><a class="back" href="menu.html" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain.">← Kembali ke Portal Bank-Best</a><a class="back" href="./#tuli" data-tip="Panduan aksesibilitas serba teks, visual, suara, dan pembaca layar untuk peserta Tuli dan Buta.">📖 Ramah Tuli &amp; Buta</a></div>
 <h1>📡 Radar SSCASN</h1>
-<div class="sub">Formasi sepi pelamar &amp; banyak pelamar per instansi<br>Data BKN 25 Desember 2026 pukul 10.30 WIB</div>
+<div class="sub">Formasi sepi pelamar &amp; banyak pelamar per instansi<br>Data BKN 27 Desember 2026 pukul 08.30 WIB</div>
 <div class="panel note">
-<b>Total:</b> 3.572.881 pelamar memilih formasi, 3.120.545 sudah submit, 142.954 kursi di 23 instansi.
+<b>Total:</b> 3.756.237 pelamar memilih formasi, 3.365.170 sudah submit, 142.954 kursi di 23 instansi.
 Angka berubah setiap hari sampai pendaftaran ditutup. Ini data <b>per instansi</b>, bukan per jabatan/formasi kosong:
 BKN tidak merilis jumlah pelamar per jabatan selama pendaftaran, jadi jabatan persis, kualifikasi, dan lokasi wajib dicek di SSCASN resmi
 <a href="https://sscasn.bkn.go.id" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.
-Sumber pelamar/submit: data BKN 25 Desember 2026 pukul 10.30 WIB, dirangkum
-<a href="https://pojok.co.id/berita/pelamar-cpns-2026-tembus-3-57-juta-orang-ini-instansi-paling-diminati" target="_blank" rel="noopener">CNBC Indonesia via Pojok</a>;
+Sumber pelamar/submit: infografik BKN 27 Desember 2026 pukul 08.30 WIB, dirangkum
+<a href="https://kayonews.co.id/611-ribu-orang-berebut-formasi-kemenhut-bkn-rilis-daftar-23-instansi-dengan-pelamar-terbanyak/" target="_blank" rel="noopener">KayoNews</a>;
 jumlah kursi dari rekap SSCASN/pengumuman instansi.
 </div>
 
@@ -63,12 +63,12 @@ total <b>154.052 formasi CPNS</b>. Cek formasi, jabatan, kualifikasi, dan lokasi
 <a href="https://kayonews.co.id/breaking-news-bkn-perpanjang-pendaftaran-cpns-2026-hingga-27-desember-pelamar-diminta-segera-submit/" target="_blank" rel="noopener">KayoNews</a>);
 jam tutup persisnya cek di SSCASN resmi, jangan menunggu detik terakhir.<br>
 <b>Label sumber statistik di halaman ini:</b> jumlah pelamar/submit per instansi adalah <b>rekap BKN yang dikutip media/rangkuman publik</b>,
-terbaru yang dipakai di sini <b>25 Desember 2026 pukul 10.30 WIB</b> (23 instansi, 142.954 kursi pada instansi yang tercantum di rekap itu).
+terbaru yang dipakai di sini <b>27 Desember 2026 pukul 08.30 WIB</b> (23 instansi, 142.954 kursi pada instansi yang tercantum di rekap itu).
 Ini <b>bukan API realtime publik BKN per jabatan</b> dan bukan data realtime; angka berubah sampai pendaftaran ditutup.
 </div>
 <div class="panel" id="cocok">
 <h2 style="margin:0 0 6px;color:#6d1220">🧭 Kompas Formasi</h2>
-<p class="note" style="margin:0 0 12px">Isi singkat, Dek M langsung pilihkan <b>jabatan formasi resmi SSCASN BKN</b> yang cocok dengan kualifikasi pendidikanmu, peluang instansi lebih longgar dulu. Snapshot daftar formasi resmi diambil <b>15 Desember 2026 pukul 08.08 WIB</b>: 28.683 formasi, 142.954 kursi. Jumlah pelamar per jabatan tidak tersedia publik/realtime; label sepi/ketat memakai rasio pelamar per instansi rekap BKN 25 Desember 2026.</p>
+<p class="note" style="margin:0 0 12px">Isi singkat, Dek M langsung pilihkan <b>jabatan formasi resmi SSCASN BKN</b> yang cocok dengan kualifikasi pendidikanmu, peluang instansi lebih longgar dulu. Snapshot daftar formasi resmi diambil <b>15 Desember 2026 pukul 08.08 WIB</b>: 28.683 formasi, 142.954 kursi. Jumlah pelamar per jabatan tidak tersedia publik/realtime; label sepi/ketat memakai rasio pelamar per instansi rekap BKN 27 Desember 2026.</p>
 <div class="controls" style="align-items:stretch">
 <select id="jenjang" aria-label="Jenjang pendidikan">
 <option value="">Jenjang pendidikan</option><option>SLTA / SMA / SMK</option><option>D-III</option><option>D-IV / S-1</option><option>S-2</option><option>S-3</option><option>Profesi</option>
@@ -111,29 +111,29 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
   }catch(e){window.location.replace(location.hash==="#cocok"?"./#formasi-cocok":"./#formasi");return;}
 
   var DATA=[
-    ["Kemenkes — Kementerian Kesehatan",12612,85324,74789],
-    ["Kemenhut — Kementerian Kehutanan",70000,575517,496334],
-    ["Kemdiktisaintek — Kementerian Pendidikan Tinggi, Sains, dan Teknologi",10456,166753,152365],
-    ["Kejaksaan RI — Kejaksaan Republik Indonesia",1660,15933,13950],
-    ["Kemenag — Kementerian Agama",5840,55936,52787],
-    ["MA — Mahkamah Agung RI",4430,117332,95887],
-    ["Kemendukbangga/BKKBN",1049,43371,38507],
-    ["BPS — Badan Pusat Statistik",7285,331838,305928],
-    ["Kemenkeu — Kementerian Keuangan",1915,84478,74372],
-    ["Kemenimipas — Kementerian Imigrasi dan Pemasyarakatan",10629,470332,409359],
-    ["BIN — Badan Intelijen Negara",300,10214,5718],
-    ["Polri — Kepolisian Negara Republik Indonesia",750,25654,19976],
-    ["KKP — Kementerian Kelautan dan Perikanan",2132,109421,99079],
-    ["Kemlu — Kementerian Luar Negeri",285,14301,12157],
-    ["Kemendikdasmen — Kementerian Pendidikan Dasar dan Menengah",3187,167992,139851],
-    ["BPKP — Badan Pengawasan Keuangan dan Pembangunan",2007,149108,132661],
-    ["BGN — Badan Gizi Nasional",1618,148458,127763],
-    ["Kementan — Kementerian Pertanian",2364,218918,195443],
-    ["BPK — Badan Pemeriksa Keuangan",952,82534,69310],
-    ["Kemenkop — Kementerian Koperasi",986,109321,96282],
-    ["BSSN — Badan Siber dan Sandi Negara",200,27724,13479],
-    ["Kemenkum — Kementerian Hukum",1297,327571,291661],
-    ["KemenHAM — Kementerian Hak Asasi Manusia",1000,234851,202887]
+    ["Kemenkes — Kementerian Kesehatan",12612,88812,79782],
+    ["Kemenhut — Kementerian Kehutanan",70000,611568,541925],
+    ["Kemdiktisaintek — Kementerian Pendidikan Tinggi, Sains, dan Teknologi",10456,174976,163890],
+    ["Kejaksaan RI — Kejaksaan Republik Indonesia",1660,16230,14631],
+    ["Kemenag — Kementerian Agama",5840,57526,55290],
+    ["MA — Mahkamah Agung RI",4430,119651,102020],
+    ["Kemendukbangga/BKKBN",1049,44883,40699],
+    ["BPS — Badan Pusat Statistik",7285,347048,327008],
+    ["Kemenkeu — Kementerian Keuangan",1915,89534,80801],
+    ["Kemenimipas — Kementerian Imigrasi dan Pemasyarakatan",10629,494221,439648],
+    ["BIN — Badan Intelijen Negara",300,10614,6320],
+    ["Polri — Kepolisian Negara Republik Indonesia",750,26192,21062],
+    ["KKP — Kementerian Kelautan dan Perikanan",2132,114794,106172],
+    ["Kemlu — Kementerian Luar Negeri",285,14974,13118],
+    ["Kemendikdasmen — Kementerian Pendidikan Dasar dan Menengah",3187,176069,150828],
+    ["BPKP — Badan Pengawasan Keuangan dan Pembangunan",2007,157120,143279],
+    ["BGN — Badan Gizi Nasional",1618,156150,138700],
+    ["Kementan — Kementerian Pertanian",2364,230939,210810],
+    ["BPK — Badan Pemeriksa Keuangan",952,86218,74765],
+    ["Kemenkop — Kementerian Koperasi",986,115081,103909],
+    ["BSSN — Badan Siber dan Sandi Negara",200,28522,14829],
+    ["Kemenkum — Kementerian Hukum",1297,345298,314580],
+    ["KemenHAM — Kementerian Hak Asasi Manusia",1000,249817,221104]
   ].map(function(r){return{nama:r[0],kursi:r[1],pelamar:r[2],submit:r[3],rasio:r[2]/r[1],submitRasio:r[3]/r[1]};});
 
   var filter="semua";
@@ -291,7 +291,7 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
       cocok.slice(0,20).forEach(function(c){
         html+="<li style='margin:10px 0'><b>"+esc(c.jabatan)+"</b> — "+esc(c.instansi)+"<br>"+
           "Lokasi: "+esc(c.lokasi)+"<br>Kursi: <b>"+fmt(c.jumlah)+"</b> • Jenis: "+esc(c.jenis)+" • Pendidikan: "+esc(c.group)+
-          (c.rasio<999?"<br>Peluang instansi: "+des(c.rasio)+" pelamar per kursi ("+label(c.rasio)+", rekap BKN 24 Des 2026)":"")+
+          (c.rasio<999?"<br>Peluang instansi: "+des(c.rasio)+" pelamar per kursi ("+label(c.rasio)+", rekap BKN 27 Des 2026)":"")+
           (c.gajiMin?"<br>Penghasilan: Rp"+fmt(c.gajiMin)+" – Rp"+fmt(c.gajiMax):"")+
           "<br><span style='font-size:13px'>Kualifikasi: "+esc(c.pendidikan)+"</span></li>";
       });
