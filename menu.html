@@ -60,7 +60,7 @@ a.btn.pal-invite span{color:#5b4a86}
 </style>
 
 <style>
-/* Ikon donasi bergerak: karakter jalan kanan ke kiri (menghadap arah jalan) menarik banner Support Bang Best di belakangnya */
+/* Ikon donasi bergerak: karakter pose asli maju kanan ke kiri (mangkuk di depan kiri, karung belakang kanan), banner Support Bang Best tertarik di belakangnya di sisi kanan */
 .support-strip{position:relative;display:block;height:106px;margin:-6px 0 18px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,rgba(255,250,240,.15),rgba(255,250,240,.04));border:1.5px dashed rgba(246,220,150,.6);text-decoration:none;container-type:inline-size}
 .support-strip::after{content:"";position:absolute;left:14px;right:14px;bottom:9px;border-bottom:3px dotted rgba(246,220,150,.55)}
 .support-strip:focus-visible{outline:3px solid #f6dc96;outline-offset:3px}
@@ -70,10 +70,10 @@ a.btn.pal-invite span{color:#5b4a86}
 .support-banner{background:linear-gradient(180deg,#fffaf0,#f7e3ae);color:#711826;border:2px solid #d4af37;border-radius:999px;padding:10px 18px;margin-bottom:28px;font-weight:900;font-size:clamp(16px,3.4vw,22px);letter-spacing:.2px;white-space:nowrap;box-shadow:0 8px 20px rgba(43,7,14,.3);animation:supportBob .5s ease-in-out infinite alternate}
 .support-rope{flex:none;width:36px;height:4px;margin:0 -2px 46px -2px;border-radius:99px;background:repeating-linear-gradient(90deg,#f6dc96 0 6px,#b8860b 6px 12px);transform:rotate(9deg)}
 .support-char{flex:none;width:94px;height:auto;filter:drop-shadow(0 6px 8px rgba(43,7,14,.35));transform-origin:50% 94%;animation:supportStep .42s ease-in-out infinite alternate}
-@keyframes supportStep{from{transform:translateY(0) rotate(2.6deg) scaleX(-1)}to{transform:translateY(-7px) rotate(-2.6deg) scaleX(-1)}}
+@keyframes supportStep{from{transform:translateY(0) rotate(-2.6deg)}to{transform:translateY(-7px) rotate(2.6deg)}}
 @keyframes supportBob{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-4px) rotate(1deg)}}
 @media(max-width:680px){.support-strip{height:98px}.support-char{width:82px}.support-banner{padding:8px 14px;margin-bottom:24px}.support-rope{width:26px;margin-bottom:40px}}
-@media(prefers-reduced-motion:reduce){.support-walker{animation:none;right:auto;left:50%;transform:translateX(-50%)}.support-char,.support-banner{animation:none}.support-char{transform:scaleX(-1)}}
+@media(prefers-reduced-motion:reduce){.support-walker{animation:none;right:auto;left:50%;transform:translateX(-50%)}.support-char,.support-banner{animation:none}}
 </style>
 </head>
 <body>
