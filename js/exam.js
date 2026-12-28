@@ -60,9 +60,15 @@ function saveExamSessionState() {
       appliedFormation,
       appliedInstitution,
       examModeLabel,
-      examStartedAt
+      examStartedAt,
+      username: (typeof loggedUser !== "undefined" && loggedUser) ? (loggedUser.username || "") : "",
+      tryoutEventId: String(examModeLabel || "").indexOf("Tryout Akbar SKD") === 0 &&
+        typeof TRYOUT_AKBAR_CONFIG !== "undefined" ? TRYOUT_AKBAR_CONFIG.eventId : ""
     };
     localStorage.setItem(examSessionStorageKey, JSON.stringify(state));
+    if (state.tryoutEventId && state.username && typeof tryoutAkbarSessionKey_ === "function") {
+      localStorage.setItem(tryoutAkbarSessionKey_(state.username), JSON.stringify(state));
+    }
   } catch (err) {
     console.warn("Gagal menyimpan sesi ujian lokal:", err);
   }
@@ -71,7 +77,42 @@ function saveExamSessionState() {
 function clearExamSessionState() {
   try {
     localStorage.removeItem(examSessionStorageKey);
+    if (typeof loggedUser !== "undefined" && loggedUser && loggedUser.username &&
+        typeof tryoutAkbarSessionKey_ === "function" &&
+        String(typeof examModeLabel !== "undefined" ? examModeLabel : "").indexOf("Tryout Akbar SKD") === 0) {
+      localStorage.removeItem(tryoutAkbarSessionKey_(loggedUser.username));
+    }
   } catch (err) {}
+}
+
+function resumeTryoutAkbarSession_(saved) {
+  if (!saved || !Array.isArray(saved.examQuestions) || saved.examQuestions.length !== 110) return false;
+  examQuestions = saved.examQuestions;
+  userAnswers = Array.isArray(saved.userAnswers) ? saved.userAnswers : new Array(examQuestions.length).fill(null);
+  doubtFlags = Array.isArray(saved.doubtFlags) ? saved.doubtFlags : new Array(examQuestions.length).fill(false);
+  questionDurations = Array.isArray(saved.questionDurations) ? saved.questionDurations : new Array(examQuestions.length).fill(0);
+  currentIndex = Number(saved.currentIndex || 0);
+  examActiveFilter = saved.examActiveFilter || "ALL";
+  examEndTime = Number(saved.examEndTime || 0);
+  remainingSeconds = Math.max(0, Math.round((examEndTime - Date.now()) / 1000));
+  participantName = saved.participantName || loggedUser?.nama || "Peserta";
+  participantEducation = saved.participantEducation || loggedUser?.pendidikan || "-";
+  appliedFormation = saved.appliedFormation || "-";
+  appliedInstitution = saved.appliedInstitution || "-";
+  examModeLabel = saved.examModeLabel || "Tryout Akbar SKD • Paket Khusus (100 Menit)";
+  examStartedAt = Number(saved.examStartedAt || Date.now());
+  isExamActive = true;
+  const hpName = document.getElementById("headerParticipantName");
+  const hpMode = document.getElementById("headerExamMode");
+  if (hpName) hpName.textContent = participantName;
+  if (hpMode) hpMode.textContent = examModeLabel;
+  document.body.classList.add("exam-mode-active");
+  if (typeof closeChatPanel === "function") closeChatPanel();
+  showScreen("exam");
+  renderExamQuestion();
+  startTimerLoop();
+  saveExamSessionState();
+  return true;
 }
 
 // Kategori resmi SKD 2026 (KepmenPANRB 674/2026). Soal lama berlabel
@@ -758,7 +799,12 @@ function startExam() {
   examStartedAt = Date.now();
   remainingSeconds = effectiveDurMinutes * 60;
   examEndTime = examStartedAt + remainingSeconds * 1000;
+  if (akbarPending && akbarPending.deadlineCapMs) {
+    examEndTime = Math.min(examEndTime, akbarPending.deadlineCapMs);
+    remainingSeconds = Math.max(0, Math.round((examEndTime - examStartedAt) / 1000));
+  }
   isExamActive = true;
+  saveExamSessionState();
 
   const hpName = document.getElementById("headerParticipantName");
   const hpMode = document.getElementById("headerExamMode");
@@ -1290,11 +1336,22 @@ function initializeAppOnLoad() {
     if (rawSession) {
       const saved = JSON.parse(rawSession);
       const nowMs = Date.now();
+      const isAkbarSession = saved && (saved.tryoutEventId ||
+        String(saved.examModeLabel || "").indexOf("Tryout Akbar SKD") === 0);
+      if (isAkbarSession) {
+        // Resume Tryout Akbar lewat tombol Lanjutkan di kartunya (per username),
+        // termasuk sesudah 22.19 selama belum deadline. Jangan hapus sesinya.
+        showScreen("setup");
+        if (typeof renderTryoutAkbarCard === "function") renderTryoutAkbarCard();
+        return;
+      }
       if (
         saved &&
         Array.isArray(saved.examQuestions) &&
         saved.examQuestions.length > 0 &&
-        Number(saved.examEndTime || 0) > nowMs
+        Number(saved.examEndTime || 0) > nowMs &&
+        (!saved.username || !loggedUser?.username ||
+          String(saved.username).toLowerCase() === String(loggedUser.username).toLowerCase())
       ) {
         if (confirm("Ditemukan sesi ujian yang belum selesai di browser ini. Lanjutkan ujian yang tersimpan?")) {
           examQuestions = saved.examQuestions;

@@ -10,7 +10,7 @@ const TRYOUT_AKBAR_CONFIG = {
   eventId: "tryout-akbar-skd-1",
   title: "Tryout Akbar SKD",
   startAt: "2027-01-01T00:00:00+07:00",
-  endAt: "2027-01-01T23:59:59+07:00",
+  endAt: "2027-01-01T22:19:59+07:00",
   seed: "bank-dbest-tryout-akbar-skd-1",
   durationMinutes: 100,
   quota: { TWK: 30, TIU: 35, TKP: 45 }
@@ -27,14 +27,14 @@ function tryoutAkbarStatus(nowMs) {
   }
   if (now < start) {
     return { state: "scheduled", canStart: false,
-      message: "Tryout Akbar SKD dibuka " + new Date(start).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "full", timeStyle: "short" }) + " WIB. Latihan reguler tetap bisa dipakai." };
+      message: "Tryout Akbar SKD dibuka 1 Januari 2027 pukul 00.00–22.19 WIB. Mulai terakhir 22.19 WIB, selesai 23.59 WIB. Sudah mulai lalu restart? Login lagi dan lanjutkan sisa waktu. 110 soal, 100 menit, satu kali per akun." };
   }
   if (now > end) {
     return { state: "closed", canStart: false,
-      message: "Tryout Akbar SKD edisi ini sudah selesai. Hasil dan peringkatnya ada di Dashboard. Latihan reguler tetap bisa dipakai." };
+      message: "Waktu mulai Tryout Akbar SKD sudah tutup pukul 22.19 WIB. Peserta yang sudah mulai menyelesaikan sampai 23.59 WIB. Hasil dan peringkatnya ada di Dashboard." };
   }
   return { state: "open", canStart: true,
-    message: "Tryout Akbar SKD sedang dibuka. Satu kali pengerjaan per akun, 110 soal, 100 menit." };
+    message: "Tryout Akbar SKD sedang dibuka sampai mulai terakhir 22.19 WIB, selesai 23.59 WIB. Satu kali pengerjaan per akun, 110 soal, 100 menit." };
 }
 
 /* RNG deterministik dari seed: paket yang sama untuk semua peserta. */
@@ -109,9 +109,51 @@ function tryoutAkbarAlreadyDone_(username) {
   return false;
 }
 
+function tryoutAkbarSessionKey_(username) {
+  return "bankdbest_tryout_akbar_session_" + TRYOUT_AKBAR_CONFIG.eventId + "_" +
+    String(username || "").trim().replace(/\s+/g, "").toLowerCase();
+}
+
+function tryoutAkbarLoadSession_(username) {
+  try {
+    const raw = localStorage.getItem(tryoutAkbarSessionKey_(username));
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  // Sesi lama dari kunci generik (sebelum resume per username).
+  try {
+    const raw = localStorage.getItem("cat_skd_active_session_v1");
+    const saved = raw ? JSON.parse(raw) : null;
+    if (saved && String(saved.examModeLabel || "").indexOf("Tryout Akbar SKD") === 0 &&
+        (!saved.username || String(saved.username).toLowerCase() === String(username).toLowerCase())) {
+      return saved;
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* Keputusan resume: yang sudah mulai sebelum batas mulai terakhir (endAt 22.19)
+   boleh lanjut sisa waktu sampai deadline aslinya (mulai + 100 menit, maks 23.59),
+   termasuk login lagi sesudah 22.19. Yang belum mulai tidak bisa mulai sesudah 22.19. */
+function tryoutAkbarResumeDecision_(username, nowMs) {
+  const now = typeof nowMs === "number" ? nowMs : Date.now();
+  const session = username ? tryoutAkbarLoadSession_(username) : null;
+  if (!session || !Array.isArray(session.examQuestions) || session.examQuestions.length !== 110) {
+    return { action: "none" };
+  }
+  const startedAt = Number(session.examStartedAt || 0);
+  const lastStart = Date.parse(TRYOUT_AKBAR_CONFIG.endAt);
+  const hardDeadline = Date.parse("2027-01-01T23:59:59+07:00");
+  const deadline = Math.min(Number(session.examEndTime || 0) ||
+    (startedAt + TRYOUT_AKBAR_CONFIG.durationMinutes * 60000), hardDeadline);
+  if (!startedAt || startedAt > lastStart) return { action: "none" };
+  if (now < deadline) {
+    return { action: "resume", session: session, deadline: deadline,
+      remainingSeconds: Math.max(0, Math.round((deadline - now) / 1000)) };
+  }
+  return { action: "expired", session: session, deadline: deadline, remainingSeconds: 0 };
+}
+
 function startTryoutAkbar() {
-  const status = tryoutAkbarStatus();
-  if (!status.canStart) { alert(status.message); return; }
   if (typeof isExamActive !== "undefined" && isExamActive) return;
   const username = (typeof loggedUser !== "undefined" && loggedUser) ? (loggedUser.username || "") : "";
   if (!username) { alert("Silakan login akun peserta terlebih dahulu sebelum mengikuti Tryout Akbar SKD."); return; }
@@ -119,6 +161,25 @@ function startTryoutAkbar() {
     alert("Kamu sudah mengerjakan Tryout Akbar SKD edisi ini. Satu akun hanya satu kali pengerjaan. Hasilmu ada di Dashboard.");
     return;
   }
+  const resume = tryoutAkbarResumeDecision_(username);
+  if (resume.action === "resume") {
+    if (typeof resumeTryoutAkbarSession_ === "function" && resumeTryoutAkbarSession_(resume.session)) return;
+    alert("Sesi Tryout Akbar tersimpan ditemukan, tetapi gagal dimuat. Muat ulang halaman lalu coba lagi.");
+    return;
+  }
+  if (resume.action === "expired") {
+    // Deadline asli lewat: attempt dianggap selesai, nilai dari jawaban tersimpan.
+    if (typeof resumeTryoutAkbarSession_ === "function" && resumeTryoutAkbarSession_(resume.session) &&
+        typeof finishExam === "function") {
+      finishExam(true);
+      return;
+    }
+    try { localStorage.removeItem(tryoutAkbarSessionKey_(username)); } catch (e) {}
+    alert("Waktu Tryout Akbar kamu sudah habis. Satu akun hanya satu kali pengerjaan.");
+    return;
+  }
+  const status = tryoutAkbarStatus();
+  if (!status.canStart) { alert(status.message); return; }
   const questions = buildTryoutAkbarQuestionSet();
   const totalQuota = TRYOUT_AKBAR_CONFIG.quota.TWK + TRYOUT_AKBAR_CONFIG.quota.TIU + TRYOUT_AKBAR_CONFIG.quota.TKP;
   if (questions.length !== totalQuota) {
@@ -130,7 +191,8 @@ function startTryoutAkbar() {
     label: "Tryout Akbar SKD • Paket Khusus (100 Menit)",
     durationMinutes: TRYOUT_AKBAR_CONFIG.durationMinutes,
     eventId: TRYOUT_AKBAR_CONFIG.eventId,
-    username: username
+    username: username,
+    deadlineCapMs: Date.parse("2027-01-01T23:59:59+07:00")
   };
   const dur = document.getElementById("durationSelect");
   if (dur) dur.value = "100";
@@ -146,16 +208,28 @@ function startTryoutAkbar() {
 
 function renderTryoutAkbarCard() {
   const status = tryoutAkbarStatus();
+  const username = (typeof loggedUser !== "undefined" && loggedUser) ? (loggedUser.username || "") : "";
+  const resume = username && !tryoutAkbarAlreadyDone_(username)
+    ? tryoutAkbarResumeDecision_(username) : { action: "none" };
   const badge = document.getElementById("tryoutAkbarBadge");
   const desc = document.getElementById("tryoutAkbarDesc");
   const btn = document.getElementById("tryoutAkbarBtn");
-  if (badge) badge.textContent = status.state === "open" ? "Sedang Dibuka" :
-    (status.state === "closed" ? "Sudah Selesai" : (status.state === "scheduled" ? "Dibuka 1 Jan 2027" : "Segera Hadir"));
-  if (desc) desc.textContent = status.message;
+  if (badge) badge.textContent = resume.action === "resume" ? "Sesi Tersimpan" :
+    (status.state === "open" ? "Sedang Dibuka" :
+    (status.state === "closed" ? "Sudah Selesai" : (status.state === "scheduled" ? "Dibuka 1 Jan 2027" : "Segera Hadir")));
+  if (desc) desc.textContent = resume.action === "resume"
+    ? "Kamu sudah mulai Tryout Akbar. Lanjutkan sisa waktu " + Math.ceil(resume.remainingSeconds / 60) +
+      " menit, jawaban tersimpan utuh. Batas akhir 23.59 WIB."
+    : (resume.action === "expired"
+      ? "Waktu Tryout Akbar kamu sudah habis. Tekan tombol untuk melihat hasil dari jawaban tersimpan."
+      : status.message);
   if (btn) {
-    btn.disabled = !status.canStart;
-    btn.textContent = status.canStart ? "Mulai Tryout Akbar SKD" : (status.state === "scheduled" ? "Dibuka 1 Januari 2027" : (status.state === "closed" ? "Sudah Selesai" : "Segera Hadir"));
-    btn.className = status.canStart
+    const canClick = resume.action !== "none" || status.canStart;
+    btn.disabled = !canClick;
+    btn.textContent = resume.action === "resume" ? "Lanjutkan Tryout Akbar" :
+      (resume.action === "expired" ? "Lihat Hasil Tryout Akbar" :
+      (status.canStart ? "Mulai Tryout Akbar SKD" : (status.state === "scheduled" ? "Dibuka 1 Januari 2027" : (status.state === "closed" ? "Sudah Selesai" : "Segera Hadir"))));
+    btn.className = canClick
       ? "w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white font-extrabold py-3 px-6 rounded-xl shadow-md transition text-base"
       : "w-full bg-slate-200 text-slate-500 font-extrabold py-3 px-6 rounded-xl text-base cursor-not-allowed";
   }
@@ -167,4 +241,6 @@ if (typeof document !== "undefined") {
   } else {
     renderTryoutAkbarCard();
   }
+  // Segarkan kartu sesudah login lagi / sisa waktu berubah.
+  setInterval(renderTryoutAkbarCard, 5000);
 }
