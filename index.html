@@ -2395,6 +2395,9 @@ function openRamahTuli(){
   document.body.appendChild(tip);
   var hideTimer=null, pressTimer=null, suppressClick=false;
   function show(el){
+    var dm=document.getElementById('donationModal');
+    var dt=document.getElementById('donationThanksOverlay');
+    if((dm&&!dm.classList.contains('hidden'))||(dt&&dt.classList.contains('show'))){ hide(); return; }
     var text=el.getAttribute('data-tip'); if(!text) return;
     clearTimeout(hideTimer);
     tip.textContent=text; tip.classList.add('show');
@@ -2721,6 +2724,33 @@ header.header-ringkas h1 span:last-child{display:none !important}
       if(note && /Terima kasih/.test(note.textContent||"")) showThanks();
     };
   }
+})();
+</script>
+
+<style>
+/* Perbaikan 2026-12-28: modal donasi & overlay terima kasih di atas header/nav/tooltip/suara menu */
+#donationModal{z-index:10050 !important;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px !important}
+#donationModal>div{margin:auto;max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
+#donationModal>div>div:nth-child(2){overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:1 1 auto;max-height:none !important}
+#donationThanksOverlay{z-index:10060 !important;overflow-y:auto;-webkit-overflow-scrolling:touch}
+body.donation-overlay-open .menu-tip{opacity:0 !important;visibility:hidden !important}
+</style>
+<script>
+/* Sembunyikan tooltip menu selama modal donasi / overlay terima kasih terbuka */
+(function(){
+  var modal=document.getElementById('donationModal');
+  var thanks=document.getElementById('donationThanksOverlay');
+  function sync(){
+    var open=(modal&&!modal.classList.contains('hidden'))||(thanks&&thanks.classList.contains('show'));
+    document.body.classList.toggle('donation-overlay-open',!!open);
+    if(open){ var tip=document.getElementById('menuTip'); if(tip) tip.classList.remove('show'); }
+  }
+  if(window.MutationObserver){
+    var obs=new MutationObserver(sync);
+    if(modal) obs.observe(modal,{attributes:true,attributeFilter:['class']});
+    if(thanks) obs.observe(thanks,{attributes:true,attributeFilter:['class']});
+  }
+  sync();
 })();
 </script>
 </body>
