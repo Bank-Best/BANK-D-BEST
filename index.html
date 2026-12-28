@@ -147,10 +147,10 @@
   </style>
 
 <style>
-/* Ikon donasi bergerak pada tombol Support Bang Best */
+/* Ikon donasi bergerak pada tombol Support Bang Best: jalan kanan ke kiri, karakter mirror menghadap arah jalan, tulisan di belakangnya */
 .support-char-mini{width:26px;height:26px;object-fit:contain;flex:none;transform-origin:50% 94%;animation:supportMiniStep .42s ease-in-out infinite alternate}
-@keyframes supportMiniStep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-3px) rotate(4deg)}}
-@media(prefers-reduced-motion:reduce){.support-char-mini{animation:none}}
+@keyframes supportMiniStep{from{transform:translateY(0) rotate(4deg) scaleX(-1)}to{transform:translateY(-3px) rotate(-4deg) scaleX(-1)}}
+@media(prefers-reduced-motion:reduce){.support-char-mini{animation:none;transform:scaleX(-1)}}
 </style>
 
 <style>
