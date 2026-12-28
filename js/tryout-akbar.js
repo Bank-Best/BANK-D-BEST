@@ -1,4 +1,4 @@
-/* Tryout Akbar SKD — disiapkan 23 Desember 2026, belum diumumkan.
+/* Tryout Akbar SKD — diumumkan 28 Desember 2026, dibuka 1 Januari 2027.
    Cara mengaktifkan nanti (satu tempat ini saja):
    1. enabled: true
    2. startAt / endAt: isi jendela pengerjaan format ISO dengan zona WIB,
@@ -6,11 +6,11 @@
    3. Ganti seed bila paket soal event berikutnya harus berbeda.
    Selama enabled:false atau di luar jendela, peserta tidak bisa memulai. */
 const TRYOUT_AKBAR_CONFIG = {
-  enabled: false,
+  enabled: true,
   eventId: "tryout-akbar-skd-1",
   title: "Tryout Akbar SKD",
-  startAt: null,
-  endAt: null,
+  startAt: "2027-01-01T00:00:00+07:00",
+  endAt: "2027-01-01T23:59:59+07:00",
   seed: "bank-dbest-tryout-akbar-skd-1",
   durationMinutes: 100,
   quota: { TWK: 30, TIU: 35, TKP: 45 }
@@ -150,11 +150,11 @@ function renderTryoutAkbarCard() {
   const desc = document.getElementById("tryoutAkbarDesc");
   const btn = document.getElementById("tryoutAkbarBtn");
   if (badge) badge.textContent = status.state === "open" ? "Sedang Dibuka" :
-    (status.state === "closed" ? "Sudah Selesai" : "Segera Hadir");
+    (status.state === "closed" ? "Sudah Selesai" : (status.state === "scheduled" ? "Dibuka 1 Jan 2027" : "Segera Hadir"));
   if (desc) desc.textContent = status.message;
   if (btn) {
     btn.disabled = !status.canStart;
-    btn.textContent = status.canStart ? "Mulai Tryout Akbar SKD" : "Segera Hadir";
+    btn.textContent = status.canStart ? "Mulai Tryout Akbar SKD" : (status.state === "scheduled" ? "Dibuka 1 Januari 2027" : (status.state === "closed" ? "Sudah Selesai" : "Segera Hadir"));
     btn.className = status.canStart
       ? "w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-white font-extrabold py-3 px-6 rounded-xl shadow-md transition text-base"
       : "w-full bg-slate-200 text-slate-500 font-extrabold py-3 px-6 rounded-xl text-base cursor-not-allowed";
