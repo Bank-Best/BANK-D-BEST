@@ -2521,18 +2521,10 @@ function openRamahTuli(){
       var tautan=(el.tagName==='A'&&el.getAttribute('href')&&el.getAttribute('target')!=='_blank'&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey);
       var baruSajaFokus=(elemenTerakhir===el&&Date.now()-waktuTerakhir<1500)||(window.__bankBestHoverEl&&el.contains(window.__bankBestHoverEl)&&Date.now()-(window.__bankBestHoverWaktu||0)<5000);
       if(tautan){
-        if(baruSajaFokus) return; /* sudah dibacakan saat diarahkan, langsung berpindah */
-        e.preventDefault();
-        var tujuan=el.href, pindah=false;
-        function pergi(){ if(pindah) return; pindah=true; window.location.href=tujuan; }
-        if(baruSajaFokus&&selesaiTerakhir){
-          var lama=selesaiTerakhir;
-          selesaiTerakhir=function(){ lama(); pergi(); };
-          setTimeout(pergi,7000);
-        }else{
-          bacakan(el,pergi);
-          setTimeout(pergi,7000);
-        }
+        /* Klik tautan (Arena SKD, Menu/Portal, dll) langsung berpindah,
+           tidak ditahan bacaan suara menu. Suara tetap dibacakan saat
+           menu diarahkan/difokuskan sebelum diklik. */
+        return;
       }else if(!baruSajaFokus){
         bacakan(el);
       }
