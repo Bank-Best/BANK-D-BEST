@@ -42,10 +42,22 @@
     return typeof q.answer === "number" ? q.answer : -1;
   }
 
+  function caraCepat(q) {
+    var s = subtestOf(q), kat = norm(q && q.category), soal = norm(q && q.question);
+    if (s === "TKP") return "Pilih tindakan paling aktif, jujur, melayani, dan sesuai aturan. Hindari pilihan yang aman untuk diri sendiri, berbagi kata sandi, titip absen, atau mengabaikan warga. Target ±45 detik.";
+    if (/deret/.test(kat + soal)) return "Cek selisih antarangka dulu, lalu selisih kedua. Bila belum pola, cek kali/tambah bergantian. Target ±45 detik, lewat 60 detik tandai ragu dan lanjut.";
+    if (/perbandingan|berbalik|senilai|pekerja|petugas|hari/.test(kat + soal)) return "Tentukan senilai atau berbalik nilai. Berbalik nilai: kalikan kondisi awal lalu bagi target. Sederhanakan sebelum mengalikan besar. Target ±45 detik.";
+    if (/silogisme|semua|sebagian/.test(kat + soal)) return "Coret istilah tengah yang sama, jaga kata semua/sebagian persis. Kesimpulan tidak boleh lebih luas dari premis. Target ±40 detik.";
+    if (/persen|untung|rugi|diskon|bunga/.test(kat + soal)) return "Ubah persen jadi pecahan sederhana (10%=1/10, 25%=1/4, 50%=1/2) lalu hitung dari nilai dasar yang ditanya. Target ±45 detik.";
+    if (/analogi|sinonim|antonim|kata/.test(kat + soal)) return "Tentukan hubungan kata pertama dulu (fungsi, sebab-akibat, lawan, bagian-keseluruhan), lalu terapkan hubungan yang sama ke pilihan. Target ±35 detik.";
+    if (s === "TWK") return "Cari kata kunci soal, eliminasi pilihan yang bertentangan dengan Pancasila, UUD 1945, atau aturan. Jangan pilih hanya karena terdengar paling patriotik. Target ±40 detik.";
+    if (s === "TIU") return "Sederhanakan angka dan eliminasi pilihan mustahil sebelum hitung penuh. Lewat 60 detik: tandai ragu, lanjut, kembali bila sisa waktu.";
+    return "Baca kata kunci, eliminasi pilihan yang jelas salah, lalu pilih yang paling sesuai. Target ±45 detik.";
+  }
   global.PembahasanSKD = {
     PAGE_SIZE: PAGE_SIZE, SUBTESTS: SUBTESTS,
     filterQuestions: filterQuestions, counts: counts,
-    paginate: paginate, answerIndex: answerIndex, subtestOf: subtestOf
+    paginate: paginate, answerIndex: answerIndex, subtestOf: subtestOf, caraCepat: caraCepat
   };
 
   if (typeof document === "undefined") return;
@@ -126,7 +138,9 @@
       '<p class="pertanyaan">' + esc(q.question || "") + '</p>' +
       '<div class="opsi-list">' + options + '</div>' +
       '<div class="pembahasan"><h2>Pembahasan</h2><p>' +
-      esc(pembahasan || "Pembahasan belum tersedia untuk soal ini.") + '</p></div>';
+      esc(pembahasan || "Pembahasan belum tersedia untuk soal ini.") + '</p></div>' +
+      '<div class="pembahasan" style="background:#dbeafe;border-color:#fb923c"><h2>⚡ Cara Cepat Dek M</h2><p>' +
+      esc(caraCepat(q)) + '</p><p style="margin-top:8px"><a href="belajar-skd.html">Modul singkat + Drill 45 detik Gratis</a></p></div>';
     $("btnPrevSoal").disabled = idx <= 0;
     $("btnNextSoal").disabled = idx >= state.filtered.length - 1;
     $("listView").classList.add("hidden");
