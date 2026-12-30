@@ -644,7 +644,7 @@
       b.type = "button";
       b.textContent = String(i + 1);
       let cls = "w-9 h-9 rounded-lg text-xs font-extrabold border transition ";
-      if (i === session.index) cls += "bg-[#6d1220] text-white border-[#d4af37]";
+      if (i === session.index) cls += "bg-[#0a2f7a] text-white border-[#d4af37]";
       else if (session.doubtful[q.id]) cls += "bg-amber-300 text-amber-950 border-amber-500";
       else if (session.answers[q.id]) cls += "bg-emerald-600 text-white border-emerald-700";
       else cls += "bg-white text-slate-700 border-slate-300 hover:bg-amber-50";
@@ -669,7 +669,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = picked
-        ? "w-full text-left px-4 py-3 rounded-xl bg-[#6d1220] text-white border-2 border-[#d4af37] text-sm font-semibold transition"
+        ? "w-full text-left px-4 py-3 rounded-xl bg-[#0a2f7a] text-white border-2 border-[#d4af37] text-sm font-semibold transition"
         : "w-full text-left px-4 py-3 rounded-xl bg-white hover:bg-amber-50 text-slate-800 border border-slate-300 text-sm transition";
       b.textContent = letter + ". " + q.options[letter];
       b.onclick = function () { session.answers[q.id] = letter; renderQuestion(); };
