@@ -2738,5 +2738,31 @@ header.header-ringkas h1 span:last-child{display:none !important}
   document.addEventListener('keydown',buka);
 })();
 </script>
+<style>
+/* Perbaikan Support 2026-12-30: modal utuh scroll HP, tooltip tidak menutupi tombol, ikon support bergerak */
+#donationModal{align-items:flex-start !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;padding:10px !important}
+#donationModal>div{max-height:calc(100dvh - 20px);display:flex;flex-direction:column;margin:auto}
+#donationModal>div>div:nth-child(2){overflow-y:auto !important;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0}
+.menu-tip{left:50% !important;right:auto !important;top:auto !important;bottom:96px !important;transform:translate(-50%,4px) !important;max-width:min(320px,88vw)}
+.menu-tip.show{transform:translate(-50%,0) !important}
+#supportFloat{position:fixed;left:0;bottom:12px;z-index:40;display:flex;align-items:center;gap:0;background:none;border:0;cursor:pointer;padding:6px;animation:supportWalk 18s linear infinite;font-family:inherit}
+#supportFloat:hover,#supportFloat:focus-visible{animation-play-state:paused}
+#supportFloat .char{font-size:40px;line-height:1;display:inline-block;transform:scaleX(-1);animation:supportBob .5s ease-in-out infinite alternate;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+#supportFloat .rope{width:26px;border-top:3px dashed #7a1020;transform:rotate(-8deg)}
+#supportFloat .banner{background:linear-gradient(180deg,#fff,#ffe3c2);color:#7a1020;font-weight:900;font-size:14px;padding:9px 14px;border:2px solid #ff8c5a;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.22);white-space:nowrap}
+@keyframes supportWalk{from{transform:translateX(105vw)}to{transform:translateX(-340px)}}
+@keyframes supportBob{from{margin-bottom:0}to{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){#supportFloat{animation:none;left:auto;right:8px}#supportFloat .char{animation:none}}
+</style>
+<button type="button" id="supportFloat" aria-label="Support Bang Best, buka donasi" onclick="document.getElementById('menuTip')?.classList.remove('show');openDonationModal()"><span class="char" aria-hidden="true">🐰</span><span class="rope" aria-hidden="true"></span><span class="banner">Support Bang Best</span></button>
+<script>
+(function(){
+  function hideTip(){var t=document.getElementById('menuTip');if(t)t.classList.remove('show');}
+  document.addEventListener('click',hideTip,true);
+  var m=document.getElementById('donationModal');
+  if(m){new MutationObserver(function(){if(!m.classList.contains('hidden'))hideTip();}).observe(m,{attributes:true,attributeFilter:['class']});}
+  if(location.hash.toLowerCase()==='#donasi'&&typeof openDonationModal==='function'){setTimeout(openDonationModal,300);}
+})();
+</script>
 </body>
 </html>
