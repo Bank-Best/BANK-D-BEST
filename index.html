@@ -2764,5 +2764,36 @@ header.header-ringkas h1 span:last-child{display:none !important}
   if(location.hash.toLowerCase()==='#donasi'&&typeof openDonationModal==='function'){setTimeout(openDonationModal,300);}
 })();
 </script>
+
+<!-- support-fullscreen-20261230-1800: modal Support full-screen HP, di atas header/ikon/tooltip -->
+<style>
+#donationModal{position:fixed !important;inset:0 !important;z-index:2147483000 !important;padding:0 !important;margin:0 !important;width:100vw !important;height:100dvh !important;max-height:100dvh !important;overflow:hidden !important;align-items:stretch !important;justify-content:center !important}
+#donationModal:not(.hidden){display:flex !important}
+#donationModal>div{width:100% !important;max-width:560px !important;height:100dvh !important;max-height:100dvh !important;margin:0 auto !important;border-radius:0 !important;display:flex !important;flex-direction:column !important;overflow:hidden !important}
+#donationModal>div>div:first-child{flex:0 0 auto !important}
+#donationModal>div>div:nth-child(2){flex:1 1 auto !important;min-height:0 !important;max-height:none !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#donationModal .donation-actions{flex:0 0 auto !important;display:flex !important;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom)) !important;background:#fff !important;border-top:2px solid #f5cba7 !important;box-shadow:0 -6px 18px rgba(27,79,114,.14)}
+#donationModal .donation-actions button{min-height:48px !important;font-size:13px !important}
+body.donation-open{overflow:hidden !important}
+body.donation-open #supportFloat,body.donation-open .menu-tip{display:none !important}
+@media(min-width:640px){#donationModal{padding:16px !important;align-items:center !important}#donationModal>div{height:min(94dvh,900px) !important;max-height:94dvh !important;border-radius:20px !important}}
+</style>
+<script>
+(function(){
+  var m=document.getElementById('donationModal'); if(!m) return;
+  m.setAttribute('data-version','support-fullscreen-20261230-1800');
+  var inner=m.firstElementChild;
+  var kirim=inner?inner.querySelector('button[onclick*="confirmDonationNote"]'):null;
+  var actions=kirim?kirim.parentElement:null;
+  if(inner&&actions&&actions.parentElement!==inner){actions.classList.add('donation-actions');inner.appendChild(actions);}
+  function sync(){
+    var open=!m.classList.contains('hidden');
+    document.body.classList.toggle('donation-open',open);
+    var tip=document.getElementById('menuTip'); if(open&&tip)tip.classList.remove('show');
+  }
+  new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['class']});
+  sync();
+})();
+</script>
 </body>
 </html>
