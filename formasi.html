@@ -38,35 +38,43 @@ input{flex:1;min-width:180px}select{background:#fff}
 .top-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 </style>
 
-<style id="blue-shiny-menu-seragam-20261230">
-/* Blue shiny seragam 2026-12-30: semua latar marun -> biru shiny, tombol menu satu gaya, tulisan putih di biru, marun hanya di kartu terang */
-:root{--blue-shiny:linear-gradient(145deg,#7dd3fc 0%,#38bdf8 18%,#1663d6 48%,#0a2f7a 82%,#1d4ed8 100%)}
-header{background:radial-gradient(circle at 12% 0%,rgba(255,255,255,.55),transparent 34%),linear-gradient(145deg,#7dd3fc 0%,#38bdf8 18%,#1663d6 48%,#0a2f7a 82%,#1d4ed8 100%) !important;box-shadow:0 10px 28px rgba(4,26,77,.35) !important}
-header h1 span:last-child{color:#fff !important}
-header p,header p a{color:#dbeafe !important}
-.menu-tip,.skip-link{background:#0a2f7a !important;color:#fff !important}
-/* Tombol menu utama: satu gaya blue shiny */
+<style id="palet-poster-tryout-20261230">
+/* Palet poster Tryout Akbar (Bang Best 2026-12-30): biru muda lembut shiny, peach/oranye, kartu putih, tulisan navy/oranye */
+:root{--poster-biru:#aed6f1;--poster-biru-muda:#d6eaf8;--poster-peach:#f5cba7;--poster-oranye:#ff8c5a;--poster-oranye-tua:#e86a33;--poster-navy:#1b4f72;--blue-shiny:linear-gradient(145deg,#eaf6ff 0%,#d6eaf8 35%,#aed6f1 75%,#8ec9ee 100%)}
+body{background:radial-gradient(circle at 0% 0%,rgba(245,203,167,.75),transparent 34%),radial-gradient(circle at 100% 8%,rgba(174,214,241,.9),transparent 42%),linear-gradient(180deg,#d6eaf8,#eaf6ff 55%,#cde9fa) !important;color:#1b4f72 !important}
+header{background:radial-gradient(circle at 0% 0%,rgba(245,203,167,.95),transparent 38%),radial-gradient(circle at 88% 0%,rgba(255,255,255,.75),transparent 34%),linear-gradient(145deg,#aed6f1 0%,#d6eaf8 55%,#aed6f1 100%) !important;box-shadow:0 10px 28px rgba(27,79,114,.22) !important;color:#1b4f72 !important}
+header h1,header h1 span,header h1 span:last-child{color:#1b4f72 !important}
+header p,header p a{color:#1b4f72 !important}
+.menu-tip,.skip-link{background:#1b4f72 !important;color:#fff !important}
+/* Kartu putih seperti poster */
+.panel,.card,.voice-box,.stat,.hero-card,section.card,article.card{background:#ffffff !important;color:#1b4f72 !important;border:2px solid #f5cba7 !important;box-shadow:0 8px 22px rgba(27,79,114,.14) !important}
+h1,h2,h3{color:#1b4f72}
+a{color:#e86a33}
+/* Tombol menu selaras: kartu putih tulisan navy, aksen peach; tombol utama oranye poster */
 #navHeaderControls>a,#navHeaderControls>button,
 a.btn,button.btn,a.btn.pal-skd,button.btn.pal-skd,a.btn.pal-cerita,a.btn.pal-invite,
 .voice-btn,.suara-menu-btn,.btn,.btn.alt,.tab,button.tab,.nav button,.btn-nav,#skbLaunchBanner,.support-banner{
- background:linear-gradient(145deg,#7dd3fc 0%,#38bdf8 18%,#1663d6 48%,#0a2f7a 82%,#1d4ed8 100%) !important;color:#fff !important;border:2px solid rgba(255,255,255,.65) !important;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -10px 18px rgba(4,26,77,.35),0 8px 20px rgba(10,47,122,.35) !important;
- text-shadow:0 1px 2px rgba(4,26,77,.55)}
+ background:linear-gradient(145deg,#ffffff 0%,#ffffff 62%,#fdebd7 100%) !important;color:#1b4f72 !important;border:2px solid #f5cba7 !important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 20px rgba(27,79,114,.16) !important;text-shadow:none !important}
 #navHeaderControls>a:hover,#navHeaderControls>button:hover,a.btn:hover,button.btn:hover,.voice-btn:hover,.suara-menu-btn:hover,.btn:hover,.tab:hover,button.tab:hover,.nav button:hover,.btn-nav:hover{
- background:linear-gradient(145deg,#bae6fd 0%,#38bdf8 25%,#2563eb 55%,#0a2f7a 100%) !important;transform:translateY(-1px)}
-a.btn span,button.btn span,a.btn.pal-skd span,a.btn.pal-cerita span,a.btn.pal-invite span,#skbLaunchBanner span,.tab small{color:#dbeafe !important}
-a.btn b,button.btn b,#skbLaunchBanner b{color:#fff !important}
-.tab.active,button.tab.active{background:linear-gradient(145deg,#38bdf8,#0a2f7a 70%) !important;color:#fff !important;border-color:#f6dc96 !important}
-.suara-menu-btn[aria-pressed="false"]{background:linear-gradient(145deg,#93c5fd,#2563eb) !important;color:#fff !important;opacity:.82}
-.voice-btn.listening{background:linear-gradient(145deg,#38bdf8,#1663d6 55%,#0a2f7a) !important}
-/* Kartu terang tetap tulisan marun kontras */
-.panel,.card,.voice-box{color:#351019}
+ background:linear-gradient(145deg,#fff7ee 0%,#fdebd7 60%,#f5cba7 100%) !important;transform:translateY(-1px)}
+a.btn span,button.btn span,a.btn.pal-skd span,a.btn.pal-cerita span,a.btn.pal-invite span,#skbLaunchBanner span,.tab small{color:#e86a33 !important}
+a.btn b,button.btn b,#skbLaunchBanner b{color:#1b4f72 !important}
+.tab.active,button.tab.active{background:linear-gradient(145deg,#ffab7a,#ff8c5a 60%,#f97316) !important;color:#fff !important;border-color:#fff !important}
+.tab.active small,button.tab.active small{color:#fff !important}
+.suara-menu-btn[aria-pressed="false"]{background:#ffffff !important;color:#1b4f72 !important;opacity:.9}
+.voice-btn.listening{background:linear-gradient(145deg,#ffab7a,#ff8c5a) !important;color:#fff !important}
+/* Kelas inline biru gelap/emas lama diselaraskan */
+[class*="bg-[#0a2f7a]"],[class*="bg-[#1663d6]"]{background:linear-gradient(145deg,#ffab7a,#ff8c5a 60%,#f97316) !important;color:#fff !important}
+[class*="border-[#d4af37]"]{border-color:#f5cba7 !important}
+[class*="text-[#6d1220]"]{color:#1b4f72 !important}
+.back{background:#ffffff !important;color:#1b4f72 !important;border:2px solid #f5cba7 !important}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#isiUtama">Lewati ke isi utama Radar SSCASN dan Kompas Formasi</a>
 <div class="wrap" id="isiUtama" role="main" tabindex="-1">
-<div class="top-links"><a class="back" href="menu.html?v=blue-shiny-20261230-1645" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain.">← Kembali ke Portal Bank-Best</a><a class="back" href="./?v=blue-shiny-20261230-1645#tuli" data-tip="Panduan aksesibilitas serba teks, visual, suara, dan pembaca layar untuk peserta Tuli dan Buta.">📖 Ramah Tuli &amp; Buta</a></div>
+<div class="top-links"><a class="back" href="menu.html?v=poster-tryout-20261230-1700" data-tip="Kembali ke Portal Bank Best untuk memilih menu lain.">← Kembali ke Portal Bank-Best</a><a class="back" href="./?v=poster-tryout-20261230-1700#tuli" data-tip="Panduan aksesibilitas serba teks, visual, suara, dan pembaca layar untuk peserta Tuli dan Buta.">📖 Ramah Tuli &amp; Buta</a></div>
 <h1>📡 Radar SSCASN</h1>
 <div class="sub">Formasi sepi pelamar &amp; banyak pelamar per instansi<br>Data akhir BKN 28 Desember 2026 pukul 07.30 WIB (total) • rincian per instansi 27 Desember 2026 pukul 08.30 WIB</div>
 <div class="panel note">
@@ -129,7 +137,7 @@ Ini <b>bukan API realtime publik BKN per jabatan</b> dan bukan data realtime.
 Label Longgar bila pelamar per kursi di bawah 5, Sedang 5–15, Ketat di atas 15.
 Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi tetap menentukan.</div>
 </div>
-<a class="dek-m-photo" href="./?v=blue-shiny-20261230-1645#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg?v=83-korpri" alt="Foto Dek M, Admin Bank Best"></a>
+<a class="dek-m-photo" href="./?v=poster-tryout-20261230-1700#desk" aria-label="Dek M — langsung ke Tanya Dek M" data-tip="Klik foto Dek M, langsung ke Tanya Dek M lewat teks."><img src="assets/dek-m-admin.svg?v=83-korpri" alt="Foto Dek M, Admin Bank Best"></a>
 <script>
 (function(){
   try{
@@ -338,7 +346,7 @@ Instansi sepi belum tentu mudah: syarat jabatan, ambang batas SKD, dan lokasi te
     var r=rekomendasi();
     var pesan="Halo Dek M, saya lulusan "+(r.jenjang||"-")+" jurusan "+(r.jurusan||"-")+", minat "+(r.minat||"-")+", lokasi "+(r.lokasi||"-")+", kemampuan "+(r.kemampuan||"-")+", target "+(r.target||"-")+". Formasi apa yang cocok untuk saya?";
     try{sessionStorage.setItem("bankbest_desk_prefill",pesan.slice(0,400));}catch(e){}
-    window.location.href="./?v=blue-shiny-20261230-1645#desk";
+    window.location.href="./?v=poster-tryout-20261230-1700#desk";
   });
   if(location.hash==="#cocok"){
     setTimeout(function(){document.getElementById("cocok").scrollIntoView({behavior:"smooth",block:"start"});},300);
