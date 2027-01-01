@@ -1,4 +1,4 @@
-/* Tryout Akbar SKD — diumumkan 28 Desember 2026, dibuka 1 Januari 2027.
+/* Tryout Akbar SKD — diumumkan 28 Desember 2026, dibuka 1 Januari 2027, diperpanjang sampai 4 Januari 2027.
    Cara mengaktifkan nanti (satu tempat ini saja):
    1. enabled: true
    2. startAt / endAt: isi jendela pengerjaan format ISO dengan zona WIB,
@@ -10,7 +10,7 @@ const TRYOUT_AKBAR_CONFIG = {
   eventId: "tryout-akbar-skd-1",
   title: "Tryout Akbar SKD",
   startAt: "2027-01-01T00:00:00+07:00",
-  endAt: "2027-01-01T22:19:59+07:00",
+  endAt: "2027-01-04T22:19:59+07:00",
   seed: "bank-dbest-tryout-akbar-skd-1",
   durationMinutes: 100,
   quota: { TWK: 30, TIU: 35, TKP: 45 }
@@ -27,14 +27,14 @@ function tryoutAkbarStatus(nowMs) {
   }
   if (now < start) {
     return { state: "scheduled", canStart: false,
-      message: "Tryout Akbar SKD dibuka 1 Januari 2027 pukul 00.00–22.19 WIB. Mulai terakhir 22.19 WIB, selesai 23.59 WIB. Sudah mulai lalu restart? Login lagi dan lanjutkan sisa waktu. 110 soal, 100 menit, satu kali per akun." };
+      message: "Tryout Akbar SKD dibuka 1 Januari 2027 dan diperpanjang sampai 4 Januari 2027. Mulai terakhir 4 Januari 2027 pukul 22.19 WIB, selesai 23.59 WIB. Sudah mulai lalu restart? Login lagi dan lanjutkan sisa waktu. 110 soal, 100 menit, satu kali per akun." };
   }
   if (now > end) {
     return { state: "closed", canStart: false,
-      message: "Waktu mulai Tryout Akbar SKD sudah tutup pukul 22.19 WIB. Peserta yang sudah mulai menyelesaikan sampai 23.59 WIB. Hasil dan peringkatnya ada di Dashboard." };
+      message: "Waktu mulai Tryout Akbar SKD sudah tutup 4 Januari 2027 pukul 22.19 WIB. Peserta yang sudah mulai menyelesaikan sampai 23.59 WIB. Hasil dan peringkatnya ada di Dashboard." };
   }
   return { state: "open", canStart: true,
-    message: "Tryout Akbar SKD sedang dibuka sampai mulai terakhir 22.19 WIB, selesai 23.59 WIB. Satu kali pengerjaan per akun, 110 soal, 100 menit." };
+    message: "Tryout Akbar SKD diperpanjang sampai 4 Januari 2027, sedang dibuka sampai mulai terakhir 4 Januari pukul 22.19 WIB, selesai 23.59 WIB. Satu kali pengerjaan per akun, 110 soal, 100 menit." };
 }
 
 /* RNG deterministik dari seed: paket yang sama untuk semua peserta. */
@@ -142,7 +142,7 @@ function tryoutAkbarResumeDecision_(username, nowMs) {
   }
   const startedAt = Number(session.examStartedAt || 0);
   const lastStart = Date.parse(TRYOUT_AKBAR_CONFIG.endAt);
-  const hardDeadline = Date.parse("2027-01-01T23:59:59+07:00");
+  const hardDeadline = Date.parse("2027-01-04T23:59:59+07:00");
   const deadline = Math.min(Number(session.examEndTime || 0) ||
     (startedAt + TRYOUT_AKBAR_CONFIG.durationMinutes * 60000), hardDeadline);
   if (!startedAt || startedAt > lastStart) return { action: "none" };
@@ -192,7 +192,7 @@ function startTryoutAkbar() {
     durationMinutes: TRYOUT_AKBAR_CONFIG.durationMinutes,
     eventId: TRYOUT_AKBAR_CONFIG.eventId,
     username: username,
-    deadlineCapMs: Date.parse("2027-01-01T23:59:59+07:00")
+    deadlineCapMs: Date.parse("2027-01-04T23:59:59+07:00")
   };
   const dur = document.getElementById("durationSelect");
   if (dur) dur.value = "100";
@@ -215,11 +215,11 @@ function renderTryoutAkbarCard() {
   const desc = document.getElementById("tryoutAkbarDesc");
   const btn = document.getElementById("tryoutAkbarBtn");
   if (badge) badge.textContent = resume.action === "resume" ? "Sesi Tersimpan" :
-    (status.state === "open" ? "Sedang Dibuka" :
+    (status.state === "open" ? "Diperpanjang s.d. 4 Jan 2027" :
     (status.state === "closed" ? "Sudah Selesai" : (status.state === "scheduled" ? "Dibuka 1 Jan 2027" : "Segera Hadir")));
   if (desc) desc.textContent = resume.action === "resume"
     ? "Kamu sudah mulai Tryout Akbar. Lanjutkan sisa waktu " + Math.ceil(resume.remainingSeconds / 60) +
-      " menit, jawaban tersimpan utuh. Batas akhir 23.59 WIB."
+      " menit, jawaban tersimpan utuh. Batas akhir 4 Januari 2027 pukul 23.59 WIB."
     : (resume.action === "expired"
       ? "Waktu Tryout Akbar kamu sudah habis. Tekan tombol untuk melihat hasil dari jawaban tersimpan."
       : status.message);
